@@ -7,6 +7,8 @@ import android.content.Intent;
 import android.graphics.Paint;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
@@ -14,6 +16,7 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -37,15 +40,23 @@ import java.util.concurrent.ExecutorService;
 
 public class GroceryListActivity extends BaseActivity {
 
+    static final int SORT_DEFAULT = 0;
+    static final int SORT_AZ = 1;
+    private static final String STATE_SORT_MODE = "state_sort_mode";
+
     private ActivityGroceryListBinding binding;
     private GroceryAdapter groceryAdapter;
     private List<GroceryItemEntity> currentGroceryItems = new ArrayList<>();
+    private int currentSortMode = SORT_DEFAULT;
     private AppDatabase db;
     private ExecutorService diskExecutor;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            currentSortMode = savedInstanceState.getInt(STATE_SORT_MODE, SORT_DEFAULT);
+        }
         binding = ActivityGroceryListBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
@@ -101,6 +112,7 @@ public class GroceryListActivity extends BaseActivity {
             }
             return false;
         });
+        binding.btnSortGrocery.setOnClickListener(this::showSortMenu);
         binding.btnClearPurchased.setOnClickListener(v -> clearPurchasedItems());
         binding.btnShareGrocery.setOnClickListener(v -> shareGroceryList());
         binding.btnClearAll.setOnClickListener(v -> clearAllItems());
@@ -108,6 +120,12 @@ public class GroceryListActivity extends BaseActivity {
         binding.btnManagePantry.setOnClickListener(v -> showManagePantryDialog());
 
         observeGroceryItems();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_SORT_MODE, currentSortMode);
     }
 
     private void deleteGroceryItemWithUndo(GroceryItemEntity item) {
@@ -125,7 +143,7 @@ public class GroceryListActivity extends BaseActivity {
     private void observeGroceryItems() {
         db.groceryDao().getAllGroceryItems().observe(this, items -> {
             currentGroceryItems = items != null ? items : new ArrayList<>();
-            groceryAdapter.submitList(new ArrayList<>(currentGroceryItems));
+            applySortAndSubmitList();
 
             int total = currentGroceryItems.size();
             int purchased = 0;
@@ -148,6 +166,52 @@ public class GroceryListActivity extends BaseActivity {
                 binding.layoutGroceryEmpty.setVisibility(View.GONE);
             }
         });
+    }
+
+    private void showSortMenu(View anchor) {
+        PopupMenu popup = new PopupMenu(this, anchor);
+        Menu menu = popup.getMenu();
+        menu.add(0, SORT_DEFAULT, 0, R.string.sort_grocery_default);
+        menu.add(0, SORT_AZ, 1, R.string.sort_az);
+        menu.setGroupCheckable(0, true, true);
+        MenuItem selectedItem = menu.findItem(currentSortMode);
+        if (selectedItem == null) {
+            selectedItem = menu.findItem(SORT_DEFAULT);
+        }
+        if (selectedItem != null) {
+            selectedItem.setChecked(true);
+        }
+        popup.setOnMenuItemClickListener(item -> {
+            currentSortMode = item.getItemId();
+            item.setChecked(true);
+            applySortAndSubmitList();
+            return true;
+        });
+        popup.show();
+    }
+
+    private void applySortAndSubmitList() {
+        groceryAdapter.submitList(sortGroceryItems(currentGroceryItems, currentSortMode));
+    }
+
+    static List<GroceryItemEntity> sortGroceryItems(List<GroceryItemEntity> items, int sortMode) {
+        List<GroceryItemEntity> sorted = items != null ? new ArrayList<>(items) : new ArrayList<>();
+        if (sortMode == SORT_AZ) {
+            sorted.sort((a, b) -> {
+                if (a == null && b == null) return 0;
+                if (a == null) return 1;
+                if (b == null) return -1;
+                int purchasedCmp = Boolean.compare(a.isPurchased(), b.isPurchased());
+                if (purchasedCmp != 0) {
+                    return purchasedCmp;
+                }
+                String nameA = a.getName() != null ? a.getName().trim() : "";
+                String nameB = b.getName() != null ? b.getName().trim() : "";
+                int nameCmp = nameA.compareToIgnoreCase(nameB);
+                return nameCmp != 0 ? nameCmp : Integer.compare(b.getId(), a.getId());
+            });
+        }
+        return sorted;
     }
 
     private void addManualGroceryItem() {
@@ -252,7 +316,7 @@ public class GroceryListActivity extends BaseActivity {
 
     private void shareGroceryList() {
         List<String> unpurchasedNames = new ArrayList<>();
-        for (GroceryItemEntity item : currentGroceryItems) {
+        for (GroceryItemEntity item : sortGroceryItems(currentGroceryItems, currentSortMode)) {
             if (!item.isPurchased() && item.getName() != null && !item.getName().trim().isEmpty()) {
                 unpurchasedNames.add(item.getName());
             }

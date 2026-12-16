@@ -263,6 +263,8 @@
     <string name="toast_pantry_already_exists">Item is already in your pantry</string>
     <string name="toast_no_unpurchased_grocery">No unpurchased items to share</string>
     <string name="share_grocery_chooser">Share Grocery List via</string>
+    <string name="desc_sort_grocery">Sort grocery list</string>
+    <string name="sort_grocery_default">Default Order</string>
 
     <!-- Meal Planner & Widget -->
     <string name="meal_planner_header">Weekly Meal Planner</string>

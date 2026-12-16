@@ -263,6 +263,8 @@
     <string name="toast_pantry_already_exists">यह वस्तु पहले से आपकी पैंट्री में है</string>
     <string name="toast_no_unpurchased_grocery">साझा करने के लिए कोई बाकी वस्तु नहीं है</string>
     <string name="share_grocery_chooser">किराना सूची साझा करें</string>
+    <string name="desc_sort_grocery">किराना सूची क्रमबद्ध करें</string>
+    <string name="sort_grocery_default">डिफ़ॉल्ट क्रम</string>
 
     <!-- Meal Planner & Widget -->
     <string name="meal_planner_header">साप्ताहिक भोजन योजनाकार</string>
