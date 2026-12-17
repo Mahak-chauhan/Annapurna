@@ -512,8 +512,8 @@
     <string name="desc_duplicate_recipe">%1$s की प्रतिलिपि बनाएं</string>
     <string name="desc_add_pantry_item">पैंट्री वस्तु जोड़ें</string>
     <string name="settings_import_header">आयातित रेसिपी</string>
-    <string name="settings_translate_imports_label">आयातित रेसिपी का अंग्रेज़ी में अनुवाद करें</string>
-    <string name="settings_translate_imports_summary">गैर-अंग्रेज़ी शीर्षक, सामग्री और चरण इस डिवाइस पर अनुवादित होते हैं; मूल पाठ नोट्स में रखा जाता है। भाषा पैक (लगभग 30 MB) Wi-Fi पर डाउनलोड हो सकता है।</string>
+    <string name="settings_translate_imports_label">आयातित रेसिपी का ऐप की भाषा में अनुवाद करें</string>
+    <string name="settings_translate_imports_summary">दूसरी भाषा के शीर्षक, सामग्री और चरण इस डिवाइस पर चुनी हुई ऐप भाषा में अनुवादित होते हैं; मूल पाठ नोट्स में रखा जाता है। भाषा पैक (लगभग 30 MB) Wi-Fi पर डाउनलोड हो सकता है।</string>
     <string name="import_original_text_header">मूल पाठ (%1$s), संदर्भ के लिए रखा गया:</string>
     <!-- Pantry expiry notifications -->
     <string name="settings_pantry_expiry_header">पैंट्री एक्सपायरी</string>
