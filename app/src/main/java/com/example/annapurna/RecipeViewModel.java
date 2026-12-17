@@ -34,6 +34,21 @@ public class RecipeViewModel extends AndroidViewModel {
         return repository.getUniqueChefs();
     }
 
+    public LiveData<List<RecipeLabelEntity>> getAllLabels() { return repository.getAllLabels(); }
+    public LiveData<List<RecipeLabelCrossRef>> getAllLabelCrossRefs() { return repository.getAllLabelCrossRefs(); }
+    public LiveData<List<RecipeLabelEntity>> getLabelsForRecipe(int recipeId) {
+        return repository.getLabelsForRecipe(recipeId);
+    }
+    public void createLabel(String name) { repository.createLabel(name); }
+    public void renameLabel(int labelId, String name) { repository.renameLabel(labelId, name); }
+    public void deleteLabel(int labelId) { repository.deleteLabel(labelId); }
+    public void insertWithLabels(RecipeEntity recipe, List<String> labelNames) {
+        repository.insertWithLabels(recipe, labelNames);
+    }
+    public void updateWithLabels(RecipeEntity recipe, List<String> labelNames) {
+        repository.updateWithLabels(recipe, labelNames);
+    }
+
     public void insert(RecipeEntity recipe) {
         repository.insert(recipe);
     }

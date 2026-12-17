@@ -445,4 +445,15 @@
     <string name="toast_share_bundle_failed">Could not create recipe bundle.</string>
     <string name="detail_pane_placeholder">Select a recipe to see it here</string>
     <string name="action_open_full_recipe">Open Full Recipe</string>
+    <string name="hint_recipe_labels">Labels (comma-separated, e.g. Festival, Kids favorites)</string>
+    <string name="cat_all_labels">All Labels</string>
+    <string name="action_manage_labels">Manage Labels</string>
+    <string name="action_add_label">Add Label</string>
+    <string name="dialog_add_label_title">Add Label</string>
+    <string name="dialog_rename_label_title">Rename Label</string>
+    <string name="hint_label_name">Label name</string>
+    <string name="action_rename">Rename</string>
+    <string name="dialog_delete_label_title">Delete Label</string>
+    <string name="dialog_delete_label_message">Delete the label \"%1$s\"? Recipes with this label will be kept.</string>
+    <string name="toast_label_name_required">Enter a label name.</string>
 </resources>

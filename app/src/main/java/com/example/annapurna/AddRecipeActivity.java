@@ -56,6 +56,7 @@ public class AddRecipeActivity extends BaseActivity {
     private Runnable pendingAutoImportRunnable;
     private String lastAutoImportedUrl = "";
     private boolean isPopulatingExistingRecipe = false;
+    private boolean labelsLoaded = false;
     private volatile boolean isCopyingLocalVideo = false;
     private volatile boolean isCopyingLocalPhoto = false;
     private int localVideoCopyGeneration = 0;
@@ -366,6 +367,17 @@ public class AddRecipeActivity extends BaseActivity {
     }
 
     private void loadExistingRecipe(int id) {
+        recipeViewModel.getLabelsForRecipe(id).observe(this, labels -> {
+            if (!labelsLoaded) {
+                labelsLoaded = true;
+                List<String> names = new java.util.ArrayList<>();
+                if (labels != null) {
+                    for (RecipeLabelEntity label : labels) names.add(label.getName());
+                }
+                binding.editLabels.setText(RecipeLabelUtil.formatLabelInput(names));
+                initialSnapshot = captureFormSnapshot();
+            }
+        });
         recipeViewModel.getRecipeById(id).observe(this, recipe -> {
             if (recipe != null && existingRecipe == null) {
                 existingRecipe = recipe;
@@ -446,7 +458,7 @@ public class AddRecipeActivity extends BaseActivity {
                 + safeText(binding.editIngredients) + "|" + safeText(binding.editInstructions) + "|"
                 + safeText(binding.editSecretTip) + "|" + safeText(binding.editOccasion) + "|"
                 + safeText(binding.editNotes) + "|" + safeText(binding.editVideoUrl) + "|"
-                + selectedVideoPath + "|" + generatedThumbnailUrl;
+                + selectedVideoPath + "|" + generatedThumbnailUrl + "|" + safeText(binding.editLabels);
     }
 
     private void attemptExitWithUnsavedCheck() {
@@ -704,11 +716,12 @@ public class AddRecipeActivity extends BaseActivity {
         recipe.setVideoSource(currentVideoSource);
         recipe.setThumbnailUrl(generatedThumbnailUrl);
 
+        List<String> labelNames = RecipeLabelUtil.parseLabelInput(safeText(binding.editLabels));
         if (existingRecipe != null) {
-            recipeViewModel.updateRecipe(recipe);
+            recipeViewModel.updateWithLabels(recipe, labelNames);
             Toast.makeText(this, R.string.toast_recipe_updated, Toast.LENGTH_SHORT).show();
         } else {
-            recipeViewModel.insert(recipe);
+            recipeViewModel.insertWithLabels(recipe, labelNames);
             Toast.makeText(this, R.string.toast_recipe_saved, Toast.LENGTH_SHORT).show();
         }
 

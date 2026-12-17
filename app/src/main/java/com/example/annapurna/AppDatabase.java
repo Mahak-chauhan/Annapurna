@@ -13,8 +13,9 @@ import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
 @Database(
-        entities = {RecipeEntity.class, GroceryItemEntity.class, MealPlanEntity.class, PantryItemEntity.class},
-        version = 6,
+        entities = {RecipeEntity.class, GroceryItemEntity.class, MealPlanEntity.class, PantryItemEntity.class,
+                RecipeLabelEntity.class, RecipeLabelCrossRef.class},
+        version = 7,
         exportSchema = true
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -23,11 +24,22 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract GroceryDao groceryDao();
     public abstract MealPlanDao mealPlanDao();
     public abstract PantryDao pantryDao();
+    public abstract RecipeLabelDao recipeLabelDao();
 
     public static final Migration MIGRATION_5_6 = new Migration(5, 6) {
         @Override
         public void migrate(@NonNull SupportSQLiteDatabase database) {
             database.execSQL("ALTER TABLE recipes ADD COLUMN servings INTEGER NOT NULL DEFAULT 2");
+        }
+    };
+
+    public static final Migration MIGRATION_6_7 = new Migration(6, 7) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("CREATE TABLE IF NOT EXISTS `recipe_labels` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT COLLATE NOCASE)");
+            database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_recipe_labels_name` ON `recipe_labels` (`name`)");
+            database.execSQL("CREATE TABLE IF NOT EXISTS `recipe_label_cross_ref` (`recipeId` INTEGER NOT NULL, `labelId` INTEGER NOT NULL, PRIMARY KEY(`recipeId`, `labelId`), FOREIGN KEY(`recipeId`) REFERENCES `recipes`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`labelId`) REFERENCES `recipe_labels`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_recipe_label_cross_ref_labelId` ON `recipe_label_cross_ref` (`labelId`)");
         }
     };
 
@@ -42,7 +54,7 @@ public abstract class AppDatabase extends RoomDatabase {
                                     AppDatabase.class,
                                     "annapurna_database"
                             )
-                            .addMigrations(MIGRATION_5_6)
+                            .addMigrations(MIGRATION_5_6, MIGRATION_6_7)
                             // Allow destructive upgrade only from legacy dev schemas 1..4; future versions must supply explicit Migrations
                             .fallbackToDestructiveMigrationFrom(true, 1, 2, 3, 4)
                             .build();

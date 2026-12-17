@@ -7,6 +7,9 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity(tableName = "recipes")
 public class RecipeEntity {
 
@@ -22,6 +25,10 @@ public class RecipeEntity {
     private String videoPath;
     private long videoPlaybackPosition;
     private boolean isFavorite;
+
+    /** Label names carried for backup/restore; assignments live in recipe_label_cross_ref. */
+    @Ignore
+    private List<String> labelNames = new ArrayList<>();
 
     // NEW FIELDS FOR YOUTUBE & INSTAGRAM INTEGRATION
     private String videoSource;  // "LOCAL", "YOUTUBE", or "INSTAGRAM"
@@ -213,5 +220,10 @@ public class RecipeEntity {
 
     public void setServings(int servings) {
         this.servings = servings > 0 ? servings : RecipeScalerUtil.DEFAULT_BASE_SERVINGS;
+    }
+
+    public List<String> getLabelNames() { return new ArrayList<>(labelNames); }
+    public void setLabelNames(List<String> names) {
+        this.labelNames = names != null ? new ArrayList<>(names) : new ArrayList<>();
     }
 }

@@ -445,4 +445,15 @@
     <string name="toast_share_bundle_failed">व्यंजन बंडल बनाया नहीं जा सका।</string>
     <string name="detail_pane_placeholder">यहाँ देखने के लिए कोई व्यंजन चुनें</string>
     <string name="action_open_full_recipe">पूरा व्यंजन खोलें</string>
+    <string name="hint_recipe_labels">लेबल (कॉमा से अलग, जैसे त्योहार, बच्चों की पसंद)</string>
+    <string name="cat_all_labels">सभी लेबल</string>
+    <string name="action_manage_labels">लेबल प्रबंधित करें</string>
+    <string name="action_add_label">लेबल जोड़ें</string>
+    <string name="dialog_add_label_title">लेबल जोड़ें</string>
+    <string name="dialog_rename_label_title">लेबल का नाम बदलें</string>
+    <string name="hint_label_name">लेबल का नाम</string>
+    <string name="action_rename">नाम बदलें</string>
+    <string name="dialog_delete_label_title">लेबल हटाएं</string>
+    <string name="dialog_delete_label_message">\"%1$s\" लेबल हटाएं? इस लेबल वाली रेसिपी बनी रहेंगी।</string>
+    <string name="toast_label_name_required">लेबल का नाम दर्ज करें।</string>
 </resources>

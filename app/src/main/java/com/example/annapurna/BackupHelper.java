@@ -50,6 +50,7 @@ public class BackupHelper {
         public final List<MealPlanEntity> mealPlans = new ArrayList<>();
         public final List<GroceryItemEntity> groceryItems = new ArrayList<>();
         public final List<PantryItemEntity> pantryItems = new ArrayList<>();
+        public final List<RecipeLabelEntity> labels = new ArrayList<>();
     }
 
     public static boolean exportRecipesToJson(Context context, Uri destinationUri, List<RecipeEntity> recipes) {
@@ -457,6 +458,11 @@ public class BackupHelper {
                         : recipe.getThumbnailUrl();
                 obj.put("thumbnailUrl", nonNull(thumb));
                 obj.put("videoPlaybackPosition", recipe.getVideoPlaybackPosition());
+                JSONArray labelArray = new JSONArray();
+                for (String labelName : RecipeLabelUtil.normalizeNames(recipe.getLabelNames())) {
+                    labelArray.put(labelName);
+                }
+                obj.put("labels", labelArray);
                 recipesArray.put(obj);
             }
         }
@@ -502,6 +508,19 @@ public class BackupHelper {
         root.put("mealPlans", mealPlansArray);
         root.put("groceryItems", groceryArray);
         root.put("pantryItems", pantryArray);
+        JSONArray labelsArray = new JSONArray();
+        java.util.LinkedHashSet<String> allLabelNames = new java.util.LinkedHashSet<>();
+        if (bundle != null) {
+            for (RecipeLabelEntity label : bundle.labels) {
+                String n = RecipeLabelUtil.normalizeName(label != null ? label.getName() : null);
+                if (!n.isEmpty()) allLabelNames.add(n);
+            }
+            for (RecipeEntity recipe : bundle.recipes) {
+                allLabelNames.addAll(RecipeLabelUtil.normalizeNames(recipe.getLabelNames()));
+            }
+        }
+        for (String n : allLabelNames) labelsArray.put(n);
+        root.put("labels", labelsArray);
         return root.toString(2);
     }
 
@@ -560,6 +579,7 @@ public class BackupHelper {
                 recipe.setVideoSource(source.isEmpty() ? LinkParserUtil.detectSource(recipe.getVideoPath()) : source);
                 recipe.setThumbnailUrl(obj.optString("thumbnailUrl", ""));
                 recipe.setVideoPlaybackPosition(obj.optLong("videoPlaybackPosition", 0L));
+                recipe.setLabelNames(parseLabelNames(obj.optJSONArray("labels")));
                 bundle.recipes.add(recipe);
             }
         }
@@ -593,6 +613,10 @@ public class BackupHelper {
                 }
             }
 
+            for (String labelName : parseLabelNames(root.optJSONArray("labels"))) {
+                bundle.labels.add(new RecipeLabelEntity(labelName));
+            }
+
             JSONArray pantryArray = root.optJSONArray("pantryItems");
             if (pantryArray != null) {
                 for (int i = 0; i < pantryArray.length(); i++) {
@@ -609,6 +633,22 @@ public class BackupHelper {
         }
 
         return bundle;
+    }
+
+    /** Accepts label entries as plain strings or {"name": "..."} objects; old backups have none. */
+    static List<String> parseLabelNames(JSONArray array) {
+        List<String> names = new ArrayList<>();
+        if (array != null) {
+            for (int i = 0; i < array.length(); i++) {
+                Object item = array.opt(i);
+                if (item instanceof JSONObject) {
+                    names.add(((JSONObject) item).optString("name", ""));
+                } else if (item != null) {
+                    names.add(String.valueOf(item));
+                }
+            }
+        }
+        return RecipeLabelUtil.normalizeNames(names);
     }
 
     public static List<RecipeEntity> deduplicateNewRecipes(List<RecipeEntity> existing, List<RecipeEntity> incoming) {
@@ -629,6 +669,8 @@ public class BackupHelper {
         }
         return unique;
     }
+
+    static String recipeDedupKeyForRestore(RecipeEntity r) { return recipeDedupKey(r); }
 
     private static String recipeDedupKey(RecipeEntity r) {
         String name = r.getName() != null ? r.getName().trim().toLowerCase(Locale.ROOT) : "";

@@ -13,6 +13,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
 import android.widget.PopupMenu;
 import android.widget.Toast;
 
@@ -30,6 +31,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.annapurna.databinding.ActivityMainBinding;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.chip.Chip;
 
@@ -57,6 +59,9 @@ public class MainActivity extends BaseActivity {
     private static final String STATE_SELECTED_RECIPE_ID = "selected_recipe_id";
 
     private String selectedCategory = "ALL";
+    private int selectedLabelId = 0;
+    private List<RecipeLabelEntity> allLabels = new ArrayList<>();
+    private List<RecipeLabelCrossRef> labelCrossRefs = new ArrayList<>();
     private int currentSortMode = SORT_NEWEST;
     private int selectedRecipeId = -1;
     private boolean twoPane;
@@ -149,8 +154,23 @@ public class MainActivity extends BaseActivity {
         binding.btnClearFilters.setOnClickListener(v -> {
             binding.etSearch.setText("");
             selectedCategory = "ALL";
+            selectedLabelId = 0;
             binding.chipGroupCategories.check(R.id.chipAll);
+            rebuildLabelChips();
             filterRecipes("");
+        });
+        binding.btnManageLabels.setOnClickListener(v -> showManageLabelsDialog());
+        recipeViewModel.getAllLabels().observe(this, labels -> {
+            allLabels = labels != null ? labels : new ArrayList<>();
+            if (selectedLabelId > 0 && allLabels.stream().noneMatch(l -> l.getId() == selectedLabelId)) {
+                selectedLabelId = 0;
+            }
+            rebuildLabelChips();
+            filterRecipes(currentSearchQuery());
+        });
+        recipeViewModel.getAllLabelCrossRefs().observe(this, refs -> {
+            labelCrossRefs = refs != null ? refs : new ArrayList<>();
+            filterRecipes(currentSearchQuery());
         });
 
         binding.btnClearSearch.setOnClickListener(v -> binding.etSearch.setText(""));
@@ -453,13 +473,15 @@ public class MainActivity extends BaseActivity {
         List<RecipeEntity> filtered = new ArrayList<>();
 
         for (RecipeEntity r : fullRecipeList) {
-            boolean matchesCategory = matchesSelectedCategory(r);
+            boolean matchesCategory = matchesSelectedCategory(r)
+                    && RecipeLabelUtil.recipeHasLabel(r.getId(), selectedLabelId, labelCrossRefs);
             boolean matchesSearch = lowerQuery.isEmpty() ||
                     containsIgnoreCase(r.getName(), lowerQuery) ||
                     containsIgnoreCase(r.getChef(), lowerQuery) ||
                     containsIgnoreCase(r.getCategory(), lowerQuery) ||
                     containsIgnoreCase(r.getOccasion(), lowerQuery) ||
-                    containsIgnoreCase(r.getIngredients(), lowerQuery);
+                    containsIgnoreCase(r.getIngredients(), lowerQuery) ||
+                    matchesLabelName(r.getId(), lowerQuery);
 
             if (matchesCategory && matchesSearch) {
                 filtered.add(r);
@@ -471,6 +493,110 @@ public class MainActivity extends BaseActivity {
         filteredRecipeList.addAll(filtered);
         recipeAdapter.submitList(filtered);
         updateRecipeListVisibility(filtered);
+    }
+
+    private String currentSearchQuery() {
+        return binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "";
+    }
+
+    private boolean matchesLabelName(int recipeId, String lowerQuery) {
+        if (lowerQuery.isEmpty()) return false;
+        for (RecipeLabelCrossRef ref : labelCrossRefs) {
+            if (ref.getRecipeId() != recipeId) continue;
+            for (RecipeLabelEntity label : allLabels) {
+                if (label.getId() == ref.getLabelId() && containsIgnoreCase(label.getName(), lowerQuery)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void rebuildLabelChips() {
+        binding.chipGroupLabels.removeAllViews();
+        addLabelChip(0, getString(R.string.cat_all_labels));
+        for (RecipeLabelEntity label : allLabels) {
+            addLabelChip(label.getId(), label.getName() != null ? label.getName() : "");
+        }
+    }
+
+    private void addLabelChip(int labelId, String text) {
+        Chip chip = new Chip(this);
+        chip.setId(View.generateViewId());
+        chip.setText(text);
+        chip.setCheckable(true);
+        chip.setChecked(labelId == selectedLabelId);
+        chip.setChipCornerRadius(12f * getResources().getDisplayMetrics().density);
+        chip.setOnClickListener(v -> {
+            selectedLabelId = labelId;
+            rebuildLabelChips();
+            filterRecipes(currentSearchQuery());
+        });
+        binding.chipGroupLabels.addView(chip);
+    }
+
+    private void showManageLabelsDialog() {
+        List<String> items = new ArrayList<>();
+        items.add(getString(R.string.action_add_label));
+        for (RecipeLabelEntity label : allLabels) items.add(label.getName());
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.action_manage_labels)
+                .setItems(items.toArray(new CharSequence[0]), (dialog, which) -> {
+                    if (which == 0) {
+                        showLabelNameDialog(R.string.dialog_add_label_title, "",
+                                name -> recipeViewModel.createLabel(name));
+                    } else {
+                        showLabelActionsDialog(allLabels.get(which - 1));
+                    }
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    private void showLabelActionsDialog(RecipeLabelEntity label) {
+        CharSequence[] actions = {getString(R.string.action_rename), getString(R.string.action_delete)};
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(label.getName())
+                .setItems(actions, (dialog, which) -> {
+                    if (which == 0) {
+                        showLabelNameDialog(R.string.dialog_rename_label_title, label.getName(),
+                                name -> recipeViewModel.renameLabel(label.getId(), name));
+                    } else {
+                        new MaterialAlertDialogBuilder(this)
+                                .setTitle(R.string.dialog_delete_label_title)
+                                .setMessage(getString(R.string.dialog_delete_label_message, label.getName()))
+                                .setPositiveButton(R.string.action_delete,
+                                        (d, w) -> recipeViewModel.deleteLabel(label.getId()))
+                                .setNegativeButton(R.string.action_cancel, null)
+                                .show();
+                    }
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    private interface LabelNameCallback { void onName(String name); }
+
+    private void showLabelNameDialog(@StringRes int titleRes, String initial, LabelNameCallback callback) {
+        EditText input = new EditText(this);
+        input.setHint(R.string.hint_label_name);
+        input.setText(initial);
+        input.setSelection(input.getText().length());
+        int padding = (int) (20 * getResources().getDisplayMetrics().density);
+        input.setPadding(padding, padding, padding, padding);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(titleRes)
+                .setView(input)
+                .setPositiveButton(R.string.action_save, (dialog, which) -> {
+                    String name = RecipeLabelUtil.normalizeName(input.getText().toString());
+                    if (name.isEmpty()) {
+                        Toast.makeText(this, R.string.toast_label_name_required, Toast.LENGTH_SHORT).show();
+                    } else {
+                        callback.onName(name);
+                    }
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
     }
 
     private void openRandomRecipe() {

@@ -445,4 +445,15 @@
     <string name="toast_share_bundle_failed">पाककृती बंडल तयार करता आले नाही.</string>
     <string name="detail_pane_placeholder">येथे पाहण्यासाठी पाककृती निवडा</string>
     <string name="action_open_full_recipe">संपूर्ण पाककृती उघडा</string>
+    <string name="hint_recipe_labels">लेबल (स्वल्पविरामाने वेगळे, उदा. सण, मुलांचे आवडते)</string>
+    <string name="cat_all_labels">सर्व लेबल</string>
+    <string name="action_manage_labels">लेबल व्यवस्थापित करा</string>
+    <string name="action_add_label">लेबल जोडा</string>
+    <string name="dialog_add_label_title">लेबल जोडा</string>
+    <string name="dialog_rename_label_title">लेबलचे नाव बदला</string>
+    <string name="hint_label_name">लेबलचे नाव</string>
+    <string name="action_rename">नाव बदला</string>
+    <string name="dialog_delete_label_title">लेबल हटवा</string>
+    <string name="dialog_delete_label_message">\"%1$s\" लेबल हटवायचे? या लेबलच्या रेसिपी तशाच राहतील.</string>
+    <string name="toast_label_name_required">लेबलचे नाव टाका.</string>
 </resources>

@@ -270,6 +270,17 @@ public class SettingsActivity extends BaseActivity {
             bundle.mealPlans.addAll(db.mealPlanDao().getAllMealPlansList());
             bundle.groceryItems.addAll(db.groceryDao().getAllGroceryItemsList());
             bundle.pantryItems.addAll(db.pantryDao().getAllPantryItemsList());
+            bundle.labels.addAll(db.recipeLabelDao().getAllLabelsList());
+            Map<Integer, String> labelNamesById = new HashMap<>();
+            for (RecipeLabelEntity label : bundle.labels) labelNamesById.put(label.getId(), label.getName());
+            Map<Integer, List<String>> namesByRecipe = new HashMap<>();
+            for (RecipeLabelCrossRef ref : db.recipeLabelDao().getAllCrossRefsList()) {
+                String n = labelNamesById.get(ref.getLabelId());
+                if (n != null) namesByRecipe.computeIfAbsent(ref.getRecipeId(), k -> new ArrayList<>()).add(n);
+            }
+            for (RecipeEntity recipe : bundle.recipes) {
+                recipe.setLabelNames(namesByRecipe.getOrDefault(recipe.getId(), new ArrayList<>()));
+            }
 
             boolean success = asZip
                     ? BackupHelper.exportFullBackupToZip(getApplicationContext(), uri, bundle, includeVideos)
@@ -288,7 +299,8 @@ public class SettingsActivity extends BaseActivity {
         diskExecutor.execute(() -> {
             BackupHelper.BackupBundle bundle = BackupHelper.importFullBackup(getApplicationContext(), uri);
             if (bundle.recipes.isEmpty() && bundle.mealPlans.isEmpty()
-                    && bundle.groceryItems.isEmpty() && bundle.pantryItems.isEmpty()) {
+                    && bundle.groceryItems.isEmpty() && bundle.pantryItems.isEmpty()
+                    && bundle.labels.isEmpty()) {
                 MediaStorageCleanupUtil.cleanupOrphanedLocalMedia(getApplicationContext());
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
@@ -311,9 +323,33 @@ public class SettingsActivity extends BaseActivity {
             }
             for (RecipeEntity recipe : uniqueNew) {
                 long newId = db.recipeDao().insertRecipe(recipe);
+                recipe.setId((int) newId);
                 if (recipe.getName() != null) {
                     recipeIdsByName.put(recipe.getName().trim().toLowerCase(Locale.ROOT), (int) newId);
                 }
+            }
+
+            // Restore labels (including unassigned ones) and assignments. Duplicate recipes
+            // that were skipped still gain any labels carried by the backup.
+            Map<String, Integer> recipeIdsByKey = new HashMap<>();
+            for (RecipeEntity existing : existingRecipes) {
+                recipeIdsByKey.put(BackupHelper.recipeDedupKeyForRestore(existing), existing.getId());
+            }
+            for (RecipeEntity recipe : uniqueNew) {
+                recipeIdsByKey.put(BackupHelper.recipeDedupKeyForRestore(recipe), recipe.getId());
+            }
+            for (RecipeLabelEntity label : bundle.labels) {
+                ensureLabel(db, label.getName());
+            }
+            for (RecipeEntity recipe : bundle.recipes) {
+                Integer targetId = recipeIdsByKey.get(BackupHelper.recipeDedupKeyForRestore(recipe));
+                if (targetId == null) continue;
+                List<RecipeLabelCrossRef> refs = new ArrayList<>();
+                for (String labelName : RecipeLabelUtil.normalizeNames(recipe.getLabelNames())) {
+                    int labelId = ensureLabel(db, labelName);
+                    if (labelId > 0) refs.add(new RecipeLabelCrossRef(targetId, labelId));
+                }
+                if (!refs.isEmpty()) db.recipeLabelDao().insertCrossRefs(refs);
             }
 
             // Clean up any extracted ZIP photos belonging to duplicate recipes that were skipped
@@ -371,5 +407,16 @@ public class SettingsActivity extends BaseActivity {
                 }
             });
         });
+    }
+
+    private static int ensureLabel(AppDatabase db, String rawName) {
+        String name = RecipeLabelUtil.normalizeName(rawName);
+        if (name.isEmpty()) return -1;
+        RecipeLabelEntity existing = db.recipeLabelDao().getLabelByName(name);
+        if (existing != null) return existing.getId();
+        long id = db.recipeLabelDao().insertLabel(new RecipeLabelEntity(name));
+        if (id > 0) return (int) id;
+        RecipeLabelEntity raced = db.recipeLabelDao().getLabelByName(name);
+        return raced != null ? raced.getId() : -1;
     }
 }
