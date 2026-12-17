@@ -113,8 +113,6 @@ public final class AddRecipeImportHelper {
         parsed.sourceUrl = cleanUrl;
         boolean sawBlocked = false;
         boolean sawFailure = false;
-        String langTag = (targetLanguage != null && !targetLanguage.trim().isEmpty())
-                ? targetLanguage.trim() : "en";
 
         if (LinkParserUtil.SOURCE_YOUTUBE.equals(source)) {
             String ytId = LinkParserUtil.extractYouTubeId(cleanUrl);
@@ -123,9 +121,9 @@ public final class AddRecipeImportHelper {
                 String thumb = LinkParserUtil.getYouTubeThumbnailUrl(ytId);
                 if (thumb != null) parsed.thumbnailUrl = thumb;
             }
-            String oEmbedUrl = LinkParserUtil.getYouTubeOEmbedUrl(cleanUrl, langTag);
+            String oEmbedUrl = LinkParserUtil.getYouTubeOEmbedUrl(cleanUrl);
             if (oEmbedUrl != null) {
-                FetchResult oEmbed = fetchUrl(oEmbedUrl, 50_000, null, langTag);
+                FetchResult oEmbed = fetchUrl(oEmbedUrl, 50_000, null);
                 sawBlocked |= oEmbed.looksBlocked();
                 sawFailure |= oEmbed.isHttpError();
                 if (!oEmbed.body.isEmpty()) {
@@ -135,8 +133,8 @@ public final class AddRecipeImportHelper {
             }
             if (parsed.name.isEmpty()) {
                 String watchUrl = ytId != null
-                        ? LinkParserUtil.getCanonicalYouTubeUrl(ytId) + "&hl=" + langTag : cleanUrl;
-                FetchResult watch = fetchUrl(watchUrl, 1_200_000, null, langTag);
+                        ? LinkParserUtil.getCanonicalYouTubeUrl(ytId) + "&hl=en" : cleanUrl;
+                FetchResult watch = fetchUrl(watchUrl, 1_200_000, null);
                 sawBlocked |= watch.looksBlocked();
                 sawFailure |= watch.isHttpError();
                 if (!watch.body.isEmpty()) {
@@ -146,7 +144,7 @@ public final class AddRecipeImportHelper {
             }
             if (parsed.name.isEmpty() && ytId != null) {
                 FetchResult embed = fetchUrl(
-                        "https://www.youtube.com/embed/" + ytId + "?hl=" + langTag, 500_000, null, langTag);
+                        "https://www.youtube.com/embed/" + ytId, 500_000, null);
                 sawBlocked |= embed.looksBlocked();
                 sawFailure |= embed.isHttpError();
                 if (!embed.body.isEmpty()) {
@@ -177,6 +175,32 @@ public final class AddRecipeImportHelper {
                         mergeParsedRecipe(parsed,
                                 WebRecipeParserUtil.parseInstagramHtml(embed.body));
                     }
+                }
+            }
+        } else if (LinkParserUtil.isSocialSource(source)) {
+            // TikTok, Facebook, X, Pinterest: public oEmbed first where one
+            // exists, then the post page OpenGraph tags. Facebook has no
+            // token-free oEmbed, so it relies on the page fetch; login walls
+            // fall through to manual entry with the link preserved.
+            String oEmbedUrl = LinkParserUtil.getSocialOEmbedUrl(cleanUrl, source);
+            if (oEmbedUrl != null) {
+                FetchResult oEmbed = fetchUrl(oEmbedUrl, 100_000, null);
+                sawBlocked |= oEmbed.looksBlocked();
+                sawFailure |= oEmbed.isHttpError();
+                if (!oEmbed.body.isEmpty()) {
+                    mergeParsedRecipe(parsed,
+                            WebRecipeParserUtil.parseSocialOEmbedJson(oEmbed.body));
+                }
+            }
+            if (parsed.name.isEmpty() || !parsed.hasRichDetails) {
+                String ua = LinkParserUtil.SOURCE_FACEBOOK.equals(source)
+                        ? "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+                        : null;
+                FetchResult page = fetchUrl(cleanUrl, 600_000, ua);
+                sawBlocked |= page.looksBlocked();
+                sawFailure |= page.isHttpError();
+                if (!page.body.isEmpty()) {
+                    mergeParsedRecipe(parsed, WebRecipeParserUtil.parseHtml(page.body));
                 }
             }
         } else {
@@ -241,10 +265,6 @@ public final class AddRecipeImportHelper {
      * callers can tell "blocked" apart from "empty metadata".
      */
     static FetchResult fetchUrl(String targetUrl, int maxChars, String customUserAgent) {
-        return fetchUrl(targetUrl, maxChars, customUserAgent, "en");
-    }
-
-    static FetchResult fetchUrl(String targetUrl, int maxChars, String customUserAgent, String targetLanguage) {
         HttpURLConnection conn = null;
         try {
             URL url = new URL(targetUrl);
@@ -256,16 +276,12 @@ public final class AddRecipeImportHelper {
                     ? customUserAgent
                     : DEFAULT_USER_AGENT;
             conn.setRequestProperty("User-Agent", ua);
-            String langHeader = "en-US,en;q=0.9";
-            if (targetLanguage != null && !targetLanguage.trim().isEmpty()) {
-                String tag = targetLanguage.trim();
-                if ("hi".equalsIgnoreCase(tag)) {
-                    langHeader = "hi-IN,hi;q=0.9,en-US;q=0.8,en;q=0.7";
-                } else if (!"en".equalsIgnoreCase(tag)) {
-                    langHeader = tag + ",en-US;q=0.9,en;q=0.8";
-                }
-            }
-            conn.setRequestProperty("Accept-Language", langHeader);
+            // Accept-Language is intentionally fixed to English: it only asks the server
+            // which language variant to serve (e.g. YouTube/Instagram chrome and captions),
+            // it does not declare an encoding. Recipe text itself is returned in whatever
+            // language the page uses, and its bytes are decoded with the charset resolved
+            // below, so Hindi/Marathi/Spanish titles are not affected by this header.
+            conn.setRequestProperty("Accept-Language", "en-US,en;q=0.9");
 
             int status = conn.getResponseCode();
             InputStream stream = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
