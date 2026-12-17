@@ -195,7 +195,7 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void performUpdateCheck() {
-        Toast.makeText(this, R.string.action_check_for_updates, Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.toast_checking_for_updates, Toast.LENGTH_SHORT).show();
         UpdateChecker.checkForUpdates(this, diskExecutor, (hasUpdate, latestVersion, downloadUrl) -> runOnUiThread(() -> {
             if (isFinishing() || isDestroyed()) return;
             if (hasUpdate) {
@@ -203,9 +203,9 @@ public class SettingsActivity extends BaseActivity {
                 binding.txtUpdateStatus.setVisibility(android.view.View.VISIBLE);
                 binding.txtUpdateStatus.setText(msg);
                 new MaterialAlertDialogBuilder(this)
-                        .setTitle(R.string.action_check_for_updates)
-                        .setMessage(msg)
-                        .setPositiveButton(R.string.action_open_link, (dialog, which) -> {
+                        .setTitle(R.string.update_available_dialog_title)
+                        .setMessage(getString(R.string.update_available_dialog_msg, latestVersion))
+                        .setPositiveButton(R.string.action_download_update, (dialog, which) -> {
                             try {
                                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl)));
                             } catch (Exception ignored) {
