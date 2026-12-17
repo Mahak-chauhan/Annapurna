@@ -40,6 +40,65 @@
                 android:textSize="22sp" />
         </LinearLayout>
 
+        <!-- SECTION: Language -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:fontFamily="sans-serif-bold"
+            android:text="@string/settings_language_header"
+            android:textColor="?attr/kitchenTextMain"
+            android:textSize="16sp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            app:cardBackgroundColor="?attr/kitchenSurface"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeColor="?attr/kitchenOutline"
+            app:strokeWidth="1dp">
+
+            <RadioGroup
+                android:id="@+id/rgLanguage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="16dp">
+
+                <RadioButton
+                    android:id="@+id/rbLanguageSystem"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingVertical="6dp"
+                    android:text="@string/language_system"
+                    android:textColor="?attr/kitchenTextMain"
+                    android:textSize="15sp" />
+
+                <RadioButton
+                    android:id="@+id/rbLanguageEnglish"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingVertical="6dp"
+                    android:text="@string/language_english"
+                    android:textColor="?attr/kitchenTextMain"
+                    android:textSize="15sp" />
+
+                <RadioButton
+                    android:id="@+id/rbLanguageHindi"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingVertical="6dp"
+                    android:text="@string/language_hindi"
+                    android:textColor="?attr/kitchenTextMain"
+                    android:textSize="15sp" />
+
+            </RadioGroup>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- SECTION 1: App Appearance -->
         <TextView
             android:layout_width="wrap_content"
