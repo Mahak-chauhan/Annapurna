@@ -28,7 +28,6 @@ import com.google.android.material.textfield.TextInputEditText;
 
 import java.io.File;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 
 public class AddRecipeActivity extends BaseActivity {
@@ -505,6 +504,11 @@ public class AddRecipeActivity extends BaseActivity {
         if (intent != null && Intent.ACTION_SEND.equals(intent.getAction()) && "text/plain".equals(intent.getType())) {
             String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
             if (sharedText != null && !sharedText.isEmpty()) {
+                if (LinkParserUtil.isUnsupportedSocialUrl(sharedText)) {
+                    // Show the shared link so processEnteredUrl can explain why it is rejected
+                    binding.editVideoUrl.setText(LinkParserUtil.extractUrl(sharedText));
+                    return;
+                }
                 String extractedUrl = LinkParserUtil.normalizeWebUrl(sharedText);
                 if (extractedUrl.startsWith("https://") || extractedUrl.startsWith("http://")) {
                     lastAutoImportedUrl = extractedUrl;
@@ -547,6 +551,17 @@ public class AddRecipeActivity extends BaseActivity {
         }
 
         binding.txtSelectedVideoPath.setVisibility(View.GONE);
+
+        if (LinkParserUtil.isUnsupportedSocialUrl(rawText)) {
+            currentVideoSource = LinkParserUtil.SOURCE_LOCAL;
+            selectedVideoPath = "";
+            if (!hasCustomLocalPhoto()) {
+                generatedThumbnailUrl = "";
+                binding.cardPreviewContainer.setVisibility(View.GONE);
+            }
+            binding.txtDetectedSource.setText(getString(R.string.error_unsupported_social_link));
+            return;
+        }
 
         String cleanUrl = LinkParserUtil.normalizeWebUrl(rawText);
         String detectedSource = LinkParserUtil.detectSource(cleanUrl);
@@ -615,12 +630,10 @@ public class AddRecipeActivity extends BaseActivity {
             return false;
         }
         if (LinkParserUtil.SOURCE_YOUTUBE.equals(detectedSource)) {
-            return LinkParserUtil.extractYouTubeId(cleanUrl) != null;
+            return LinkParserUtil.isValidYouTubeVideoUrl(cleanUrl);
         }
         if (LinkParserUtil.SOURCE_INSTAGRAM.equals(detectedSource)) {
-            String lower = cleanUrl.toLowerCase(Locale.ROOT);
-            return lower.contains("/reel/") || lower.contains("/reels/")
-                    || lower.contains("/p/") || lower.contains("/tv/");
+            return LinkParserUtil.isValidInstagramPostUrl(cleanUrl);
         }
         int schemeEnd = cleanUrl.indexOf("://");
         int pathStart = cleanUrl.indexOf('/', schemeEnd + 3);
@@ -673,6 +686,11 @@ public class AddRecipeActivity extends BaseActivity {
 
         // Always re-sync typed/shared URL right before persisting so links are never lost
         String typedUrl = safeText(binding.editVideoUrl);
+        if (LinkParserUtil.isUnsupportedSocialUrl(typedUrl)) {
+            binding.editVideoUrl.setError(getString(R.string.error_unsupported_social_link));
+            binding.editVideoUrl.requestFocus();
+            return;
+        }
         if (!typedUrl.isEmpty()) {
             String normalizedUrl = LinkParserUtil.normalizeWebUrl(typedUrl);
             selectedVideoPath = normalizedUrl;
@@ -735,6 +753,10 @@ public class AddRecipeActivity extends BaseActivity {
     }
 
     private void importRecipeFromWebUrl(String urlString, boolean isAutoTrigger) {
+        if (LinkParserUtil.isUnsupportedSocialUrl(urlString)) {
+            Toast.makeText(this, R.string.error_unsupported_social_link, Toast.LENGTH_SHORT).show();
+            return;
+        }
         String cleanUrl = LinkParserUtil.normalizeWebUrl(urlString);
         if (cleanUrl.isEmpty() || (!cleanUrl.startsWith("https://") && !cleanUrl.startsWith("http://"))) {
             if (!isAutoTrigger) {
@@ -750,12 +772,17 @@ public class AddRecipeActivity extends BaseActivity {
         ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
             try {
                 final WebRecipeParserUtil.ParsedWebRecipe finalParsed =
-                        AddRecipeImportHelper.fetchAndParseRecipe(cleanUrl, source);
+                        AddRecipeImportHelper.fetchAndParseRecipe(
+                                cleanUrl,
+                                source,
+                                ThemeHelper.isTranslateImportsEnabled(this),
+                                getString(R.string.import_original_text_header));
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     setImportingUi(false);
 
-                    if (finalParsed.name.isEmpty() && finalParsed.chef.isEmpty()
+                    if (!finalParsed.needsManualEntry
+                            && finalParsed.name.isEmpty() && finalParsed.chef.isEmpty()
                             && !finalParsed.hasRichDetails && finalParsed.notes.isEmpty()
                             && finalParsed.thumbnailUrl.isEmpty()) {
                         if (!isAutoTrigger) {
@@ -809,6 +836,22 @@ public class AddRecipeActivity extends BaseActivity {
                         binding.imgPreviewPlayIcon.setVisibility(View.VISIBLE);
                         binding.cardPreviewContainer.setVisibility(View.VISIBLE);
                         Glide.with(this).load(generatedThumbnailUrl).into(binding.imgVideoPreview);
+                    }
+
+                    if (finalParsed.needsManualEntry) {
+                        // Blocked/private/login-wall import: keep the link and any
+                        // thumbnail, use an editable placeholder instead of an
+                        // empty (or login-noise) name, and explain what happened.
+                        if (safeText(binding.editRecipeName).isEmpty()) {
+                            binding.editRecipeName.setText(R.string.import_placeholder_recipe_name);
+                        }
+                        if (safeText(binding.editVideoUrl).isEmpty()
+                                && !finalParsed.sourceUrl.isEmpty()) {
+                            binding.editVideoUrl.setText(finalParsed.sourceUrl);
+                        }
+                        Toast.makeText(this, R.string.toast_import_blocked_manual_entry,
+                                Toast.LENGTH_LONG).show();
+                        return;
                     }
 
                     int toastRes = LinkParserUtil.SOURCE_YOUTUBE.equals(source)

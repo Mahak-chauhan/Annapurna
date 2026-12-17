@@ -25,6 +25,7 @@ public class ThemeHelper {
     public static final String KEY_THEME = "selected_theme";
     public static final String KEY_COOKING_MODE = "cooking_mode";
     public static final String KEY_SORT_MODE = "key_sort_mode";
+    public static final String KEY_TRANSLATE_IMPORTS = "translate_imports_to_english";
 
     public static final int APPEARANCE_LIGHT = 0;
     public static final int APPEARANCE_DARK = 1;
@@ -116,6 +117,15 @@ public class ThemeHelper {
 
     public static void setCookingModeEnabled(Context context, boolean enabled) {
         getPrefs(context).edit().putBoolean(KEY_COOKING_MODE, enabled).apply();
+    }
+
+    /** Whether non-English imported metadata is translated to English (default on). */
+    public static boolean isTranslateImportsEnabled(Context context) {
+        return getPrefs(context).getBoolean(KEY_TRANSLATE_IMPORTS, true);
+    }
+
+    public static void setTranslateImportsEnabled(Context context, boolean enabled) {
+        getPrefs(context).edit().putBoolean(KEY_TRANSLATE_IMPORTS, enabled).apply();
     }
 
     public static int getSavedSortMode(Context context) {

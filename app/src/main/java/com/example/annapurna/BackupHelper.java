@@ -560,7 +560,12 @@ public class BackupHelper {
             }
 
             if (!name.isEmpty() && !chef.isEmpty()) {
-                RecipeEntity recipe = new RecipeEntity(name, chef, category, obj.optString("videoPath", ""));
+                String rawVideoPath = obj.optString("videoPath", "");
+                String canonicalVideoPath = LinkParserUtil.normalizeWebUrl(rawVideoPath);
+                // Store the canonical form; keep the original if it is not a recognised
+                // web link so a restore never silently drops a saved path.
+                RecipeEntity recipe = new RecipeEntity(name, chef, category,
+                        canonicalVideoPath.isEmpty() ? rawVideoPath : canonicalVideoPath);
                 recipe.setSecretTip(obj.optString("secretTip", ""));
                 recipe.setOccasion(obj.optString("occasion", ""));
                 recipe.setCookingNotes(obj.optString("cookingNotes", ""));

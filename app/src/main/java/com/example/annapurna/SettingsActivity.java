@@ -96,6 +96,11 @@ public class SettingsActivity extends BaseActivity {
                 ThemeHelper.setCookingModeEnabled(this, isChecked)
         );
 
+        binding.switchTranslateImports.setChecked(ThemeHelper.isTranslateImportsEnabled(this));
+        binding.switchTranslateImports.setOnCheckedChangeListener((btn, isChecked) ->
+                ThemeHelper.setTranslateImportsEnabled(this, isChecked)
+        );
+
         binding.btnExportJson.setOnClickListener(v -> showExportFormatDialog());
         binding.btnImportJson.setOnClickListener(v -> openBackupLauncher.launch(new String[]{
                 "application/zip",
