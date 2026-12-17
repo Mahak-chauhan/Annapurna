@@ -512,8 +512,8 @@
     <string name="desc_duplicate_recipe">Duplicate %1$s</string>
     <string name="desc_add_pantry_item">Add pantry item</string>
     <string name="settings_import_header">Imported Recipes</string>
-    <string name="settings_translate_imports_label">Translate imported recipes to English</string>
-    <string name="settings_translate_imports_summary">Non-English titles, ingredients and steps are translated on this device; the original text is kept in the notes. A language pack (about 30 MB) may download over Wi-Fi.</string>
+    <string name="settings_translate_imports_label">Translate imported recipes to the app language</string>
+    <string name="settings_translate_imports_summary">Titles, ingredients and steps in another language are translated into the selected app language on this device; the original text is kept in the notes. A language pack (about 30 MB) may download over Wi-Fi.</string>
     <string name="import_original_text_header">Original text (%1$s), kept for reference:</string>
     <!-- Pantry expiry notifications -->
     <string name="settings_pantry_expiry_header">Pantry Expiry</string>
