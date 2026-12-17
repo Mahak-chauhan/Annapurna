@@ -55,6 +55,7 @@
     <string name="label_by_chef">द्वारा: %1$s</string>
     <string name="desc_sort_recipes">व्यंजन क्रमबद्ध करें</string>
     <string name="desc_surprise_me">रैंडम व्यंजन चुनें</string>
+    <string name="desc_clear_search">खोज साफ़ करें</string>
     <string name="toast_surprise_recipe">आपके लिए चुना गया: %1$s</string>
     <string name="sort_newest">नवीनतम पहले</string>
     <string name="sort_az">नाम (A–Z)</string>

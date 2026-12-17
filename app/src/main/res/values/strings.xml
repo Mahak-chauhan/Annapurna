@@ -55,6 +55,7 @@
     <string name="label_by_chef">by %1$s</string>
     <string name="desc_sort_recipes">Sort recipes</string>
     <string name="desc_surprise_me">Surprise me with a random recipe</string>
+    <string name="desc_clear_search">Clear search</string>
     <string name="toast_surprise_recipe">Picked for you: %1$s</string>
     <string name="sort_newest">Newest First</string>
     <string name="sort_az">Name (A–Z)</string>

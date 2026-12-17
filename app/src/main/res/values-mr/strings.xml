@@ -55,6 +55,7 @@
     <string name="label_by_chef">%1$s कडून</string>
     <string name="desc_sort_recipes">पाककृती क्रमवारी लावा</string>
     <string name="desc_surprise_me">यादृच्छिक पाककृती निवडा</string>
+    <string name="desc_clear_search">शोध साफ करा</string>
     <string name="toast_surprise_recipe">तुमच्यासाठी निवडली: %1$s</string>
     <string name="sort_newest">नवीनतम प्रथम</string>
     <string name="sort_az">नाव (A–Z)</string>

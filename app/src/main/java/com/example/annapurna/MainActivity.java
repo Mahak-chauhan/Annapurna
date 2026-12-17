@@ -119,6 +119,7 @@ public class MainActivity extends BaseActivity {
             filterRecipes("");
         });
 
+        binding.btnClearSearch.setOnClickListener(v -> binding.etSearch.setText(""));
         binding.btnSurpriseMe.setOnClickListener(v -> openRandomRecipe());
         binding.btnSortRecipes.setOnClickListener(this::showSortMenu);
 
@@ -190,6 +191,7 @@ public class MainActivity extends BaseActivity {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
+                binding.btnClearSearch.setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE);
                 filterRecipes(s.toString());
             }
 
