@@ -170,7 +170,7 @@ public class CoreFlowsUiTest {
                 onView(withId(R.id.txtDetailTitle)).check(matches(withText(recipeName)));
 
                 onView(withId(R.id.btnCookingMode)).perform(scrollTo(), click());
-                onView(withId(R.id.layoutCookingOverlay)).check(matches(isDisplayed()));
+                onView(withId(R.id.cookingMode)).check(matches(isDisplayed()));
                 onView(withId(R.id.txtCookingStepBody))
                         .check(matches(withText(containsString("Heat the pan"))));
 
@@ -183,7 +183,7 @@ public class CoreFlowsUiTest {
                         .check(matches(withText(containsString("Heat the pan"))));
 
                 onView(withId(R.id.btnExitCookingMode)).perform(click());
-                onView(withId(R.id.layoutCookingOverlay)).check(matches(not(isDisplayed())));
+                onView(withId(R.id.cookingMode)).check(matches(not(isDisplayed())));
             }
         } finally {
             deleteRecipe((int) recipeId);

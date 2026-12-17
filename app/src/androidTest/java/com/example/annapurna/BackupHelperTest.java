@@ -165,7 +165,9 @@ public class BackupHelperTest {
                 targetPhotosDir
         );
 
-        assertEquals(1, restored.recipes.size());
+        // A backup containing a path traversal entry is rejected as a
+        // whole: nothing is extracted and nothing is restored from it.
+        assertEquals(0, restored.recipes.size());
         File escapedFile = new File(tempFolder.getRoot(), "evil.txt");
         assertFalse(escapedFile.exists());
     }

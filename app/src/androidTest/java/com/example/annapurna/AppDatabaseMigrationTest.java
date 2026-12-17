@@ -47,8 +47,8 @@ public class AppDatabaseMigrationTest {
     @Test
     public void migrate6To7CreatesLabelTablesAndKeepsRecipes() throws IOException {
         try (SupportSQLiteDatabase db = helper.createDatabase(TEST_DB, 6)) {
-            db.execSQL("INSERT INTO recipes (name, chef, category, videoPath, videoPlaybackPosition, isFavorite, servings) "
-                    + "VALUES ('Khichdi', 'Mom', 'Main Course', '', 0, 0, 2)");
+            db.execSQL("INSERT INTO recipes (name, chef, category, videoPath, prepTimeMinutes, cookTimeMinutes, videoPlaybackPosition, isFavorite, servings) "
+                    + "VALUES ('Khichdi', 'Mom', 'Main Course', '', 10, 20, 0, 0, 2)");
         }
         try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(TEST_DB, 7, true, AppDatabase.MIGRATION_6_7)) {
             try (android.database.Cursor cursor = db.query("SELECT name FROM recipes WHERE name = 'Khichdi'")) {
