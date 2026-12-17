@@ -2,7 +2,6 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/scrollViewSettings"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true">
@@ -258,27 +257,15 @@
             app:strokeColor="?attr/kitchenOutline"
             app:strokeWidth="1dp">
 
-            <LinearLayout
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchCookingMode"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="16dp">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="@string/settings_cooking_mode_label"
-                    android:textColor="?attr/kitchenTextMain"
-                    android:textSize="15sp" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchCookingMode"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
-            </LinearLayout>
+                android:fontFamily="sans-serif-medium"
+                android:padding="16dp"
+                android:text="@string/settings_cooking_mode_label"
+                android:textColor="?attr/kitchenTextMain"
+                android:textSize="15sp" />
         </com.google.android.material.card.MaterialCardView>
 
         <!-- SECTION 4: Imported Recipes -->
@@ -304,42 +291,29 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
+                android:orientation="vertical"
                 android:padding="16dp">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-bold"
-                        android:text="@string/settings_translate_imports_label"
-                        android:textColor="?attr/kitchenTextMain"
-                        android:textSize="15sp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:fontFamily="sans-serif"
-                        android:lineSpacingExtra="2dp"
-                        android:text="@string/settings_translate_imports_summary"
-                        android:textColor="?attr/kitchenTextSecondary"
-                        android:textSize="13sp" />
-                </LinearLayout>
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchTranslateImports"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/settings_translate_imports_label"
+                    android:textColor="?attr/kitchenTextMain"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/settings_translate_imports_summary"
+                    android:textColor="?attr/kitchenTextSecondary"
+                    android:textSize="13sp" />
+
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
 
         <!-- Pantry expiry notifications -->
         <TextView
@@ -364,40 +338,26 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
+                android:orientation="vertical"
                 android:padding="16dp">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-bold"
-                        android:text="@string/settings_pantry_expiry_label"
-                        android:textColor="?attr/kitchenTextMain"
-                        android:textSize="15sp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:fontFamily="sans-serif"
-                        android:lineSpacingExtra="2dp"
-                        android:text="@string/settings_pantry_expiry_summary"
-                        android:textColor="?attr/kitchenTextSecondary"
-                        android:textSize="13sp" />
-                </LinearLayout>
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchPantryExpiryNotifications"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/settings_pantry_expiry_label"
+                    android:textColor="?attr/kitchenTextMain"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/settings_pantry_expiry_summary"
+                    android:textColor="?attr/kitchenTextSecondary"
+                    android:textSize="13sp" />
+
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -427,43 +387,22 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <LinearLayout
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchBackupReminder"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/settings_backup_reminder_label"
+                    android:textColor="?attr/kitchenTextMain"
+                    android:textSize="15sp" />
 
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="12dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-bold"
-                            android:text="@string/settings_backup_reminder_label"
-                            android:textColor="?attr/kitchenTextMain"
-                            android:textSize="15sp" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:fontFamily="sans-serif"
-                            android:lineSpacingExtra="2dp"
-                            android:text="@string/settings_backup_reminder_summary"
-                            android:textColor="?attr/kitchenTextSecondary"
-                            android:textSize="13sp" />
-                    </LinearLayout>
-
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/switchBackupReminder"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
-                </LinearLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/settings_backup_reminder_summary"
+                    android:textColor="?attr/kitchenTextSecondary"
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/txtLastBackup"
@@ -603,6 +542,18 @@
                 android:padding="16dp">
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnImportHistory"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/title_import_history"
+                    android:textColor="?attr/kitchenOnPrimaryContainer"
+                    app:backgroundTint="?attr/kitchenPrimaryContainer"
+                    app:cornerRadius="12dp" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAboutUs"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
@@ -613,19 +564,6 @@
                     app:backgroundTint="?attr/kitchenPrimaryContainer"
                     app:cornerRadius="12dp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnCheckUpdates"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="@string/action_check_for_updates"
-                    android:textColor="?attr/kitchenAccent"
-                    app:cornerRadius="12dp"
-                    app:strokeColor="?attr/kitchenOutline"
-                    app:strokeWidth="1dp" />
-
                 <TextView
                     android:id="@+id/txtAppVersion"
                     android:layout_width="wrap_content"
@@ -635,19 +573,7 @@
                     android:fontFamily="sans-serif"
                     android:textColor="?attr/kitchenTextSecondary"
                     android:textSize="14sp"
-                    tools:text="Version 2.9.2" />
-
-                <TextView
-                    android:id="@+id/txtUpdateStatus"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:textColor="?attr/kitchenAccent"
-                    android:textSize="13sp"
-                    android:visibility="gone"
-                    tools:text="Update Available (v2.9.3)" />
+                    tools:text="Version 2.9.1" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
