@@ -16,6 +16,8 @@ public class PantryItemEntity {
     private String name;
     private String quantity;
     private boolean isAvailable;
+    /** Expiry date as epoch millis at local start of day, or null when unset. */
+    private Long expiryDateMillis;
 
     public PantryItemEntity() {
         this.isAvailable = true;
@@ -23,9 +25,15 @@ public class PantryItemEntity {
 
     @Ignore
     public PantryItemEntity(String name, String quantity) {
+        this(name, quantity, null);
+    }
+
+    @Ignore
+    public PantryItemEntity(String name, String quantity, Long expiryDateMillis) {
         this.name = name;
         this.quantity = quantity;
         this.isAvailable = true;
+        this.expiryDateMillis = expiryDateMillis;
     }
 
     public int getId() {
@@ -58,5 +66,13 @@ public class PantryItemEntity {
 
     public void setAvailable(boolean available) {
         isAvailable = available;
+    }
+
+    public Long getExpiryDateMillis() {
+        return expiryDateMillis;
+    }
+
+    public void setExpiryDateMillis(Long expiryDateMillis) {
+        this.expiryDateMillis = expiryDateMillis;
     }
 }

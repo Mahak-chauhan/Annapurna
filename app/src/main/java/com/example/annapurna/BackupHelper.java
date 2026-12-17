@@ -497,6 +497,9 @@ public class BackupHelper {
                 obj.put("name", nonNull(item.getName()));
                 obj.put("quantity", nonNull(item.getQuantity()));
                 obj.put("isAvailable", item.isAvailable());
+                if (item.getExpiryDateMillis() != null) {
+                    obj.put("expiryDateMillis", item.getExpiryDateMillis());
+                }
                 pantryArray.put(obj);
             }
         }
@@ -631,6 +634,10 @@ public class BackupHelper {
                     if (!name.isEmpty()) {
                         PantryItemEntity item = new PantryItemEntity(name, quantity);
                         item.setAvailable(obj.optBoolean("isAvailable", true));
+                        long expiryDateMillis = obj.optLong("expiryDateMillis", 0L);
+                        if (expiryDateMillis > 0L) {
+                            item.setExpiryDateMillis(expiryDateMillis);
+                        }
                         bundle.pantryItems.add(item);
                     }
                 }

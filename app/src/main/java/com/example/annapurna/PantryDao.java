@@ -25,6 +25,11 @@ public interface PantryDao {
     @Query("SELECT * FROM pantry_items ORDER BY isAvailable DESC, id DESC")
     List<PantryItemEntity> getAllPantryItemsList();
 
+    @Query("SELECT * FROM pantry_items WHERE isAvailable = 1 "
+            + "AND expiryDateMillis IS NOT NULL AND expiryDateMillis <= :thresholdMillis "
+            + "ORDER BY expiryDateMillis ASC, id ASC")
+    List<PantryItemEntity> getExpiringPantryItemsList(long thresholdMillis);
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     long insertPantryItem(PantryItemEntity item);
 

@@ -3,8 +3,12 @@
 
 package com.example.annapurna;
 
+import android.Manifest;
+import android.app.DatePickerDialog;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Paint;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -21,7 +25,10 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -33,7 +40,10 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
+import java.text.DateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
@@ -50,6 +60,15 @@ public class GroceryListActivity extends BaseActivity {
     private int currentSortMode = SORT_DEFAULT;
     private AppDatabase db;
     private ExecutorService diskExecutor;
+    private boolean askedNotificationPermissionThisSession = false;
+
+    private final ActivityResultLauncher<String> notificationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                if (Boolean.TRUE.equals(isGranted) && diskExecutor != null) {
+                    diskExecutor.execute(
+                            () -> PantryExpiryNotifier.checkAndNotify(getApplicationContext()));
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -419,8 +438,46 @@ public class GroceryListActivity extends BaseActivity {
         inputRow.addView(btnAdd);
         root.addView(inputRow);
 
+        Long[] selectedExpiryMillis = new Long[1];
+        LinearLayout expiryRow = new LinearLayout(this);
+        expiryRow.setOrientation(LinearLayout.HORIZONTAL);
+        MaterialButton btnExpiryDate = new MaterialButton(
+                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        btnExpiryDate.setText(R.string.pantry_expiry_date_optional);
+        btnExpiryDate.setMinHeight((int) (48 * density));
+        btnExpiryDate.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        MaterialButton btnClearExpiry = new MaterialButton(
+                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        btnClearExpiry.setText(R.string.pantry_expiry_clear_date);
+        btnClearExpiry.setMinHeight((int) (48 * density));
+        btnClearExpiry.setVisibility(View.GONE);
+        Runnable updateExpiryButtons = () -> {
+            if (selectedExpiryMillis[0] == null) {
+                btnExpiryDate.setText(R.string.pantry_expiry_date_optional);
+                btnClearExpiry.setVisibility(View.GONE);
+            } else {
+                btnExpiryDate.setText(getString(R.string.pantry_expiry_date_format,
+                        DateFormat.getDateInstance(DateFormat.MEDIUM)
+                                .format(new Date(selectedExpiryMillis[0]))));
+                btnClearExpiry.setVisibility(View.VISIBLE);
+            }
+        };
+        btnExpiryDate.setOnClickListener(v -> showExpiryDatePicker(selectedExpiryMillis[0], picked -> {
+            selectedExpiryMillis[0] = picked;
+            updateExpiryButtons.run();
+        }));
+        btnClearExpiry.setOnClickListener(v -> {
+            selectedExpiryMillis[0] = null;
+            updateExpiryButtons.run();
+        });
+        expiryRow.addView(btnExpiryDate);
+        expiryRow.addView(btnClearExpiry);
+        root.addView(expiryRow);
+
         TextView txtHelp = new TextView(this);
-        txtHelp.setText(R.string.pantry_dialog_hint);
+        txtHelp.setText(getString(R.string.pantry_dialog_hint) + "\n"
+                + getString(R.string.pantry_expiry_dialog_hint));
         txtHelp.setTextSize(12f);
         txtHelp.setPadding(0, pad / 2, 0, pad / 2);
         root.addView(txtHelp);
@@ -450,7 +507,10 @@ public class GroceryListActivity extends BaseActivity {
                 } else {
                     for (PantryItemEntity item : items) {
                         LinearLayout row = new LinearLayout(this);
-                        row.setOrientation(LinearLayout.HORIZONTAL);
+                        row.setOrientation(LinearLayout.VERTICAL);
+
+                        LinearLayout nameRow = new LinearLayout(this);
+                        nameRow.setOrientation(LinearLayout.HORIZONTAL);
                         TextView name = new TextView(this);
                         name.setText(getString(R.string.bullet_item_format, item.getName()));
                         name.setTextSize(15f);
@@ -464,8 +524,59 @@ public class GroceryListActivity extends BaseActivity {
                             db.pantryDao().deletePantryItem(item);
                             if (refreshRef[0] != null) refreshRef[0].run();
                         }));
-                        row.addView(name);
-                        row.addView(btnRemove);
+                        nameRow.addView(name);
+                        nameRow.addView(btnRemove);
+                        row.addView(nameRow);
+
+                        LinearLayout expiryItemRow = new LinearLayout(this);
+                        expiryItemRow.setOrientation(LinearLayout.HORIZONTAL);
+                        TextView expiryLabel = new TextView(this);
+                        expiryLabel.setTextSize(13f);
+                        expiryLabel.setLayoutParams(new LinearLayout.LayoutParams(
+                                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                        if (item.getExpiryDateMillis() == null) {
+                            expiryLabel.setText(R.string.pantry_expiry_date_optional);
+                        } else {
+                            int formatRes = PantryExpiryUtil.isExpired(
+                                    item, System.currentTimeMillis())
+                                    ? R.string.pantry_expiry_expired_format
+                                    : R.string.pantry_expiry_date_format;
+                            expiryLabel.setText(getString(formatRes,
+                                    DateFormat.getDateInstance(DateFormat.MEDIUM)
+                                            .format(new Date(item.getExpiryDateMillis()))));
+                        }
+                        MaterialButton btnSetExpiry = new MaterialButton(this, null,
+                                com.google.android.material.R.attr.materialButtonOutlinedStyle);
+                        btnSetExpiry.setText(R.string.pantry_expiry_set_date);
+                        btnSetExpiry.setContentDescription(
+                                getString(R.string.desc_set_pantry_expiry, item.getName()));
+                        btnSetExpiry.setMinHeight((int) (48 * density));
+                        btnSetExpiry.setOnClickListener(v -> showExpiryDatePicker(
+                                item.getExpiryDateMillis(), picked -> diskExecutor.execute(() -> {
+                                    item.setExpiryDateMillis(picked);
+                                    db.pantryDao().updatePantryItem(item);
+                                    runOnUiThread(() -> {
+                                        if (refreshRef[0] != null) refreshRef[0].run();
+                                    });
+                                    onPantryExpiryChanged();
+                                })));
+                        expiryItemRow.addView(expiryLabel);
+                        expiryItemRow.addView(btnSetExpiry);
+                        if (item.getExpiryDateMillis() != null) {
+                            MaterialButton btnClearItemExpiry = new MaterialButton(this, null,
+                                    com.google.android.material.R.attr.materialButtonOutlinedStyle);
+                            btnClearItemExpiry.setText(R.string.pantry_expiry_clear_date);
+                            btnClearItemExpiry.setMinHeight((int) (48 * density));
+                            btnClearItemExpiry.setOnClickListener(v -> diskExecutor.execute(() -> {
+                                item.setExpiryDateMillis(null);
+                                db.pantryDao().updatePantryItem(item);
+                                runOnUiThread(() -> {
+                                    if (refreshRef[0] != null) refreshRef[0].run();
+                                });
+                            }));
+                            expiryItemRow.addView(btnClearItemExpiry);
+                        }
+                        row.addView(expiryItemRow);
                         listContainer.addView(row);
                     }
                 }
@@ -487,10 +598,15 @@ public class GroceryListActivity extends BaseActivity {
                         return;
                     }
                 }
-                db.pantryDao().insertPantryItem(new PantryItemEntity(itemName, "In Stock"));
+                Long expiryMillis = selectedExpiryMillis[0];
+                db.pantryDao().insertPantryItem(
+                        new PantryItemEntity(itemName, "In Stock", expiryMillis));
+                if (expiryMillis != null) onPantryExpiryChanged();
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
                         etPantryName.setText("");
+                        selectedExpiryMillis[0] = null;
+                        updateExpiryButtons.run();
                         refreshRef[0].run();
                     }
                 });
@@ -514,6 +630,38 @@ public class GroceryListActivity extends BaseActivity {
                 .setPositiveButton(R.string.action_check_pantry, (d, w) -> checkPantryItems())
                 .setNegativeButton(R.string.action_close, null)
                 .show();
+    }
+
+    private void showExpiryDatePicker(Long currentMillis, java.util.function.Consumer<Long> onPicked) {
+        Calendar calendar = Calendar.getInstance();
+        if (currentMillis != null) calendar.setTimeInMillis(currentMillis);
+        new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
+            Calendar picked = Calendar.getInstance();
+            picked.set(year, month, dayOfMonth, 0, 0, 0);
+            picked.set(Calendar.MILLISECOND, 0);
+            onPicked.accept(picked.getTimeInMillis());
+        }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)).show();
+    }
+
+    /** After an expiry date is set: keep the daily check scheduled and run one now. */
+    private void onPantryExpiryChanged() {
+        if (!ThemeHelper.isPantryExpiryNotificationsEnabled(this)) return;
+        PantryExpiryNotifier.schedulePeriodicCheck(this);
+        runOnUiThread(this::requestNotificationPermissionIfNeeded);
+        diskExecutor.execute(() -> PantryExpiryNotifier.checkAndNotify(getApplicationContext()));
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+        if (askedNotificationPermissionThisSession
+                || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return;
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            askedNotificationPermissionThisSession = true;
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+        }
     }
 
     private static class GroceryAdapter extends ListAdapter<GroceryItemEntity, GroceryAdapter.ViewHolder> {

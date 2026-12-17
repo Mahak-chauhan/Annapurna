@@ -53,6 +53,14 @@ public class SettingsActivity extends BaseActivity {
                 if (uri != null) exportBackup(uri, true, pendingZipIncludeVideos);
             });
 
+    private final ActivityResultLauncher<String> pantryExpiryPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                if (Boolean.TRUE.equals(isGranted)) {
+                    diskExecutor.execute(
+                            () -> PantryExpiryNotifier.checkAndNotify(getApplicationContext()));
+                }
+            });
+
     private final ActivityResultLauncher<String[]> openBackupLauncher =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
                 if (uri != null) importBackup(uri);
@@ -112,6 +120,26 @@ public class SettingsActivity extends BaseActivity {
         binding.switchTranslateImports.setOnCheckedChangeListener((btn, isChecked) ->
                 ThemeHelper.setTranslateImportsEnabled(this, isChecked)
         );
+
+        binding.switchPantryExpiryNotifications.setChecked(
+                ThemeHelper.isPantryExpiryNotificationsEnabled(this));
+        binding.switchPantryExpiryNotifications.setOnCheckedChangeListener((btn, isChecked) -> {
+            ThemeHelper.setPantryExpiryNotificationsEnabled(this, isChecked);
+            if (isChecked) {
+                PantryExpiryNotifier.schedulePeriodicCheck(this);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                        && ContextCompat.checkSelfPermission(
+                                this, Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    pantryExpiryPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+                } else {
+                    diskExecutor.execute(
+                            () -> PantryExpiryNotifier.checkAndNotify(getApplicationContext()));
+                }
+            } else {
+                PantryExpiryNotifier.cancelPeriodicCheck(this);
+            }
+        });
 
         setUpBackupReminderControls();
 
