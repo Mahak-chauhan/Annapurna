@@ -83,6 +83,8 @@ public class RecipeDetailActivity extends BaseActivity {
     private RecipeEntity currentRecipe;
     private TextToSpeech textToSpeech;
     private boolean isTtsReady = false;
+    private Locale ttsLocale = Locale.getDefault();
+    private boolean ttsUsedFallbackLanguage = false;
     private boolean isTtsPlayingAll = false;
     private final List<String> instructionSteps = new ArrayList<>();
     private int currentStepIndex = 0;
@@ -685,11 +687,35 @@ public class RecipeDetailActivity extends BaseActivity {
     private void initTextToSpeech() {
         textToSpeech = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS && textToSpeech != null) {
-                int langResult = textToSpeech.setLanguage(Locale.getDefault());
-                if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    langResult = textToSpeech.setLanguage(Locale.ENGLISH);
+                // Read aloud follows the selected app language. Hindi uses a
+                // Hindi India voice when one is installed, with a clear
+                // message instead of silent English sounding Hindi text.
+                Locale wanted = TtsLanguageHelper.resolveLocale(
+                        TtsLanguageHelper.getSelectedLanguage(this), Locale.getDefault());
+                ttsLocale = wanted;
+                ttsUsedFallbackLanguage = false;
+                android.speech.tts.Voice voice =
+                        TtsLanguageHelper.pickVoice(textToSpeech.getVoices(), wanted);
+                if (voice != null) {
+                    textToSpeech.setVoice(voice);
                 }
-                isTtsReady = langResult != TextToSpeech.LANG_MISSING_DATA && langResult != TextToSpeech.LANG_NOT_SUPPORTED;
+                int langResult = TextToSpeech.LANG_NOT_SUPPORTED;
+                for (Locale candidate : TtsLanguageHelper.fallbackChain(wanted)) {
+                    langResult = textToSpeech.setLanguage(candidate);
+                    if (TtsLanguageHelper.isLanguageUsable(langResult)) {
+                        ttsLocale = candidate;
+                        ttsUsedFallbackLanguage =
+                                !candidate.getLanguage().equals(wanted.getLanguage());
+                        break;
+                    }
+                }
+                isTtsReady = TtsLanguageHelper.isLanguageUsable(langResult);
+                if (isTtsReady && ttsUsedFallbackLanguage
+                        && TtsLanguageHelper.LANGUAGE_HINDI.equals(
+                                TtsLanguageHelper.getSelectedLanguage(this))) {
+                    Toast.makeText(this, R.string.toast_tts_hindi_voice_missing,
+                            Toast.LENGTH_LONG).show();
+                }
                 textToSpeech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override public void onStart(String utteranceId) {}
 
@@ -760,7 +786,10 @@ public class RecipeDetailActivity extends BaseActivity {
         if (binding.cookingMode.layoutCookingOverlay.getVisibility() == View.VISIBLE) {
             renderCookingOverlayStep();
         }
-        String stepText = instructionSteps.get(currentStepIndex);
+        String stepText = TtsLanguageHelper.spokenStep(
+                getString(R.string.tts_step_indicator,
+                        currentStepIndex + 1, instructionSteps.size()),
+                instructionSteps.get(currentStepIndex), ttsLocale);
         textToSpeech.speak(stepText, TextToSpeech.QUEUE_FLUSH, null, "RecipeStep_" + currentStepIndex);
         binding.btnSpeakInstructions.setText(R.string.action_stop_reading);
     }

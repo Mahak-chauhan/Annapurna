@@ -24,6 +24,7 @@ public class AnnapurnaApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        LanguageHelper.applySavedLanguage(this);
         ThemeHelper.applySavedAppearance(this);
         publishAppShortcuts();
         // Keep the daily pantry expiry check scheduled (it is lost on reboot

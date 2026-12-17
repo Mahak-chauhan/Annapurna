@@ -34,8 +34,9 @@ public class BackupReminderReceiver extends BroadcastReceiver {
     private static final int ALARM_REQUEST_CODE = 4004;
 
     @Override
-    public void onReceive(Context context, Intent intent) {
-        if (context == null) return;
+    public void onReceive(Context rawContext, Intent intent) {
+        if (rawContext == null) return;
+        Context context = LanguageHelper.localizedContext(rawContext);
         long now = System.currentTimeMillis();
         BackupReminderHelper.ensureBaseline(context, now);
         if (BackupReminderHelper.shouldShowNow(context, now)) {

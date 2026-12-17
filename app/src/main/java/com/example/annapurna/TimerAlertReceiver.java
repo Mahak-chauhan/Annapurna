@@ -31,7 +31,8 @@ public class TimerAlertReceiver extends BroadcastReceiver {
     private static final int ALARM_REQUEST_CODE = 4002;
 
     @Override
-    public void onReceive(Context context, Intent intent) {
+    public void onReceive(Context rawContext, Intent intent) {
+        Context context = LanguageHelper.localizedContext(rawContext);
         if (context == null) return;
         ensureNotificationChannel(context);
 

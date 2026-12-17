@@ -458,7 +458,7 @@ public class GroceryListActivity extends BaseActivity {
                 btnClearExpiry.setVisibility(View.GONE);
             } else {
                 btnExpiryDate.setText(getString(R.string.pantry_expiry_date_format,
-                        DateFormat.getDateInstance(DateFormat.MEDIUM)
+                        DateFormat.getDateInstance(DateFormat.MEDIUM, LanguageHelper.effectiveLocale(this))
                                 .format(new Date(selectedExpiryMillis[0]))));
                 btnClearExpiry.setVisibility(View.VISIBLE);
             }
@@ -542,7 +542,7 @@ public class GroceryListActivity extends BaseActivity {
                                     ? R.string.pantry_expiry_expired_format
                                     : R.string.pantry_expiry_date_format;
                             expiryLabel.setText(getString(formatRes,
-                                    DateFormat.getDateInstance(DateFormat.MEDIUM)
+                                    DateFormat.getDateInstance(DateFormat.MEDIUM, LanguageHelper.effectiveLocale(this))
                                             .format(new Date(item.getExpiryDateMillis()))));
                         }
                         MaterialButton btnSetExpiry = new MaterialButton(this, null,

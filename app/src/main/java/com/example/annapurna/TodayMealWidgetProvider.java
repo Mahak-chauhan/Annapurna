@@ -21,7 +21,7 @@ import java.util.Locale;
 public class TodayMealWidgetProvider extends AppWidgetProvider {
 
     public static void sendRefreshBroadcast(Context context) {
-        Context appContext = context.getApplicationContext();
+        Context appContext = LanguageHelper.localizedContext(context.getApplicationContext());
         AppWidgetManager manager = AppWidgetManager.getInstance(appContext);
         ComponentName componentName = new ComponentName(appContext, TodayMealWidgetProvider.class);
         int[] ids = manager.getAppWidgetIds(componentName);
@@ -36,13 +36,13 @@ public class TodayMealWidgetProvider extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
         final PendingResult pendingResult = goAsync();
-        Context appContext = context.getApplicationContext();
+        Context appContext = LanguageHelper.localizedContext(context.getApplicationContext());
 
         Runnable work = () -> {
             try {
                 Date now = new Date();
                 String queryDay = new SimpleDateFormat("EEEE", Locale.US).format(now);
-                String displayDay = new SimpleDateFormat("EEEE", Locale.getDefault()).format(now);
+                String displayDay = new SimpleDateFormat("EEEE", LanguageHelper.effectiveLocale(appContext)).format(now);
 
                 AppDatabase db = AppDatabase.getInstance(appContext);
                 List<MealPlanEntity> plans = db.mealPlanDao().getMealPlansForDay(queryDay);

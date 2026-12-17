@@ -212,6 +212,14 @@ public class MainActivity extends BaseActivity {
         binding.btnMealPlanner
                 .setOnClickListener(v -> startActivity(new Intent(MainActivity.this, MealPlannerActivity.class)));
 
+        binding.btnLanguage.setOnClickListener(v -> {
+            String next = LanguageHelper.isHindiSelected(this)
+                    ? LanguageHelper.LANGUAGE_ENGLISH
+                    : LanguageHelper.LANGUAGE_HINDI;
+            LanguageHelper.saveAndApplyLanguage(this, next);
+            TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+        });
+
         binding.btnThemeToggle.setOnClickListener(v -> {
             int currentMode = ThemeHelper.getSavedAppearance(this);
             int nextMode;

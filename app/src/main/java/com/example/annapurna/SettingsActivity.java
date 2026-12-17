@@ -79,6 +79,24 @@ public class SettingsActivity extends BaseActivity {
 
         binding.btnBack.setOnClickListener(v -> finish());
 
+        String savedLanguage = LanguageHelper.getSavedLanguage(this);
+        if (LanguageHelper.LANGUAGE_HINDI.equals(savedLanguage)) {
+            binding.rgLanguage.check(R.id.rbLanguageHindi);
+        } else if (LanguageHelper.LANGUAGE_ENGLISH.equals(savedLanguage)) {
+            binding.rgLanguage.check(R.id.rbLanguageEnglish);
+        } else {
+            binding.rgLanguage.check(R.id.rbLanguageSystem);
+        }
+        binding.rgLanguage.setOnCheckedChangeListener((group, checkedId) -> {
+            String selected = LanguageHelper.LANGUAGE_SYSTEM;
+            if (checkedId == R.id.rbLanguageHindi) selected = LanguageHelper.LANGUAGE_HINDI;
+            else if (checkedId == R.id.rbLanguageEnglish) selected = LanguageHelper.LANGUAGE_ENGLISH;
+            if (!selected.equals(LanguageHelper.getSavedLanguage(this))) {
+                LanguageHelper.saveAndApplyLanguage(this, selected);
+                TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+            }
+        });
+
         setSelectedAppearanceRadio();
         if (rgAppearance != null) {
             rgAppearance.setOnCheckedChangeListener((group, checkedId) -> {
@@ -328,7 +346,7 @@ public class SettingsActivity extends BaseActivity {
     private void updateLastBackupText() {
         long lastBackupAt = BackupReminderHelper.getLastBackupAtMs(this);
         if (lastBackupAt > 0L) {
-            String date = DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date(lastBackupAt));
+            String date = DateFormat.getDateInstance(DateFormat.MEDIUM, LanguageHelper.effectiveLocale(this)).format(new Date(lastBackupAt));
             binding.txtLastBackup.setText(getString(R.string.settings_backup_last_on, date));
         } else {
             binding.txtLastBackup.setText(R.string.settings_backup_last_never);

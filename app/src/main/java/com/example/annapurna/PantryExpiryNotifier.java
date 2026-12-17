@@ -62,7 +62,7 @@ public final class PantryExpiryNotifier {
     /** (Re)schedules the daily check, or cancels it when the toggle is off. */
     public static void schedulePeriodicCheck(Context context) {
         if (context == null) return;
-        Context appContext = context.getApplicationContext();
+        Context appContext = LanguageHelper.localizedContext(context.getApplicationContext());
         if (!ThemeHelper.isPantryExpiryNotificationsEnabled(appContext)) {
             cancelPeriodicCheck(appContext);
             return;
@@ -81,7 +81,7 @@ public final class PantryExpiryNotifier {
 
     public static void cancelPeriodicCheck(Context context) {
         if (context == null) return;
-        Context appContext = context.getApplicationContext();
+        Context appContext = LanguageHelper.localizedContext(context.getApplicationContext());
         AlarmManager alarmManager =
                 (AlarmManager) appContext.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager != null) {
@@ -122,7 +122,7 @@ public final class PantryExpiryNotifier {
 
     static int checkAndNotify(Context context, long nowMillis) {
         if (context == null) return 0;
-        Context appContext = context.getApplicationContext();
+        Context appContext = LanguageHelper.localizedContext(context.getApplicationContext());
         if (!ThemeHelper.isPantryExpiryNotificationsEnabled(appContext)) return 0;
 
         AppDatabase db = AppDatabase.getInstance(appContext);
@@ -173,7 +173,7 @@ public final class PantryExpiryNotifier {
 
     private static void postSummaryNotification(
             Context appContext, List<PantryItemEntity> items, long nowMillis) {
-        DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.MEDIUM);
+        DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.MEDIUM, LanguageHelper.effectiveLocale(appContext));
         List<String> names = new ArrayList<>();
         StringBuilder lines = new StringBuilder();
         for (PantryItemEntity item : items) {
