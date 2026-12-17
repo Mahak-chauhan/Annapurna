@@ -545,4 +545,29 @@
     <string name="notification_channel_backup_desc">आपको अपनी रेसिपी का बैकअप निर्यात करने की याद दिलाता है</string>
     <string name="backup_reminder_notification_title">अपनी रेसिपी का बैकअप लेने का समय</string>
     <string name="backup_reminder_notification_body">आपके अंतिम बैकअप को काफी समय हो गया है। सेटिंग्स से बैकअप निर्यात करने के लिए टैप करें।</string>
+    <string name="settings_language_header">भाषा</string>
+    <string name="language_system">सिस्टम की भाषा</string>
+    <string name="language_english">English (अंग्रेज़ी)</string>
+    <string name="language_hindi">हिंदी</string>
+    <string name="desc_change_language">ऐप की भाषा बदलें</string>
+    <string name="language_button_label">EN</string>
+    <string name="toast_tts_hindi_voice_missing">इस डिवाइस पर हिंदी आवाज़ उपलब्ध नहीं है। कृपया डिवाइस सेटिंग में हिंदी टेक्स्ट टू स्पीच डेटा इंस्टॉल करें।</string>
+
+    <string name="greeting_morning">सुप्रभात!</string>
+
+    <string name="greeting_afternoon">नमस्कार!</string>
+
+    <string name="greeting_evening">शुभ संध्या!</string>
+
+    <string name="greeting_late_night">देर रात खाना बना रहे हैं?</string>
+
+    <string name="welcome_line_1">आज क्या बन रहा है?</string>
+
+    <string name="welcome_line_2">कुछ खास बनाते हैं।</string>
+
+    <string name="welcome_line_3">एक और पारिवारिक रेसिपी के लिए तैयार हैं?</string>
+
+    <string name="welcome_line_4">रेसिपी एक याद है जिसका स्वाद लिया जा सकता है।</string>
+
+    <string name="welcome_line_5">हर व्यंजन की एक कहानी होती है।</string>
 </resources>
