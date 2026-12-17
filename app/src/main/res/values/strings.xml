@@ -511,4 +511,20 @@
     <string name="settings_translate_imports_label">Translate imported recipes to English</string>
     <string name="settings_translate_imports_summary">Non-English titles, ingredients and steps are translated on this device; the original text is kept in the notes. A language pack (about 30 MB) may download over Wi-Fi.</string>
     <string name="import_original_text_header">Original text (%1$s), kept for reference:</string>
+    <string name="settings_backup_reminder_label">Remind me to back up</string>
+    <string name="settings_backup_reminder_summary">Get a reminder if you have not exported a backup within the chosen period.</string>
+    <string name="settings_backup_last_never">Last backup: never</string>
+    <string name="settings_backup_last_on">Last backup: %1$s</string>
+    <string name="settings_backup_reminder_interval_7">Every 7 days</string>
+    <string name="settings_backup_reminder_interval_14">Every 14 days</string>
+    <string name="settings_backup_reminder_interval_30">Every 30 days</string>
+    <string name="settings_backup_reminder_interval_90">Every 90 days</string>
+    <string name="dialog_backup_reminder_title">Time to back up?</string>
+    <string name="dialog_backup_reminder_message">It has been a while since your last backup. Export one now so your recipes are safe if you change or lose this phone.</string>
+    <string name="action_backup_now">Back up now</string>
+    <string name="action_backup_reminder_later">Later</string>
+    <string name="notification_channel_backup_name">Backup Reminders</string>
+    <string name="notification_channel_backup_desc">Reminds you to export a backup of your recipes</string>
+    <string name="backup_reminder_notification_title">Time to back up your recipes</string>
+    <string name="backup_reminder_notification_body">It has been a while since your last backup. Tap to export one from Settings.</string>
 </resources>
