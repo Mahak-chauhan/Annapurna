@@ -66,4 +66,15 @@ public class SampleRecipeSeederTest {
                     recipe.getServings() > 0);
         }
     }
+
+    @Test
+    public void hindiStartersAreInHindi() {
+        List<RecipeEntity> recipes = SampleRecipeSeeder.createStarterRecipes(true);
+        assertEquals(4, recipes.size());
+        for (RecipeEntity recipe : recipes) {
+            assertTrue(recipe.getName().matches(".*[\u0900-\u097F].*"));
+            assertTrue(recipe.getIngredients().matches("(?s).*[\u0900-\u097F].*"));
+            assertTrue(recipe.getInstructions().matches("(?s).*[\u0900-\u097F].*"));
+        }
+    }
 }

@@ -29,7 +29,7 @@ public class ImportTranslationUtilTest {
         }
 
         @Override
-        public String translate(String text, String sourceLanguage) throws Exception {
+        public String translate(String text, String sourceLanguage, String targetLanguage) throws Exception {
             translateCalls++;
             if (failOnTextContaining != null && text.contains(failOnTextContaining)) {
                 throw new Exception("model unavailable");
@@ -184,7 +184,7 @@ public class ImportTranslationUtilTest {
             }
 
             @Override
-            public String translate(String text, String sourceLanguage) throws Exception {
+            public String translate(String text, String sourceLanguage, String targetLanguage) throws Exception {
                 Thread.sleep(60);
                 return "EN: " + text;
             }
@@ -196,5 +196,32 @@ public class ImportTranslationUtilTest {
 
         assertEquals("2 आलू\n1 कप आटा", parsed.ingredients);
         assertEquals("आलू उबालें\nपराठा सेंकें", parsed.instructions);
+    }
+
+    @Test
+    public void englishImportIsTranslatedToHindiWhenHindiSelected() {
+        WebRecipeParserUtil.ParsedWebRecipe parsed = new WebRecipeParserUtil.ParsedWebRecipe();
+        parsed.name = "Dal Tadka"; parsed.ingredients = "1 cup dal";
+        parsed.instructions = "Boil the dal."; parsed.notes = "Tasty";
+        FakeTranslator fake = new FakeTranslator();
+        fake.language = "en";
+        ImportTranslationUtil.translateIfNeeded(parsed, true, fake, HEADER, "hi");
+        assertEquals("hi", parsed.translatedToLanguage);
+        assertFalse(parsed.translatedToEnglish);
+        assertEquals("Dal Tadka", parsed.originalName);
+        assertTrue(parsed.notes.contains("Dal Tadka"));
+        assertTrue(fake.translateCalls > 0);
+    }
+
+    @Test
+    public void hindiImportIsUnchangedWhenHindiSelected() {
+        WebRecipeParserUtil.ParsedWebRecipe parsed = new WebRecipeParserUtil.ParsedWebRecipe();
+        parsed.name = "दाल तड़का"; parsed.ingredients = "1 कप दाल";
+        parsed.instructions = "दाल उबालें।";
+        FakeTranslator fake = new FakeTranslator();
+        fake.language = "hi";
+        ImportTranslationUtil.translateIfNeeded(parsed, true, fake, HEADER, "hi");
+        assertEquals(0, fake.translateCalls);
+        assertEquals("", parsed.translatedToLanguage);
     }
 }
