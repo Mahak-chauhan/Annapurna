@@ -65,6 +65,7 @@ public class MainActivity extends BaseActivity {
     private int currentSortMode = SORT_NEWEST;
     private int selectedRecipeId = -1;
     private boolean twoPane;
+    private boolean suppressCategoryAnnouncement;
 
     private final ActivityResultLauncher<Intent> recipeDetailLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -126,10 +127,19 @@ public class MainActivity extends BaseActivity {
             public void onFavoriteToggle(RecipeEntity recipe) {
                 if (recipeViewModel != null) {
                     recipeViewModel.toggleFavorite(recipe.getId(), recipe.isFavorite());
+                    AccessibilityUtils.announce(binding.getRoot(), getString(
+                            recipe.isFavorite()
+                                    ? R.string.announce_favorite_removed
+                                    : R.string.announce_favorite_added,
+                            recipe.getName()));
                 }
             }
         });
         binding.rvRecipes.setAdapter(recipeAdapter);
+        AccessibilityUtils.setHeading(binding.txtGreetingHeader);
+        AccessibilityUtils.setHeading(binding.txtEmptyTitle);
+        updateThemeToggleDescription();
+        updateSortDescription();
 
         binding.rvRecipes.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
@@ -155,9 +165,14 @@ public class MainActivity extends BaseActivity {
             binding.etSearch.setText("");
             selectedCategory = "ALL";
             selectedLabelId = 0;
+            suppressCategoryAnnouncement = true;
             binding.chipGroupCategories.check(R.id.chipAll);
+            suppressCategoryAnnouncement = false;
             rebuildLabelChips();
             filterRecipes("");
+            AccessibilityUtils.announce(
+                    binding.getRoot(), getString(R.string.announce_filters_cleared));
+            AccessibilityUtils.requestAccessibilityFocus(binding.etSearch);
         });
         binding.btnManageLabels.setOnClickListener(v -> showManageLabelsDialog());
         recipeViewModel.getAllLabels().observe(this, labels -> {
@@ -235,7 +250,9 @@ public class MainActivity extends BaseActivity {
             } else {
                 selectedCategory = "ALL";
             }
-            filterRecipes(binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "");
+            filterRecipes(
+                    binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "",
+                    !suppressCategoryAnnouncement);
         });
 
         binding.etSearch.addTextChangedListener(new TextWatcher() {
@@ -439,7 +456,10 @@ public class MainActivity extends BaseActivity {
             currentSortMode = item.getItemId();
             ThemeHelper.saveSortMode(this, currentSortMode);
             item.setChecked(true);
+            updateSortDescription();
             filterRecipes(binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "");
+            AccessibilityUtils.announce(binding.getRoot(), getString(
+                    R.string.announce_sort_changed, getString(sortLabelRes(currentSortMode))));
             return true;
         });
         popup.show();
@@ -468,7 +488,41 @@ public class MainActivity extends BaseActivity {
         binding.txtGreetingHeader.setText(getString(R.string.greeting_chef, greeting));
     }
 
+    private int sortLabelRes(int sortMode) {
+        switch (sortMode) {
+            case SORT_AZ:
+                return R.string.sort_az;
+            case SORT_QUICKEST:
+                return R.string.sort_quickest;
+            case SORT_FAVORITES:
+                return R.string.sort_favorites;
+            case SORT_NEWEST:
+            default:
+                return R.string.sort_newest;
+        }
+    }
+
+    private void updateSortDescription() {
+        binding.btnSortRecipes.setContentDescription(getString(
+                R.string.desc_sort_recipes_current, getString(sortLabelRes(currentSortMode))));
+    }
+
+    private void updateThemeToggleDescription() {
+        int mode = ThemeHelper.getSavedAppearance(this);
+        int labelRes = mode == ThemeHelper.APPEARANCE_LIGHT
+                ? R.string.theme_mode_light
+                : mode == ThemeHelper.APPEARANCE_DARK
+                        ? R.string.theme_mode_dark
+                        : R.string.theme_mode_system;
+        binding.btnThemeToggle.setContentDescription(
+                getString(R.string.desc_theme_current, getString(labelRes)));
+    }
+
     private void filterRecipes(String query) {
+        filterRecipes(query, false);
+    }
+
+    private void filterRecipes(String query, boolean announceResults) {
         String lowerQuery = query.toLowerCase(Locale.getDefault()).trim();
         List<RecipeEntity> filtered = new ArrayList<>();
 
@@ -493,6 +547,10 @@ public class MainActivity extends BaseActivity {
         filteredRecipeList.addAll(filtered);
         recipeAdapter.submitList(filtered);
         updateRecipeListVisibility(filtered);
+        if (announceResults) {
+            AccessibilityUtils.announce(binding.getRoot(), getResources().getQuantityString(
+                    R.plurals.announce_recipe_results_plurals, filtered.size(), filtered.size()));
+        }
     }
 
     private String currentSearchQuery() {

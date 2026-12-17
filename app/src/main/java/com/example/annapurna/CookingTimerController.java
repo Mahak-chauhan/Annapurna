@@ -349,6 +349,7 @@ public class CookingTimerController {
             scheduleBackgroundAlert(now);
         }
         renderTimerText();
+        announceState(R.string.announce_timer_started);
         timerHandler.postDelayed(timerRunnable, 1000L);
     }
 
@@ -357,6 +358,7 @@ public class CookingTimerController {
         state.pause();
         TimerAlertReceiver.cancelCountdownAlert(appContext);
         renderTimerText();
+        announceState(R.string.announce_timer_paused);
     }
 
     public void resetTimer() {
@@ -364,6 +366,7 @@ public class CookingTimerController {
         state.reset();
         TimerAlertReceiver.cancelCountdownAlert(appContext);
         renderTimerText();
+        announceState(R.string.announce_timer_reset);
     }
 
     public void startCountdownMinutes(int minutes) {
@@ -376,6 +379,8 @@ public class CookingTimerController {
         }
         scheduleBackgroundAlert(now);
         renderTimerText();
+        AccessibilityUtils.announce(visibleTimerView(),
+                appContext.getString(R.string.announce_countdown_started, minutes));
         timerHandler.postDelayed(timerRunnable, 1000L);
     }
 
@@ -471,6 +476,20 @@ public class CookingTimerController {
         int toggleLabel = state.isRunning() ? R.string.action_pause : R.string.action_start;
         btnMainStart.setText(toggleLabel);
         btnCookingToggle.setText(toggleLabel);
+        int toggleDescription = state.isRunning()
+                ? R.string.desc_pause_timer : R.string.desc_start_timer;
+        btnMainStart.setContentDescription(appContext.getString(toggleDescription));
+        btnCookingToggle.setContentDescription(appContext.getString(toggleDescription));
+        AccessibilityUtils.setStateDescription(btnMainStart, text);
+        AccessibilityUtils.setStateDescription(btnCookingToggle, text);
+    }
+
+    private android.view.View visibleTimerView() {
+        return txtCookingTimer.isShown() ? txtCookingTimer : txtMainTimer;
+    }
+
+    private void announceState(int messageRes) {
+        AccessibilityUtils.announce(visibleTimerView(), appContext.getString(messageRes));
     }
 
     public void destroy() {

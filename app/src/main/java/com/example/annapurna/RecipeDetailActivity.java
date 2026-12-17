@@ -343,6 +343,15 @@ public class RecipeDetailActivity extends BaseActivity {
     }
 
     private void initViews() {
+        AccessibilityUtils.setHeading(binding.txtDetailTitle);
+        AccessibilityUtils.setHeading(binding.lblIngredients);
+        AccessibilityUtils.setHeading(binding.lblInstructions);
+        AccessibilityUtils.setHeading(binding.cookingMode.txtCookingModeTitle);
+        AccessibilityUtils.setPaneTitle(
+                binding.cookingMode.layoutCookingOverlay, getString(R.string.cooking_mode_title));
+        binding.btnTimer5m.setContentDescription(getString(R.string.desc_timer_preset, 5));
+        binding.btnTimer10m.setContentDescription(getString(R.string.desc_timer_preset, 10));
+        binding.btnTimer15m.setContentDescription(getString(R.string.desc_timer_preset, 15));
         updateServingDisplay();
         mediaController.setupWebView();
         initTextToSpeech();
@@ -369,6 +378,9 @@ public class RecipeDetailActivity extends BaseActivity {
             if (servingCount > 1) {
                 servingCount--;
                 updateServingDisplay();
+            } else {
+                AccessibilityUtils.announce(
+                        binding.txtServingCount, binding.txtServingCount.getText());
             }
         });
 
@@ -376,6 +388,9 @@ public class RecipeDetailActivity extends BaseActivity {
             if (servingCount < 50) {
                 servingCount++;
                 updateServingDisplay();
+            } else {
+                AccessibilityUtils.announce(
+                        binding.txtServingCount, binding.txtServingCount.getText());
             }
         });
 
@@ -387,11 +402,18 @@ public class RecipeDetailActivity extends BaseActivity {
             if (currentRecipe != null) {
                 populateIngredientsChecklist(currentRecipe.getIngredients());
             }
+            AccessibilityUtils.announce(
+                    binding.btnToggleUnits, binding.btnToggleUnits.getText());
         });
 
         binding.btnDetailFavorite.setOnClickListener(v -> {
             if (currentRecipe != null) {
                 recipeViewModel.toggleFavorite(currentRecipe.getId(), currentRecipe.isFavorite());
+                AccessibilityUtils.announce(binding.getRoot(), getString(
+                        currentRecipe.isFavorite()
+                                ? R.string.announce_favorite_removed
+                                : R.string.announce_favorite_added,
+                        currentRecipe.getName()));
             }
         });
 
@@ -427,9 +449,16 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.layoutVideoPlayOverlay.setOnClickListener(v -> {
             if (!mediaController.isInlineWebPlayerActive()) {
                 mediaController.toggleInlineWebPlayer(currentRecipe);
+                AccessibilityUtils.requestAccessibilityFocus(binding.btnMediaPlayToggle);
+                AccessibilityUtils.announce(
+                        binding.btnMediaPlayToggle, binding.btnMediaPlayToggle.getText());
             }
         });
-        binding.btnMediaPlayToggle.setOnClickListener(v -> mediaController.toggleInlineWebPlayer(currentRecipe));
+        binding.btnMediaPlayToggle.setOnClickListener(v -> {
+            mediaController.toggleInlineWebPlayer(currentRecipe);
+            AccessibilityUtils.announce(
+                    binding.btnMediaPlayToggle, binding.btnMediaPlayToggle.getText());
+        });
 
         binding.btnDeleteRecipe.setOnClickListener(v -> confirmDeletion());
 
@@ -520,6 +549,7 @@ public class RecipeDetailActivity extends BaseActivity {
     }
 
     private void openCookingMode() {
+        renderCookingOverlayStep();
         showCookingOverlay(true);
     }
 
@@ -531,7 +561,7 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.cookingMode.layoutCookingOverlay.setVisibility(View.VISIBLE);
         updateCookingMode(keepScreenOn);
         timerController.renderTimerText();
-        renderCookingOverlayStep();
+        AccessibilityUtils.requestAccessibilityFocus(binding.cookingMode.txtCookingStepBody);
     }
 
     private void closeCookingMode() {
@@ -539,6 +569,9 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.topBar.setVisibility(View.VISIBLE);
         binding.scrollDetailContent.setVisibility(View.VISIBLE);
         updateCookingMode(ThemeHelper.isCookingModeEnabled(this));
+        AccessibilityUtils.requestAccessibilityFocus(binding.btnCookingMode);
+        AccessibilityUtils.announce(
+                binding.getRoot(), getString(R.string.announce_cooking_mode_closed));
     }
 
     private void showCookingIngredientsSheet() {
@@ -559,6 +592,7 @@ public class RecipeDetailActivity extends BaseActivity {
                 getString(R.string.label_ingredients_checklist),
                 servingsLabel));
         header.setTextSize(18f);
+        AccessibilityUtils.setHeading(header);
         header.setTypeface(header.getTypeface(), android.graphics.Typeface.BOLD);
         header.setTextColor(ThemeHelper.resolveColorAttr(this, R.attr.kitchenTextMain));
         container.addView(header);
@@ -593,6 +627,7 @@ public class RecipeDetailActivity extends BaseActivity {
                 cb.setTextSize(16f);
                 cb.setTextColor(mainColor);
                 cb.setPadding(8, 12, 8, 12);
+                cb.setMinHeight((int) (48 * density));
                 cb.setOnCheckedChangeListener((btn, isChecked) -> {
                     if (isChecked) {
                         cb.setPaintFlags(cb.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
@@ -615,6 +650,8 @@ public class RecipeDetailActivity extends BaseActivity {
         if (instructionSteps.isEmpty()) {
             binding.cookingMode.txtCookingStepBadge.setText(R.string.cooking_mode_title);
             binding.cookingMode.txtCookingStepBody.setText(R.string.cooking_mode_no_steps);
+            binding.cookingMode.txtCookingStepBody.setContentDescription(
+                    getString(R.string.cooking_mode_no_steps));
             binding.cookingMode.btnCookingPrev.setEnabled(false);
             binding.cookingMode.btnCookingNext.setEnabled(false);
             binding.cookingMode.btnCookingSpeak.setEnabled(false);
@@ -627,6 +664,10 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.cookingMode.txtCookingStepBadge.setText(getString(
                 R.string.tts_step_indicator, currentStepIndex + 1, instructionSteps.size()));
         binding.cookingMode.txtCookingStepBody.setText(activeStep);
+        binding.cookingMode.txtCookingStepBody.setContentDescription(getString(
+                R.string.desc_cooking_step,
+                binding.cookingMode.txtCookingStepBadge.getText(),
+                activeStep));
         binding.cookingMode.btnCookingPrev.setEnabled(currentStepIndex > 0);
         binding.cookingMode.btnCookingNext.setEnabled(currentStepIndex + 1 < instructionSteps.size());
         binding.cookingMode.btnCookingSpeak.setEnabled(true);
@@ -700,6 +741,10 @@ public class RecipeDetailActivity extends BaseActivity {
             binding.txtTtsStepIndicator.setText(
                     getString(R.string.tts_step_indicator, currentStepIndex + 1, instructionSteps.size()));
             binding.txtTtsActiveStep.setText(instructionSteps.get(currentStepIndex));
+            binding.txtTtsActiveStep.setContentDescription(getString(
+                    R.string.desc_cooking_step,
+                    binding.txtTtsStepIndicator.getText(),
+                    instructionSteps.get(currentStepIndex)));
         }
     }
 
@@ -979,7 +1024,16 @@ public class RecipeDetailActivity extends BaseActivity {
     }
 
     private void populateRecipeDetails(RecipeEntity recipe) {
+        setTitle(recipe.getName());
         binding.txtDetailTitle.setText(recipe.getName());
+        binding.imgRecipeHero.setContentDescription(
+                getString(R.string.desc_recipe_photo_for, recipe.getName()));
+        binding.layoutVideoPlayOverlay.setContentDescription(
+                getString(R.string.desc_play_recipe_video, recipe.getName()));
+        binding.btnDetailShare.setContentDescription(
+                getString(R.string.desc_share_recipe, recipe.getName()));
+        binding.btnDetailDuplicate.setContentDescription(
+                getString(R.string.desc_duplicate_recipe, recipe.getName()));
         binding.txtDetailChef.setText(getString(R.string.label_chef_prefix, recipe.getChef()));
         binding.txtDetailCategory.setText(RecipeAdapter.localizeCategory(this, recipe.getCategory()));
 
@@ -1008,6 +1062,13 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.btnDetailFavorite.setImageResource(
                 recipe.isFavorite() ? R.drawable.ic_star_filled : R.drawable.ic_star_outline
         );
+        binding.btnDetailFavorite.setContentDescription(getString(
+                recipe.isFavorite()
+                        ? R.string.desc_remove_from_favorites
+                        : R.string.desc_add_to_favorites,
+                recipe.getName()));
+        AccessibilityUtils.setStateDescription(binding.btnDetailFavorite, getString(
+                recipe.isFavorite() ? R.string.a11y_favorite : R.string.a11y_not_favorite));
 
         if (recipe.getSecretTip() != null && !recipe.getSecretTip().trim().isEmpty()) {
             binding.cardSecretTip.setVisibility(View.VISIBLE);
@@ -1101,6 +1162,8 @@ public class RecipeDetailActivity extends BaseActivity {
             checkBox.setText(scaledText);
             checkBox.setTextColor(mainTextColor);
             checkBox.setPadding(8, 8, 8, 8);
+            checkBox.setMinHeight(
+                    (int) (48 * getResources().getDisplayMetrics().density));
 
             checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 if (isChecked) {

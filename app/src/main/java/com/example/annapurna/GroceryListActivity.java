@@ -64,12 +64,19 @@ public class GroceryListActivity extends BaseActivity {
         diskExecutor = ((AnnapurnaApp) getApplication()).getDiskIOExecutor();
 
         binding.btnGroceryBack.setOnClickListener(v -> finish());
+        AccessibilityUtils.setHeading(binding.tvProgressTitle);
+        updateSortDescription();
 
         binding.rvGroceryList.setLayoutManager(new LinearLayoutManager(this));
         groceryAdapter = new GroceryAdapter(new GroceryAdapter.OnGroceryItemClickListener() {
             @Override
             public void onItemCheckChanged(GroceryItemEntity item, boolean isChecked) {
                 diskExecutor.execute(() -> db.groceryDao().updatePurchasedStatus(item.getId(), isChecked));
+                AccessibilityUtils.announce(binding.getRoot(), getString(
+                        isChecked
+                                ? R.string.announce_grocery_purchased
+                                : R.string.announce_grocery_not_purchased,
+                        item.getName()));
             }
 
             @Override
@@ -153,8 +160,11 @@ public class GroceryListActivity extends BaseActivity {
                 }
             }
 
-            binding.tvProgressCount.setText(getResources().getQuantityString(
-                    R.plurals.grocery_progress_count_plurals, total, purchased, total));
+            String progressText = getResources().getQuantityString(
+                    R.plurals.grocery_progress_count_plurals, total, purchased, total);
+            binding.tvProgressCount.setText(progressText);
+            binding.tvProgressCount.setContentDescription(
+                    getString(R.string.desc_grocery_progress, progressText));
             binding.pbGroceryProgress.setMax(total > 0 ? total : 1);
             binding.pbGroceryProgress.setProgress(purchased);
 
@@ -184,10 +194,22 @@ public class GroceryListActivity extends BaseActivity {
         popup.setOnMenuItemClickListener(item -> {
             currentSortMode = item.getItemId();
             item.setChecked(true);
+            updateSortDescription();
             applySortAndSubmitList();
+            AccessibilityUtils.announce(binding.getRoot(), getString(
+                    R.string.announce_sort_changed, getString(sortLabelRes(currentSortMode))));
             return true;
         });
         popup.show();
+    }
+
+    private int sortLabelRes(int sortMode) {
+        return sortMode == SORT_AZ ? R.string.sort_az : R.string.sort_grocery_default;
+    }
+
+    private void updateSortDescription() {
+        binding.btnSortGrocery.setContentDescription(getString(
+                R.string.desc_sort_grocery_current, getString(sortLabelRes(currentSortMode))));
     }
 
     private void applySortAndSubmitList() {
@@ -390,6 +412,8 @@ public class GroceryListActivity extends BaseActivity {
 
         MaterialButton btnAdd = new MaterialButton(this);
         btnAdd.setText(R.string.action_add);
+        btnAdd.setContentDescription(getString(R.string.desc_add_pantry_item));
+        btnAdd.setMinHeight((int) (48 * density));
 
         inputRow.addView(etPantryName);
         inputRow.addView(btnAdd);
@@ -433,6 +457,9 @@ public class GroceryListActivity extends BaseActivity {
                         name.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                         MaterialButton btnRemove = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
                         btnRemove.setText(R.string.action_remove);
+                        btnRemove.setContentDescription(
+                                getString(R.string.desc_remove_pantry_item, item.getName()));
+                        btnRemove.setMinHeight((int) (48 * density));
                         btnRemove.setOnClickListener(v -> diskExecutor.execute(() -> {
                             db.pantryDao().deletePantryItem(item);
                             if (refreshRef[0] != null) refreshRef[0].run();
@@ -539,6 +566,18 @@ public class GroceryListActivity extends BaseActivity {
                 holder.tvGrocerySource.setVisibility(View.GONE);
             }
 
+            android.content.Context ctx = holder.itemView.getContext();
+            String source = item.getSource() != null && !item.getSource().isEmpty()
+                    ? ctx.getString(R.string.label_source_prefix, item.getSource())
+                    : "";
+            holder.cbItem.setContentDescription(source.isEmpty()
+                    ? item.getName()
+                    : ctx.getString(R.string.desc_grocery_item_with_source, item.getName(), source));
+            AccessibilityUtils.setStateDescription(holder.cbItem, ctx.getString(
+                    item.isPurchased() ? R.string.a11y_purchased : R.string.a11y_not_purchased));
+            holder.btnDeleteGrocery.setContentDescription(
+                    ctx.getString(R.string.desc_delete_grocery_item, item.getName()));
+
             holder.cbItem.setOnCheckedChangeListener(null);
             holder.cbItem.setChecked(item.isPurchased());
 
@@ -547,6 +586,8 @@ public class GroceryListActivity extends BaseActivity {
 
             holder.cbItem.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 item.setPurchased(isChecked);
+                AccessibilityUtils.setStateDescription(holder.cbItem, ctx.getString(
+                        isChecked ? R.string.a11y_purchased : R.string.a11y_not_purchased));
                 applyStrikeThrough(holder.tvGroceryName, isChecked);
                 holder.itemView.setAlpha(isChecked ? 0.6f : 1.0f);
                 if (listener != null) {

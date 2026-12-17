@@ -171,6 +171,13 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
             }
 
             if (btnFavorite != null) {
+                btnFavorite.setContentDescription(ctx.getString(
+                        recipe.isFavorite()
+                                ? R.string.desc_remove_from_favorites
+                                : R.string.desc_add_to_favorites,
+                        recipe.getName()));
+                AccessibilityUtils.setStateDescription(btnFavorite, ctx.getString(
+                        recipe.isFavorite() ? R.string.a11y_favorite : R.string.a11y_not_favorite));
                 btnFavorite.setImageResource(
                         recipe.isFavorite()
                                 ? R.drawable.ic_star_filled
@@ -198,6 +205,24 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
                 imgVideoBadge.setVisibility(hasMedia ? View.VISIBLE : View.GONE);
             }
 
+            // One grouped label for the card; the favorite button stays separate.
+            StringBuilder details = new StringBuilder();
+            if (txtChef != null && txtChef.getText().length() > 0) {
+                details.append(txtChef.getText());
+            }
+            if (txtCategory != null && txtCategory.getText().length() > 0) {
+                if (details.length() > 0) details.append(". ");
+                details.append(txtCategory.getText());
+            }
+            if (details.length() > 0) details.append(". ");
+            details.append(ctx.getString(
+                    recipe.isFavorite() ? R.string.a11y_favorite : R.string.a11y_not_favorite));
+            if (hasMedia) {
+                details.append(". ").append(ctx.getString(R.string.a11y_recipe_video));
+            }
+            itemView.setContentDescription(
+                    ctx.getString(R.string.desc_open_recipe, recipe.getName(), details.toString()));
+            itemView.setFocusable(true);
             itemView.setOnClickListener(v -> {
                 if (listener != null) listener.onRecipeClick(recipe);
             });

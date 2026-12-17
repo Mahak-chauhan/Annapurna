@@ -59,6 +59,7 @@ public class MealPlannerActivity extends BaseActivity {
         diskExecutor = ((AnnapurnaApp) getApplication()).getDiskIOExecutor();
 
         binding.btnMealPlannerBack.setOnClickListener(v -> finish());
+        AccessibilityUtils.setHeading(binding.tvSelectedDayHeader);
 
         // Keep the selected day across a fold/unfold or rotation resize.
         String savedDay = savedInstanceState != null
@@ -69,6 +70,14 @@ public class MealPlannerActivity extends BaseActivity {
         selectChipForDay(binding.cgDaysOfWeek, currentDay);
         setupDaySelector(binding.cgDaysOfWeek);
         setupSlotListeners();
+        updateSlotUI("Breakfast", binding.cardBreakfast,
+                binding.tvBreakfastRecipeName, binding.btnPlanBreakfast);
+        updateSlotUI("Lunch", binding.cardLunch,
+                binding.tvLunchRecipeName, binding.btnPlanLunch);
+        updateSlotUI("Snacks", binding.cardSnacks,
+                binding.tvSnacksRecipeName, binding.btnPlanSnacks);
+        updateSlotUI("Dinner", binding.cardDinner,
+                binding.tvDinnerRecipeName, binding.btnPlanDinner);
 
         binding.btnGenerateGroceryList.setOnClickListener(v -> generateGroceryListFromWeekPlan());
         binding.btnShareMealPlan.setOnClickListener(v -> showShareMealPlanDialog());
@@ -186,6 +195,8 @@ public class MealPlannerActivity extends BaseActivity {
             else if (checkedId == R.id.chipSunday) currentDay = "Sunday";
 
             binding.tvSelectedDayHeader.setText(getString(R.string.day_meal_schedule, localizeDay(currentDay)));
+            AccessibilityUtils.announce(binding.getRoot(), getString(
+                    R.string.announce_day_selected, localizeDay(currentDay)));
             loadMealPlansForDay(currentDay);
         });
     }
@@ -292,10 +303,14 @@ public class MealPlannerActivity extends BaseActivity {
                 currentDayPlans.clear();
                 currentDayPlans.putAll(planMap);
 
-                updateSlotUI("Breakfast", binding.tvBreakfastRecipeName, binding.btnPlanBreakfast);
-                updateSlotUI("Lunch", binding.tvLunchRecipeName, binding.btnPlanLunch);
-                updateSlotUI("Snacks", binding.tvSnacksRecipeName, binding.btnPlanSnacks);
-                updateSlotUI("Dinner", binding.tvDinnerRecipeName, binding.btnPlanDinner);
+                updateSlotUI("Breakfast", binding.cardBreakfast,
+                        binding.tvBreakfastRecipeName, binding.btnPlanBreakfast);
+                updateSlotUI("Lunch", binding.cardLunch,
+                        binding.tvLunchRecipeName, binding.btnPlanLunch);
+                updateSlotUI("Snacks", binding.cardSnacks,
+                        binding.tvSnacksRecipeName, binding.btnPlanSnacks);
+                updateSlotUI("Dinner", binding.cardDinner,
+                        binding.tvDinnerRecipeName, binding.btnPlanDinner);
 
                 binding.tvDailyNutritionSummary.setText(summary);
             });
@@ -311,16 +326,28 @@ public class MealPlannerActivity extends BaseActivity {
         }
     }
 
-    private void updateSlotUI(String mealType, TextView tvRecipeName, MaterialButton btnPlan) {
+    private void updateSlotUI(String mealType, View card,
+                              TextView tvRecipeName, MaterialButton btnPlan) {
         MealPlanEntity plan = currentDayPlans.get(mealType);
+        String day = localizeDay(currentDay);
+        String meal = localizeMealType(mealType);
         if (plan != null && plan.getRecipeName() != null && !plan.getRecipeName().isEmpty()) {
             tvRecipeName.setText(plan.getRecipeName());
             tvRecipeName.setTextColor(ThemeHelper.resolveColorAttr(this, R.attr.kitchenTextMain));
             btnPlan.setText(R.string.action_change);
+            btnPlan.setContentDescription(getString(
+                    R.string.desc_change_meal_slot, meal, day, plan.getRecipeName()));
+            card.setContentDescription(getString(
+                    R.string.desc_meal_slot, day, meal, plan.getRecipeName()));
         } else {
             tvRecipeName.setText(R.string.label_no_meal_planned);
             tvRecipeName.setTextColor(ThemeHelper.resolveColorAttr(this, R.attr.kitchenTextSecondary));
             btnPlan.setText(R.string.action_plan_plus);
+            btnPlan.setContentDescription(getString(
+                    R.string.desc_plan_meal_slot, meal, day));
+            card.setContentDescription(getString(
+                    R.string.desc_meal_slot, day, meal,
+                    getString(R.string.label_no_meal_planned)));
         }
     }
 
@@ -351,6 +378,7 @@ public class MealPlannerActivity extends BaseActivity {
                 container.addView(searchLayout);
 
                 TextView emptyMatches = new TextView(this);
+                emptyMatches.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
                 emptyMatches.setText(R.string.empty_picker_matches);
                 emptyMatches.setTextColor(ThemeHelper.resolveColorAttr(this, R.attr.kitchenTextSecondary));
                 emptyMatches.setPadding(4, (int) (16 * density), 4, (int) (12 * density));
