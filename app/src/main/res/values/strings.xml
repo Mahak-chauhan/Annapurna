@@ -111,6 +111,7 @@
     <string name="source_youtube_detected">Source: YouTube Video Detected</string>
     <string name="source_instagram_detected">Source: Instagram Reel Detected</string>
     <string name="source_external_web">Source: External Web Link</string>
+    <string name="error_unsupported_social_link">Paste a link to a specific YouTube video or Instagram post/reel — channel, profile, and search links can\'t be imported</string>
     <string name="error_recipe_title_required">Recipe title is required</string>
     <string name="error_chef_required">Chef / Author is required</string>
     <string name="toast_recipe_updated">Recipe Updated!</string>
@@ -121,6 +122,8 @@
     <string name="toast_youtube_imported">YouTube video details imported!</string>
     <string name="toast_instagram_imported">Instagram reel details imported!</string>
     <string name="toast_web_import_failed">Could not fetch web page details</string>
+    <string name="import_placeholder_recipe_name">Imported recipe (edit name)</string>
+    <string name="toast_import_blocked_manual_entry">Couldn\'t fetch details — it may be private or behind a login. Link kept; please enter the name manually.</string>
     <string name="dialog_discard_title">Discard Changes?</string>
     <string name="dialog_discard_message">You have unsaved changes. Are you sure you want to leave without saving?</string>
     <string name="action_discard">Discard</string>
@@ -504,4 +507,8 @@
     <string name="desc_share_recipe">Share %1$s</string>
     <string name="desc_duplicate_recipe">Duplicate %1$s</string>
     <string name="desc_add_pantry_item">Add pantry item</string>
+    <string name="settings_import_header">Imported Recipes</string>
+    <string name="settings_translate_imports_label">Translate imported recipes to English</string>
+    <string name="settings_translate_imports_summary">Non-English titles, ingredients and steps are translated on this device; the original text is kept in the notes. A language pack (about 30 MB) may download over Wi-Fi.</string>
+    <string name="import_original_text_header">Original text (%1$s), kept for reference:</string>
 </resources>
