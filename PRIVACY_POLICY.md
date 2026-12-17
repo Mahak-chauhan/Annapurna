@@ -20,7 +20,7 @@ Annapurna does **not**:
 ---
 
 ## 2. Permissions & Network Access
-- **`INTERNET` & `ACCESS_NETWORK_STATE`:** Used only when you explicitly choose to import a recipe from a web URL or stream a linked YouTube / Instagram / web cooking video. When you connect to an external website or video platform, that third-party service handles the request according to its own privacy policy.
+- **`INTERNET` & `ACCESS_NETWORK_STATE`:** Used only when you explicitly choose to import a recipe from a web URL or stream a linked YouTube / Instagram / web cooking video. When you connect to an external website or video platform, that third-party service handles the request according to its own privacy policy. If the optional "Translate imported recipes to English" setting is on, a translation language pack may be downloaded over Wi-Fi; the translation itself happens on your device and the imported text is not sent anywhere for translation.
 - **`POST_NOTIFICATIONS` (Optional):** Used solely on your device to display an alert when a background cooking timer finishes.
 
 ---
