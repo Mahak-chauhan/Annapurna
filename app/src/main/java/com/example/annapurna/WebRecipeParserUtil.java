@@ -50,6 +50,7 @@ public class WebRecipeParserUtil {
         // source language and the creator's original wording, kept for reference.
         public String sourceLanguage = "";
         public boolean translatedToEnglish = false;
+        public String translatedToLanguage = "";
         public String originalName = "";
         public String originalNotes = "";
         public String originalIngredients = "";

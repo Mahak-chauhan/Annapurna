@@ -7,7 +7,7 @@ import java.util.Locale;
 
 /**
  * Pure plumbing that translates imported recipe metadata (name, notes, ingredients,
- * instructions) to English through a pluggable {@link Translator}.
+ * instructions) to the app language (English, or Hindi when Hindi is selected) through a pluggable {@link Translator}.
  *
  * <p>Design notes (issue #116):
  * <ul>
@@ -31,8 +31,8 @@ public final class ImportTranslationUtil {
         /** Returns a BCP-47 language tag for {@code sample}, or "und" if unknown. */
         String identifyLanguage(String sample) throws Exception;
 
-        /** Translates one line of text from {@code sourceLanguage} to English. */
-        String translate(String text, String sourceLanguage) throws Exception;
+        /** Translates one line from {@code sourceLanguage} to {@code targetLanguage}. */
+        String translate(String text, String sourceLanguage, String targetLanguage) throws Exception;
     }
 
     static final long DEFAULT_TIMEOUT_MS = 40_000L;
@@ -48,7 +48,18 @@ public final class ImportTranslationUtil {
             Translator translator,
             String originalHeaderTemplate
     ) {
-        translateIfNeeded(parsed, enabled, translator, originalHeaderTemplate, DEFAULT_TIMEOUT_MS);
+        translateIfNeeded(parsed, enabled, translator, originalHeaderTemplate, "en", DEFAULT_TIMEOUT_MS);
+    }
+
+    public static void translateIfNeeded(
+            WebRecipeParserUtil.ParsedWebRecipe parsed,
+            boolean enabled,
+            Translator translator,
+            String originalHeaderTemplate,
+            String targetLanguage
+    ) {
+        translateIfNeeded(parsed, enabled, translator, originalHeaderTemplate,
+                targetLanguage, DEFAULT_TIMEOUT_MS);
     }
 
     static void translateIfNeeded(
@@ -58,6 +69,20 @@ public final class ImportTranslationUtil {
             String originalHeaderTemplate,
             long timeoutMs
     ) {
+        translateIfNeeded(parsed, enabled, translator, originalHeaderTemplate, "en", timeoutMs);
+    }
+
+    static void translateIfNeeded(
+            WebRecipeParserUtil.ParsedWebRecipe parsed,
+            boolean enabled,
+            Translator translator,
+            String originalHeaderTemplate,
+            String targetLanguage,
+            long timeoutMs
+    ) {
+        String target = targetLanguage == null ? "en"
+                : targetLanguage.trim().toLowerCase(Locale.ROOT);
+        if (target.isEmpty()) target = "en";
         if (!enabled || parsed == null || translator == null) return;
         String sample = buildSample(parsed);
         if (sample.isEmpty()) return;
@@ -71,9 +96,9 @@ public final class ImportTranslationUtil {
         }
         if (language == null) return;
         language = language.trim().toLowerCase(Locale.ROOT);
-        if (language.isEmpty() || "und".equals(language) || "en".equals(language)
-                || language.startsWith("en-")) {
-            return; // Already English (or unknown): leave the import unchanged.
+        if (language.isEmpty() || "und".equals(language)
+                || language.equals(target) || language.startsWith(target + "-")) {
+            return; // Already in the app language (or unknown): unchanged.
         }
 
         Budget budget = new Budget(deadlineNanos);
@@ -82,10 +107,10 @@ public final class ImportTranslationUtil {
         String originalInstructions = nullToEmpty(parsed.instructions);
         String originalNotes = nullToEmpty(parsed.notes);
 
-        String name = translateField(originalName, language, translator, budget);
-        String ingredients = translateField(originalIngredients, language, translator, budget);
-        String instructions = translateField(originalInstructions, language, translator, budget);
-        String notes = translateField(originalNotes, language, translator, budget);
+        String name = translateField(originalName, language, target, translator, budget);
+        String ingredients = translateField(originalIngredients, language, target, translator, budget);
+        String instructions = translateField(originalInstructions, language, target, translator, budget);
+        String notes = translateField(originalNotes, language, target, translator, budget);
 
         boolean nameChanged = !name.equals(originalName);
         boolean ingredientsChanged = !ingredients.equals(originalIngredients);
@@ -99,7 +124,8 @@ public final class ImportTranslationUtil {
         parsed.ingredients = ingredients;
         parsed.instructions = instructions;
         parsed.sourceLanguage = language;
-        parsed.translatedToEnglish = true;
+        parsed.translatedToLanguage = target;
+        parsed.translatedToEnglish = "en".equals(target);
         if (nameChanged) parsed.originalName = originalName;
         if (ingredientsChanged) parsed.originalIngredients = originalIngredients;
         if (instructionsChanged) parsed.originalInstructions = originalInstructions;
@@ -132,24 +158,24 @@ public final class ImportTranslationUtil {
     }
 
     private static String translateField(
-            String field, String language, Translator translator, Budget budget) {
+            String field, String language, String target, Translator translator, Budget budget) {
         if (field.isEmpty()) return field;
         String[] lines = field.split("\n", -1);
         StringBuilder out = new StringBuilder(field.length());
         for (int i = 0; i < lines.length; i++) {
             if (i > 0) out.append('\n');
-            out.append(translateLine(lines[i], language, translator, budget));
+            out.append(translateLine(lines[i], language, target, translator, budget));
         }
         return out.toString();
     }
 
     private static String translateLine(
-            String line, String language, Translator translator, Budget budget) {
+            String line, String language, String target, Translator translator, Budget budget) {
         String trimmed = line.trim();
         if (trimmed.isEmpty() || !hasLetter(trimmed) || isUrlOnly(trimmed)) return line;
         if (!budget.tryConsume(trimmed.length())) return line;
         try {
-            String translated = translator.translate(trimmed, language);
+            String translated = translator.translate(trimmed, language, target);
             if (translated == null || translated.trim().isEmpty()) return line;
             // Keep any leading bullet/indent the parser produced.
             int indent = 0;

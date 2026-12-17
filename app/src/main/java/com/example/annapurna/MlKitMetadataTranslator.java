@@ -36,7 +36,7 @@ public final class MlKitMetadataTranslator implements ImportTranslationUtil.Tran
 
     private LanguageIdentifier languageIdentifier;
     private Translator translator;
-    private String translatorSourceLanguage;
+    private String translatorPair;
 
     @Override
     public String identifyLanguage(String sample) throws Exception {
@@ -49,26 +49,29 @@ public final class MlKitMetadataTranslator implements ImportTranslationUtil.Tran
     }
 
     @Override
-    public String translate(String text, String sourceLanguage) throws Exception {
-        Translator active = translatorFor(sourceLanguage);
+    public String translate(String text, String sourceLanguage, String targetLanguage) throws Exception {
+        Translator active = translatorFor(sourceLanguage, targetLanguage);
         return Tasks.await(active.translate(text), TRANSLATE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
     }
 
-    private Translator translatorFor(String sourceLanguage) throws Exception {
-        if (translator != null && sourceLanguage.equals(translatorSourceLanguage)) {
+    private Translator translatorFor(String sourceLanguage, String targetLanguage) throws Exception {
+        String pair = sourceLanguage + "->" + targetLanguage;
+        if (translator != null && pair.equals(translatorPair)) {
             return translator;
         }
         String mlKitLanguage = TranslateLanguage.fromLanguageTag(sourceLanguage);
-        if (mlKitLanguage == null) {
-            throw new IllegalArgumentException("Unsupported language: " + sourceLanguage);
+        String mlKitTarget = TranslateLanguage.fromLanguageTag(targetLanguage);
+        if (mlKitLanguage == null || mlKitTarget == null) {
+            throw new IllegalArgumentException(
+                    "Unsupported language pair: " + sourceLanguage + "->" + targetLanguage);
         }
         if (translator != null) translator.close();
         TranslatorOptions options = new TranslatorOptions.Builder()
                 .setSourceLanguage(mlKitLanguage)
-                .setTargetLanguage(TranslateLanguage.ENGLISH)
+                .setTargetLanguage(mlKitTarget)
                 .build();
         translator = Translation.getClient(options);
-        translatorSourceLanguage = sourceLanguage;
+        translatorPair = pair;
         // Throws (and the import falls back to the original) when offline, not on
         // Wi-Fi, or the pack is still downloading after the timeout.
         Tasks.await(
@@ -87,7 +90,7 @@ public final class MlKitMetadataTranslator implements ImportTranslationUtil.Tran
         if (translator != null) {
             translator.close();
             translator = null;
-            translatorSourceLanguage = null;
+            translatorPair = null;
         }
     }
 }

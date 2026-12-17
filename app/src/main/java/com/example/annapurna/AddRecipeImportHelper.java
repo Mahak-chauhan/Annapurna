@@ -96,6 +96,15 @@ public final class AddRecipeImportHelper {
     public static WebRecipeParserUtil.ParsedWebRecipe fetchAndParseRecipe(
             String cleanUrl, String source, boolean translateToEnglish, String originalHeaderTemplate)
             throws Exception {
+        return fetchAndParseRecipe(cleanUrl, source, translateToEnglish,
+                originalHeaderTemplate, "en");
+    }
+
+    /** As above, translating into {@code targetLanguage} ("hi" when Hindi is selected). */
+    public static WebRecipeParserUtil.ParsedWebRecipe fetchAndParseRecipe(
+            String cleanUrl, String source, boolean translateEnabled,
+            String originalHeaderTemplate, String targetLanguage)
+            throws Exception {
         WebRecipeParserUtil.ParsedWebRecipe parsed = new WebRecipeParserUtil.ParsedWebRecipe();
         if (cleanUrl == null || cleanUrl.isEmpty()) {
             parsed.needsManualEntry = true;
@@ -188,10 +197,10 @@ public final class AddRecipeImportHelper {
             parsed.needsManualEntry = false;
             parsed.importBlocked = false;
         }
-        if (translateToEnglish) {
+        if (translateEnabled) {
             try (MlKitMetadataTranslator translator = new MlKitMetadataTranslator()) {
                 ImportTranslationUtil.translateIfNeeded(
-                        parsed, true, translator, originalHeaderTemplate);
+                        parsed, true, translator, originalHeaderTemplate, targetLanguage);
             } catch (Exception ignored) {
                 // Keep the original metadata; translation must never block import.
             }

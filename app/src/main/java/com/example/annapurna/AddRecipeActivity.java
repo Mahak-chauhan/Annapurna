@@ -776,7 +776,8 @@ public class AddRecipeActivity extends BaseActivity {
                                 cleanUrl,
                                 source,
                                 ThemeHelper.isTranslateImportsEnabled(this),
-                                getString(R.string.import_original_text_header));
+                                getString(R.string.import_original_text_header),
+                                LanguageHelper.isHindiSelected(this) ? "hi" : "en");
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     setImportingUi(false);

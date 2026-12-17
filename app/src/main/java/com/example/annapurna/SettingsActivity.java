@@ -208,7 +208,7 @@ public class SettingsActivity extends BaseActivity {
         diskExecutor.execute(() -> {
             AppDatabase db = AppDatabase.getInstance(getApplicationContext());
             List<RecipeEntity> existing = db.recipeDao().getAllRecipesList();
-            List<RecipeEntity> starters = SampleRecipeSeeder.createStarterRecipes();
+            List<RecipeEntity> starters = SampleRecipeSeeder.createStarterRecipes(LanguageHelper.isHindiSelected(this));
             List<RecipeEntity> unique = BackupHelper.deduplicateNewRecipes(existing, starters);
 
             for (RecipeEntity recipe : unique) {
