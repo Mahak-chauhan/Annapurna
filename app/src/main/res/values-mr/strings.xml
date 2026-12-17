@@ -511,4 +511,20 @@
     <string name="settings_translate_imports_label">आयात केलेल्या रेसिपींचे इंग्रजीत भाषांतर करा</string>
     <string name="settings_translate_imports_summary">इंग्रजी नसलेली शीर्षके, साहित्य आणि पायऱ्या या डिव्हाइसवर भाषांतरित होतात; मूळ मजकूर नोट्समध्ये ठेवला जातो. भाषा पॅक (सुमारे 30 MB) Wi-Fi वर डाउनलोड होऊ शकतो.</string>
     <string name="import_original_text_header">मूळ मजकूर (%1$s), संदर्भासाठी ठेवला आहे:</string>
+    <string name="settings_backup_reminder_label">बॅकअपची आठवण करून द्या</string>
+    <string name="settings_backup_reminder_summary">तुम्ही निवडलेल्या कालावधीत बॅकअप निर्यात केला नसेल तर आठवण मिळवा.</string>
+    <string name="settings_backup_last_never">शेवटचा बॅकअप: कधीही नाही</string>
+    <string name="settings_backup_last_on">शेवटचा बॅकअप: %1$s</string>
+    <string name="settings_backup_reminder_interval_7">दर 7 दिवसांनी</string>
+    <string name="settings_backup_reminder_interval_14">दर 14 दिवसांनी</string>
+    <string name="settings_backup_reminder_interval_30">दर 30 दिवसांनी</string>
+    <string name="settings_backup_reminder_interval_90">दर 90 दिवसांनी</string>
+    <string name="dialog_backup_reminder_title">बॅकअपची वेळ?</string>
+    <string name="dialog_backup_reminder_message">तुमच्या शेवटच्या बॅकअपला बराच वेळ झाला आहे. आता बॅकअप निर्यात करा, म्हणजे फोन बदलल्यास किंवा हरवल्यास तुमच्या पाककृती सुरक्षित राहतील.</string>
+    <string name="action_backup_now">आता बॅकअप घ्या</string>
+    <string name="action_backup_reminder_later">नंतर</string>
+    <string name="notification_channel_backup_name">बॅकअप आठवणी</string>
+    <string name="notification_channel_backup_desc">तुमच्या पाककृतींचा बॅकअप निर्यात करण्याची आठवण करून देते</string>
+    <string name="backup_reminder_notification_title">तुमच्या पाककृतींचा बॅकअप घेण्याची वेळ</string>
+    <string name="backup_reminder_notification_body">तुमच्या शेवटच्या बॅकअपला बराच वेळ झाला आहे. सेटिंग्जमधून बॅकअप निर्यात करण्यासाठी टॅप करा.</string>
 </resources>
