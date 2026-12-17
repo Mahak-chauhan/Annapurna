@@ -511,4 +511,20 @@
     <string name="settings_translate_imports_label">आयातित रेसिपी का अंग्रेज़ी में अनुवाद करें</string>
     <string name="settings_translate_imports_summary">गैर-अंग्रेज़ी शीर्षक, सामग्री और चरण इस डिवाइस पर अनुवादित होते हैं; मूल पाठ नोट्स में रखा जाता है। भाषा पैक (लगभग 30 MB) Wi-Fi पर डाउनलोड हो सकता है।</string>
     <string name="import_original_text_header">मूल पाठ (%1$s), संदर्भ के लिए रखा गया:</string>
+    <string name="settings_backup_reminder_label">बैकअप की याद दिलाएँ</string>
+    <string name="settings_backup_reminder_summary">यदि आपने चुनी गई अवधि में बैकअप निर्यात नहीं किया है तो अनुस्मारक पाएँ।</string>
+    <string name="settings_backup_last_never">अंतिम बैकअप: कभी नहीं</string>
+    <string name="settings_backup_last_on">अंतिम बैकअप: %1$s</string>
+    <string name="settings_backup_reminder_interval_7">हर 7 दिन</string>
+    <string name="settings_backup_reminder_interval_14">हर 14 दिन</string>
+    <string name="settings_backup_reminder_interval_30">हर 30 दिन</string>
+    <string name="settings_backup_reminder_interval_90">हर 90 दिन</string>
+    <string name="dialog_backup_reminder_title">बैकअप का समय?</string>
+    <string name="dialog_backup_reminder_message">आपके अंतिम बैकअप को काफी समय हो गया है। अभी एक बैकअप निर्यात करें ताकि फ़ोन बदलने या खोने पर आपकी रेसिपी सुरक्षित रहें।</string>
+    <string name="action_backup_now">अभी बैकअप लें</string>
+    <string name="action_backup_reminder_later">बाद में</string>
+    <string name="notification_channel_backup_name">बैकअप अनुस्मारक</string>
+    <string name="notification_channel_backup_desc">आपको अपनी रेसिपी का बैकअप निर्यात करने की याद दिलाता है</string>
+    <string name="backup_reminder_notification_title">अपनी रेसिपी का बैकअप लेने का समय</string>
+    <string name="backup_reminder_notification_body">आपके अंतिम बैकअप को काफी समय हो गया है। सेटिंग्स से बैकअप निर्यात करने के लिए टैप करें।</string>
 </resources>
