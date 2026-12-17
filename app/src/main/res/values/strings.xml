@@ -443,4 +443,6 @@
     <string name="option_export_zip_with_videos">Complete ZIP with Photos &amp; Videos (.zip)</string>
     <string name="option_share_zip_bundle">Share Recipe Bundle (.zip)</string>
     <string name="toast_share_bundle_failed">Could not create recipe bundle.</string>
+    <string name="detail_pane_placeholder">Select a recipe to see it here</string>
+    <string name="action_open_full_recipe">Open Full Recipe</string>
 </resources>

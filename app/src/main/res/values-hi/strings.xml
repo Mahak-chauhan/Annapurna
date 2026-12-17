@@ -443,4 +443,6 @@
     <string name="option_export_zip_with_videos">फ़ोटो और वीडियो सहित पूर्ण ZIP (.zip)</string>
     <string name="option_share_zip_bundle">व्यंजन बंडल साझा करें (.zip)</string>
     <string name="toast_share_bundle_failed">व्यंजन बंडल बनाया नहीं जा सका।</string>
+    <string name="detail_pane_placeholder">यहाँ देखने के लिए कोई व्यंजन चुनें</string>
+    <string name="action_open_full_recipe">पूरा व्यंजन खोलें</string>
 </resources>

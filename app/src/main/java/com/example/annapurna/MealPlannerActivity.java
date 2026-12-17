@@ -14,6 +14,7 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 
 import com.example.annapurna.databinding.ActivityMealPlannerBinding;
@@ -40,6 +41,8 @@ public class MealPlannerActivity extends BaseActivity {
             "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
     };
 
+    private static final String STATE_CURRENT_DAY = "current_day";
+
     private ActivityMealPlannerBinding binding;
     private String currentDay = "Monday";
     private AppDatabase db;
@@ -57,7 +60,11 @@ public class MealPlannerActivity extends BaseActivity {
 
         binding.btnMealPlannerBack.setOnClickListener(v -> finish());
 
-        currentDay = getTodayCanonicalDay();
+        // Keep the selected day across a fold/unfold or rotation resize.
+        String savedDay = savedInstanceState != null
+                ? savedInstanceState.getString(STATE_CURRENT_DAY) : null;
+        currentDay = isCanonicalDay(savedDay) ? savedDay : getTodayCanonicalDay();
+        applyAdaptivePlannerLayout();
         binding.tvSelectedDayHeader.setText(getString(R.string.day_meal_schedule, localizeDay(currentDay)));
         selectChipForDay(binding.cgDaysOfWeek, currentDay);
         setupDaySelector(binding.cgDaysOfWeek);
@@ -67,6 +74,65 @@ public class MealPlannerActivity extends BaseActivity {
         binding.btnShareMealPlan.setOnClickListener(v -> showShareMealPlanDialog());
         binding.btnCopyDay.setOnClickListener(v -> openCopyDayDialog());
         binding.btnClearWeek.setOnClickListener(v -> confirmClearWeek());
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_CURRENT_DAY, currentDay);
+    }
+
+    private static boolean isCanonicalDay(String day) {
+        if (day == null) {
+            return false;
+        }
+        for (String canonical : CANONICAL_DAYS) {
+            if (canonical.equals(day)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * On medium/expanded windows, arrange the four meal slots as a 2x2 grid
+     * so the extra width is used while each slot stays readable. Compact
+     * windows keep the stacked single column from the layout file. The cards
+     * themselves (and their listeners) are moved, not recreated.
+     */
+    private void applyAdaptivePlannerLayout() {
+        int windowWidthDp = getResources().getConfiguration().screenWidthDp;
+        if (AdaptiveLayout.mealPlannerColumns(windowWidthDp) < 2) {
+            return;
+        }
+        LinearLayout container = binding.layoutPlannerSlots;
+        View[] cards = {binding.cardBreakfast, binding.cardLunch,
+                binding.cardSnacks, binding.cardDinner};
+        for (View card : cards) {
+            container.removeView(card);
+        }
+        int gapPx = Math.round(6 * getResources().getDisplayMetrics().density);
+        int rowBottomPx = Math.round(12 * getResources().getDisplayMetrics().density);
+        // Insert the rows after the daily nutrition card (index 0).
+        for (int rowIndex = 0; rowIndex < 2; rowIndex++) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            for (int col = 0; col < 2; col++) {
+                LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
+                        0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                if (col == 0) {
+                    cardParams.setMarginEnd(gapPx);
+                } else {
+                    cardParams.setMarginStart(gapPx);
+                }
+                row.addView(cards[rowIndex * 2 + col], cardParams);
+            }
+            LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            rowParams.bottomMargin = rowBottomPx;
+            container.addView(row, 1 + rowIndex, rowParams);
+        }
     }
 
     private String getTodayCanonicalDay() {
