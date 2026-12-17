@@ -126,6 +126,11 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
 
+    // On-device translation of imported recipe metadata (no text leaves the device;
+    // language packs of roughly 30 MB download on demand over Wi-Fi)
+    implementation(libs.mlkit.translate)
+    implementation(libs.mlkit.language.id)
+
     // Glide for thumbnails and images
     implementation(libs.glide)
     annotationProcessor(libs.glide.compiler)
