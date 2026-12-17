@@ -64,7 +64,10 @@ public class AccessibilityCoreFlowsTest {
     private void assertTextWraps(View root, int id) {
         TextView view = root.findViewById(id);
         assertNotNull(view);
-        assertEquals(-1, view.getMaxLines());
+        // No android:maxLines in the layout means unlimited lines, which
+        // TextView reports as Integer.MAX_VALUE (not -1).
+        assertTrue("text should wrap without a line limit for id " + id,
+                view.getMaxLines() == Integer.MAX_VALUE || view.getMaxLines() == -1);
         assertNull(view.getEllipsize());
     }
 
@@ -183,15 +186,20 @@ public class AccessibilityCoreFlowsTest {
     public void newAccessibilityStringsExistInHindiAndMarathi() {
         Application app = RuntimeEnvironment.getApplication();
         for (String language : new String[]{"hi", "mr"}) {
+            Locale locale = new Locale(language);
             Configuration config = new Configuration(app.getResources().getConfiguration());
-            config.setLocale(new Locale(language));
+            config.setLocale(locale);
             Context localized = app.createConfigurationContext(config);
             String label = localized.getString(
                     R.string.desc_add_to_favorites, "Shahi Paneer");
             assertTrue(label.contains("Shahi Paneer"));
             assertTrue(label.length() > "Shahi Paneer".length());
-            assertTrue(localized.getResources().getQuantityString(
-                    R.plurals.announce_recipe_results_plurals, 2, 2).contains("2"));
+            // The count is interpolated with locale digits (e.g. Devanagari
+            // "२" for Hindi/Marathi), so accept the localized form of 2.
+            String results = localized.getResources().getQuantityString(
+                    R.plurals.announce_recipe_results_plurals, 2, 2);
+            assertTrue(results.contains("2")
+                    || results.contains(String.format(locale, "%d", 2)));
         }
     }
 }

@@ -114,13 +114,16 @@ public class CookingTimerController {
         }
 
         /**
-         * Restores a snapshot taken before activity recreation. A running timer
-         * keeps its original {@code elapsedRealtime} anchor, so whole seconds that
-         * passed while the activity was gone are applied exactly once instead of
-         * restarting from the saved value; the sub-second remainder is preserved.
+         * Restores a snapshot taken before activity recreation. For a running
+         * timer, whole seconds that passed while the activity was gone are
+         * applied exactly once instead of restarting from the saved value,
+         * then the {@code elapsedRealtime} anchor is rebased to
+         * {@code nowElapsedMs} so ticking resumes on a one-second cadence
+         * from the recreation (matching the controller's delayed tick).
          * A paused timer is restored untouched. If the clock moved backwards
-         * (e.g. the device rebooted), the anchor is rebased to {@code nowElapsedMs}
-         * so the timer resumes from the saved value rather than stalling.
+         * (e.g. the device rebooted), the anchor is likewise rebased to
+         * {@code nowElapsedMs} so the timer resumes from the saved value
+         * rather than stalling.
          *
          * @return true if a running countdown reached zero during recreation.
          *         The already-scheduled background alert covers that case, so
@@ -142,7 +145,12 @@ public class CookingTimerController {
                 lastTickElapsedMs = nowElapsedMs;
                 return false;
             }
-            return tick(nowElapsedMs);
+            boolean finished = tick(nowElapsedMs);
+            // Rebase the anchor to the restore time: tick() only advances it
+            // by whole seconds, leaving a stale sub-second phase that would
+            // make the next tick fire early relative to the resumed cadence.
+            lastTickElapsedMs = nowElapsedMs;
+            return finished;
         }
 
         public static String formatMinutesSeconds(long totalSeconds) {

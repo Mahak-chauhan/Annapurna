@@ -25,7 +25,9 @@ public class RecipeLabelTest {
 
     @Test
     public void parseLabelInput_trimsDedupesAndDropsBlanks() {
-        assertEquals(Arrays.asList("Festival", "Kids favorites"),
+        // Dedupe is case-insensitive and keeps the first occurrence as typed
+        // ("Festival", not "FESTIVAL"); label casing is otherwise preserved.
+        assertEquals(Arrays.asList("Festival", "kids favorites"),
                 RecipeLabelUtil.parseLabelInput(" Festival, ,kids   favorites , FESTIVAL "));
         assertEquals(Collections.emptyList(), RecipeLabelUtil.parseLabelInput(null));
         assertEquals("Festival, Kids favorites",

@@ -83,8 +83,8 @@ public class CookingTimerControllerTest {
         assertFalse(before.tick(13_400L));
         assertEquals(3L, before.getSecondsElapsed());
 
-        // Activity recreated 7s after the snapshot; the gap counts once and the
-        // sub-second remainder (anchor at 13_000) is preserved.
+        // Activity recreated 7s after the snapshot; the gap counts once and
+        // the anchor is rebased to the restore time (20_400).
         CookingTimerController.TimerState restored = new CookingTimerController.TimerState();
         assertFalse(restored.restore(before.isCountdownMode(), before.isRunning(),
                 before.getSecondsElapsed(), before.getCountdownRemainingSeconds(),
