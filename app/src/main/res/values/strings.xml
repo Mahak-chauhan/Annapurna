@@ -511,6 +511,24 @@
     <string name="settings_translate_imports_label">Translate imported recipes to English</string>
     <string name="settings_translate_imports_summary">Non-English titles, ingredients and steps are translated on this device; the original text is kept in the notes. A language pack (about 30 MB) may download over Wi-Fi.</string>
     <string name="import_original_text_header">Original text (%1$s), kept for reference:</string>
+    <!-- Pantry expiry notifications -->
+    <string name="settings_pantry_expiry_header">Pantry Expiry</string>
+    <string name="settings_pantry_expiry_label">Expiry notifications</string>
+    <string name="settings_pantry_expiry_summary">Get a daily reminder when pantry items expire within 3 days. Set an expiry date for each item under Manage Pantry.</string>
+    <string name="notification_channel_pantry_expiry_name">Pantry Expiry</string>
+    <string name="notification_channel_pantry_expiry_desc">Reminds you when pantry items are about to expire</string>
+    <plurals name="pantry_expiry_notification_title_plurals">
+        <item quantity="one">%1$d pantry item expiring soon</item>
+        <item quantity="other">%1$d pantry items expiring soon</item>
+    </plurals>
+    <string name="pantry_expiry_notification_body">%1$s — check your pantry</string>
+    <string name="pantry_expiry_dialog_hint">Optional: set an expiry date and you will be reminded before the item expires.</string>
+    <string name="pantry_expiry_date_optional">Expiry date (optional)</string>
+    <string name="pantry_expiry_set_date">Set expiry date</string>
+    <string name="pantry_expiry_clear_date">Clear expiry date</string>
+    <string name="pantry_expiry_date_format">Expires %1$s</string>
+    <string name="pantry_expiry_expired_format">Expired %1$s</string>
+    <string name="desc_set_pantry_expiry">Set expiry date for %1$s</string>
     <string name="settings_backup_reminder_label">Remind me to back up</string>
     <string name="settings_backup_reminder_summary">Get a reminder if you have not exported a backup within the chosen period.</string>
     <string name="settings_backup_last_never">Last backup: never</string>
