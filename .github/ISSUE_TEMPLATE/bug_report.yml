@@ -29,7 +29,7 @@ body:
     id: version
     attributes:
       label: App Version
-      placeholder: v2.9.2
+      placeholder: v2.9.3
     validations:
       required: true
   - type: input
