@@ -545,4 +545,29 @@
     <string name="notification_channel_backup_desc">तुमच्या पाककृतींचा बॅकअप निर्यात करण्याची आठवण करून देते</string>
     <string name="backup_reminder_notification_title">तुमच्या पाककृतींचा बॅकअप घेण्याची वेळ</string>
     <string name="backup_reminder_notification_body">तुमच्या शेवटच्या बॅकअपला बराच वेळ झाला आहे. सेटिंग्जमधून बॅकअप निर्यात करण्यासाठी टॅप करा.</string>
+    <string name="settings_language_header">भाषा</string>
+    <string name="language_system">सिस्टमची भाषा</string>
+    <string name="language_english">English (इंग्रजी)</string>
+    <string name="language_hindi">हिंदी</string>
+    <string name="desc_change_language">ॲपची भाषा बदला</string>
+    <string name="language_button_label">हिंदी</string>
+    <string name="toast_tts_hindi_voice_missing">या डिव्हाइसवर हिंदी आवाज उपलब्ध नाही. कृपया डिव्हाइस सेटिंगमध्ये हिंदी टेक्स्ट टू स्पीच डेटा इन्स्टॉल करा.</string>
+
+    <string name="greeting_morning">सुप्रभात!</string>
+
+    <string name="greeting_afternoon">नमस्कार!</string>
+
+    <string name="greeting_evening">शुभ संध्याकाळ!</string>
+
+    <string name="greeting_late_night">उशिरा रात्री स्वयंपाक?</string>
+
+    <string name="welcome_line_1">आज काय बनवत आहात?</string>
+
+    <string name="welcome_line_2">काहीतरी खास बनवूया.</string>
+
+    <string name="welcome_line_3">आणखी एका कौटुंबिक पाककृतीसाठी तयार आहात?</string>
+
+    <string name="welcome_line_4">पाककृती म्हणजे चाखता येणारी आठवण.</string>
+
+    <string name="welcome_line_5">प्रत्येक पदार्थाची एक कहाणी असते.</string>
 </resources>
