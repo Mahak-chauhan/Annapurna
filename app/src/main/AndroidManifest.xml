@@ -4,7 +4,7 @@
     <!-- Network permissions for streaming YouTube / Instagram videos and importing recipe URLs -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Optional runtime notification permission for background cooking timer completion alerts -->
+    <!-- Optional runtime notification permission for cooking timer alerts and backup reminders -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
@@ -98,6 +98,10 @@
 
         <receiver
             android:name=".TimerAlertReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".BackupReminderReceiver"
             android:exported="false" />
 
         <provider
