@@ -110,6 +110,11 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.core.splashscreen)
+
+    // Installs the Baseline Profile in src/release/generated/baselineProfiles
+    // on first run (API 24-32; newer Android versions and Play handle it).
+    // See docs/startup-measurement.md.
+    implementation(libs.profileinstaller)
     implementation(libs.material)
     implementation(libs.recyclerview)
     implementation(libs.cardview)

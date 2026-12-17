@@ -10,3 +10,7 @@
 
 # Keep Android AppWidgetProvider
 -keep class com.example.annapurna.TodayMealWidgetProvider { *; }
+
+# Baseline Profile: androidx.profileinstaller ships its own consumer rules,
+# and R8 rewrites the rules in src/release/generated/baselineProfiles to
+# match the obfuscated release build, so no extra keep rules are needed here.
