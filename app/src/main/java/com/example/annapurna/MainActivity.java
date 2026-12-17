@@ -86,6 +86,9 @@ public class MainActivity extends BaseActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         handleShortcutIntent(getIntent());
+        if (savedInstanceState == null) {
+            checkBackupReminderOnLaunch();
+        }
 
         currentSortMode = ThemeHelper.getSavedSortMode(this);
 
@@ -757,6 +760,29 @@ public class MainActivity extends BaseActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         handleShortcutIntent(intent);
+    }
+
+    /**
+     * Launch-time backup reminder check (#109). Re-arms the alarm (alarms do
+     * not survive a reboot) and, if a reminder is due, shows it in the app so
+     * it still reaches users who have not granted notification permission.
+     */
+    private void checkBackupReminderOnLaunch() {
+        long now = System.currentTimeMillis();
+        BackupReminderHelper.ensureBaseline(this, now);
+        if (BackupReminderHelper.shouldShowNow(this, now)) {
+            BackupReminderHelper.markShown(this, now);
+            BackupReminderReceiver.schedule(this);
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.dialog_backup_reminder_title)
+                    .setMessage(R.string.dialog_backup_reminder_message)
+                    .setPositiveButton(R.string.action_backup_now, (dialog, which) ->
+                            startActivity(new Intent(MainActivity.this, SettingsActivity.class)))
+                    .setNegativeButton(R.string.action_backup_reminder_later, null)
+                    .show();
+        } else {
+            BackupReminderReceiver.schedule(this);
+        }
     }
 
     private void handleShortcutIntent(Intent intent) {

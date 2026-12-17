@@ -3,19 +3,25 @@
 
 package com.example.annapurna;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.widget.RadioGroup;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.ContextCompat;
 
 import com.example.annapurna.databinding.ActivitySettingsBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.text.DateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -30,6 +36,12 @@ public class SettingsActivity extends BaseActivity {
     private RadioGroup rgThemes;
     private ExecutorService diskExecutor;
     private boolean pendingZipIncludeVideos = false;
+    private ActivitySettingsBinding binding;
+
+    private final ActivityResultLauncher<String> notificationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                // Optional: the launch-time reminder dialog still works if denied.
+            });
 
     private final ActivityResultLauncher<String> createJsonLauncher =
             registerForActivityResult(new ActivityResultContracts.CreateDocument("application/json"), uri -> {
@@ -49,7 +61,7 @@ public class SettingsActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        ActivitySettingsBinding binding = ActivitySettingsBinding.inflate(getLayoutInflater());
+        binding = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         diskExecutor = ((AnnapurnaApp) getApplication()).getDiskIOExecutor();
@@ -100,6 +112,8 @@ public class SettingsActivity extends BaseActivity {
         binding.switchTranslateImports.setOnCheckedChangeListener((btn, isChecked) ->
                 ThemeHelper.setTranslateImportsEnabled(this, isChecked)
         );
+
+        setUpBackupReminderControls();
 
         binding.btnExportJson.setOnClickListener(v -> showExportFormatDialog());
         binding.btnImportJson.setOnClickListener(v -> openBackupLauncher.launch(new String[]{
@@ -244,6 +258,63 @@ public class SettingsActivity extends BaseActivity {
         });
     }
 
+    private void setUpBackupReminderControls() {
+        BackupReminderHelper.ensureBaseline(this, System.currentTimeMillis());
+        boolean enabled = BackupReminderHelper.isEnabled(this);
+        binding.switchBackupReminder.setChecked(enabled);
+        setSelectedBackupReminderIntervalRadio();
+        updateBackupReminderControlsEnabled(enabled);
+        updateLastBackupText();
+
+        binding.switchBackupReminder.setOnCheckedChangeListener((btn, isChecked) -> {
+            BackupReminderHelper.setEnabled(this, isChecked);
+            updateBackupReminderControlsEnabled(isChecked);
+            if (isChecked) requestNotificationPermissionIfNeeded();
+        });
+        binding.rgBackupReminderInterval.setOnCheckedChangeListener((group, checkedId) -> {
+            int days = BackupReminderHelper.DEFAULT_INTERVAL_DAYS;
+            if (checkedId == R.id.rbBackupReminder7) days = 7;
+            else if (checkedId == R.id.rbBackupReminder14) days = 14;
+            else if (checkedId == R.id.rbBackupReminder90) days = 90;
+            if (BackupReminderHelper.getIntervalDays(this) != days) {
+                BackupReminderHelper.setIntervalDays(this, days);
+            }
+        });
+    }
+
+    private void setSelectedBackupReminderIntervalRadio() {
+        int days = BackupReminderHelper.getIntervalDays(this);
+        int activeId = R.id.rbBackupReminder30;
+        if (days == 7) activeId = R.id.rbBackupReminder7;
+        else if (days == 14) activeId = R.id.rbBackupReminder14;
+        else if (days == 90) activeId = R.id.rbBackupReminder90;
+        binding.rgBackupReminderInterval.check(activeId);
+    }
+
+    private void updateBackupReminderControlsEnabled(boolean enabled) {
+        for (int i = 0; i < binding.rgBackupReminderInterval.getChildCount(); i++) {
+            binding.rgBackupReminderInterval.getChildAt(i).setEnabled(enabled);
+        }
+    }
+
+    private void updateLastBackupText() {
+        long lastBackupAt = BackupReminderHelper.getLastBackupAtMs(this);
+        if (lastBackupAt > 0L) {
+            String date = DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date(lastBackupAt));
+            binding.txtLastBackup.setText(getString(R.string.settings_backup_last_on, date));
+        } else {
+            binding.txtLastBackup.setText(R.string.settings_backup_last_never);
+        }
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+        }
+    }
+
     private void showExportFormatDialog() {
         String[] options = new String[]{
                 getString(R.string.option_export_zip),
@@ -290,8 +361,13 @@ public class SettingsActivity extends BaseActivity {
             boolean success = asZip
                     ? BackupHelper.exportFullBackupToZip(getApplicationContext(), uri, bundle, includeVideos)
                     : BackupHelper.exportFullBackupToJson(getApplicationContext(), uri, bundle);
+            if (success) {
+                BackupReminderHelper.recordSuccessfulBackup(
+                        getApplicationContext(), System.currentTimeMillis());
+            }
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
+                    if (success) updateLastBackupText();
                     Toast.makeText(this,
                             success ? R.string.toast_export_success : R.string.toast_export_failed,
                             Toast.LENGTH_SHORT).show();
