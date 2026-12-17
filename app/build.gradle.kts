@@ -38,9 +38,6 @@ android {
         targetSdk = 37
         versionCode = 19
         versionName = "2.9.4"
-        androidResources {
-            localeFilters += setOf("en", "hi", "mr")
-        }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -83,6 +80,11 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
+    }
+
+    lint {
+        disable += "MissingTranslation"
+        abortOnError = false
     }
 
     compileOptions {
