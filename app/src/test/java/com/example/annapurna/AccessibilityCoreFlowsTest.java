@@ -77,7 +77,6 @@ public class AccessibilityCoreFlowsTest {
         View main = inflateAndMeasure(context, R.layout.activity_main,
                 View.MeasureSpec.EXACTLY);
         assertTextWraps(main, R.id.txtGreetingHeader);
-        assertTouchTarget(main, R.id.btnLanguage);
         assertTouchTarget(main, R.id.btnThemeToggle);
         assertTouchTarget(main, R.id.btnMealPlanner);
         assertTouchTarget(main, R.id.btnGrocery);

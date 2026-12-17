@@ -266,16 +266,21 @@ public class LinkParserUtil {
         return "https://www.youtube.com/watch?v=" + videoId;
     }
 
-    public static String getYouTubeOEmbedUrl(String rawUrl) {
+    public static String getYouTubeOEmbedUrl(String rawUrl, String langTag) {
         String videoId = extractYouTubeId(rawUrl);
         if (videoId == null) return null;
+        String hl = (langTag != null && !langTag.trim().isEmpty()) ? langTag.trim() : "en";
         try {
             return "https://www.youtube.com/oembed?url="
                     + URLEncoder.encode(getCanonicalYouTubeUrl(videoId), StandardCharsets.UTF_8.name())
-                    + "&format=json";
+                    + "&format=json&hl=" + hl;
         } catch (UnsupportedEncodingException e) {
             return null;
         }
+    }
+
+    public static String getYouTubeOEmbedUrl(String rawUrl) {
+        return getYouTubeOEmbedUrl(rawUrl, "en");
     }
 
     // Build HQ YouTube thumbnail image URL
