@@ -4,8 +4,10 @@
     <!-- Network permissions for streaming YouTube / Instagram videos and importing recipe URLs -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Optional runtime notification permission for cooking timer alerts and backup reminders -->
+    <!-- Optional runtime notification permission for cooking timer, pantry expiry and backup reminder alerts -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Reschedule the daily pantry expiry check after a reboot -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".AnnapurnaApp"
@@ -99,6 +101,18 @@
         <receiver
             android:name=".TimerAlertReceiver"
             android:exported="false" />
+
+        <receiver
+            android:name=".PantryExpiryReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".PantryExpiryBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name=".BackupReminderReceiver"
