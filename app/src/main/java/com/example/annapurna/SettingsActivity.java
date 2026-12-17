@@ -66,11 +66,29 @@ public class SettingsActivity extends BaseActivity {
                 if (uri != null) importBackup(uri);
             });
 
+    private static final String KEY_SCROLL_Y = "settings_scroll_y";
+    private int restoredScrollY = 0;
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (binding != null && binding.scrollViewSettings != null) {
+            outState.putInt(KEY_SCROLL_Y, binding.scrollViewSettings.getScrollY());
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        if (savedInstanceState != null) {
+            restoredScrollY = savedInstanceState.getInt(KEY_SCROLL_Y, 0);
+        }
+        if (restoredScrollY > 0 && binding.scrollViewSettings != null) {
+            binding.scrollViewSettings.post(() -> binding.scrollViewSettings.scrollTo(0, restoredScrollY));
+        }
 
         diskExecutor = ((AnnapurnaApp) getApplication()).getDiskIOExecutor();
 
@@ -79,6 +97,7 @@ public class SettingsActivity extends BaseActivity {
 
         binding.btnBack.setOnClickListener(v -> finish());
 
+        binding.rgLanguage.setOnCheckedChangeListener(null);
         String savedLanguage = LanguageHelper.getSavedLanguage(this);
         if (LanguageHelper.LANGUAGE_HINDI.equals(savedLanguage)) {
             binding.rgLanguage.check(R.id.rbLanguageHindi);
@@ -171,11 +190,39 @@ public class SettingsActivity extends BaseActivity {
         binding.btnLoadSamples.setOnClickListener(v -> confirmLoadSampleRecipes());
         binding.btnClearData.setOnClickListener(v -> showSelectiveDeleteDialog());
         binding.btnAboutUs.setOnClickListener(v -> startActivity(new Intent(SettingsActivity.this, AboutActivity.class)));
+        binding.btnCheckUpdates.setOnClickListener(v -> performUpdateCheck());
         binding.txtAppVersion.setText(getString(R.string.version_label, BuildConfig.VERSION_NAME));
+    }
+
+    private void performUpdateCheck() {
+        Toast.makeText(this, R.string.action_check_for_updates, Toast.LENGTH_SHORT).show();
+        UpdateChecker.checkForUpdates(this, diskExecutor, (hasUpdate, latestVersion, downloadUrl) -> runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (hasUpdate) {
+                String msg = getString(R.string.update_available_format, latestVersion);
+                binding.txtUpdateStatus.setVisibility(android.view.View.VISIBLE);
+                binding.txtUpdateStatus.setText(msg);
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.action_check_for_updates)
+                        .setMessage(msg)
+                        .setPositiveButton(R.string.action_open_link, (dialog, which) -> {
+                            try {
+                                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl)));
+                            } catch (Exception ignored) {
+                            }
+                        })
+                        .setNegativeButton(R.string.action_cancel, null)
+                        .show();
+            } else {
+                binding.txtUpdateStatus.setVisibility(android.view.View.GONE);
+                Toast.makeText(this, getString(R.string.toast_latest_version, BuildConfig.VERSION_NAME), Toast.LENGTH_SHORT).show();
+            }
+        }));
     }
 
     private void setSelectedAppearanceRadio() {
         if (rgAppearance == null) return;
+        rgAppearance.setOnCheckedChangeListener(null);
         int mode = ThemeHelper.getSavedAppearance(this);
         int activeId = R.id.rbAppearanceSystem;
         if (mode == ThemeHelper.APPEARANCE_LIGHT) activeId = R.id.rbAppearanceLight;
@@ -184,6 +231,8 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void setSelectedThemeRadio() {
+        if (rgThemes == null) return;
+        rgThemes.setOnCheckedChangeListener(null);
         String theme = ThemeHelper.getSavedKitchenTheme(this);
 
         int activeRadioId = R.id.rbKesar;

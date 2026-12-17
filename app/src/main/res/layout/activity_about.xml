@@ -75,6 +75,30 @@
                 android:textSize="14sp"
                 tools:text="Version 2.9.2" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCheckUpdatesAbout"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/action_check_for_updates"
+                android:textColor="?attr/kitchenAccent"
+                app:cornerRadius="12dp"
+                app:strokeColor="?attr/kitchenOutline"
+                app:strokeWidth="1dp" />
+
+            <TextView
+                android:id="@+id/txtUpdateStatusAbout"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="?attr/kitchenAccent"
+                android:textSize="13sp"
+                android:visibility="gone"
+                tools:text="Update Available (v2.9.3)" />
+
             <TextView
                 android:id="@+id/txtAboutTagline"
                 android:layout_width="wrap_content"

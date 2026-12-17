@@ -428,6 +428,9 @@
     <string name="dialog_export_format_title">Choose Backup Format</string>
     <string name="option_export_zip">Portable ZIP with Photos (.zip)</string>
     <string name="option_export_json">Lightweight Data Only (.json)</string>
+    <string name="action_check_for_updates">Check for Updates</string>
+    <string name="toast_latest_version">You are using the latest version (%1$s)</string>
+    <string name="update_available_format">New Update Available (%1$s)</string>
     <string name="action_duplicate">Duplicate</string>
     <string name="duplicate_recipe_name_format">%1$s (Copy)</string>
     <string name="toast_recipe_duplicated">Created copy: %1$s</string>
