@@ -77,6 +77,84 @@ public class CookingTimerControllerTest {
     }
 
     @Test
+    public void restore_runningStopwatch_appliesRecreationGapWithoutRestarting() {
+        CookingTimerController.TimerState before = new CookingTimerController.TimerState();
+        before.start(10_000L);
+        assertFalse(before.tick(13_400L));
+        assertEquals(3L, before.getSecondsElapsed());
+
+        // Activity recreated 7s after the snapshot; the gap counts once and the
+        // sub-second remainder (anchor at 13_000) is preserved.
+        CookingTimerController.TimerState restored = new CookingTimerController.TimerState();
+        assertFalse(restored.restore(before.isCountdownMode(), before.isRunning(),
+                before.getSecondsElapsed(), before.getCountdownRemainingSeconds(),
+                before.getLastTickElapsedMs(), 20_400L));
+        assertTrue(restored.isRunning());
+        assertFalse(restored.isCountdownMode());
+        assertEquals(10L, restored.getSecondsElapsed());
+
+        // Ticking continues from the restored anchor, not from zero or double-counted.
+        assertFalse(restored.tick(21_399L));
+        assertEquals(10L, restored.getSecondsElapsed());
+        assertFalse(restored.tick(21_400L));
+        assertEquals(11L, restored.getSecondsElapsed());
+    }
+
+    @Test
+    public void restore_runningCountdown_decrementsByRecreationGap() {
+        CookingTimerController.TimerState restored = new CookingTimerController.TimerState();
+        // 2:00 countdown saved at t=1_000, restored at t=66_000.
+        assertFalse(restored.restore(true, true, 0L, 120L, 1_000L, 66_000L));
+        assertTrue(restored.isCountdownMode());
+        assertTrue(restored.isRunning());
+        assertEquals(55L, restored.getCountdownRemainingSeconds());
+    }
+
+    @Test
+    public void restore_pausedTimer_ignoresRecreationGap() {
+        CookingTimerController.TimerState countdown = new CookingTimerController.TimerState();
+        assertFalse(countdown.restore(true, false, 0L, 90L, 5_000L, 600_000L));
+        assertTrue(countdown.isCountdownMode());
+        assertFalse(countdown.isRunning());
+        assertEquals(90L, countdown.getCountdownRemainingSeconds());
+
+        CookingTimerController.TimerState stopwatch = new CookingTimerController.TimerState();
+        assertFalse(stopwatch.restore(false, false, 42L, 0L, 5_000L, 600_000L));
+        assertFalse(stopwatch.isRunning());
+        assertEquals(42L, stopwatch.getSecondsElapsed());
+    }
+
+    @Test
+    public void restore_countdownExpiredDuringRecreation_stopsAndClearsMode() {
+        CookingTimerController.TimerState restored = new CookingTimerController.TimerState();
+        assertTrue(restored.restore(true, true, 0L, 30L, 1_000L, 45_000L));
+        assertEquals(0L, restored.getCountdownRemainingSeconds());
+        assertFalse(restored.isRunning());
+        assertFalse(restored.isCountdownMode());
+    }
+
+    @Test
+    public void restore_clockMovedBackwards_rebasesAnchorAndKeepsSavedValue() {
+        CookingTimerController.TimerState restored = new CookingTimerController.TimerState();
+        // elapsedRealtime reset (e.g. reboot): resume from the saved value.
+        assertFalse(restored.restore(true, true, 0L, 120L, 900_000L, 2_000L));
+        assertTrue(restored.isRunning());
+        assertEquals(120L, restored.getCountdownRemainingSeconds());
+        assertFalse(restored.tick(7_000L));
+        assertEquals(115L, restored.getCountdownRemainingSeconds());
+    }
+
+    @Test
+    public void restore_invalidSnapshot_isClampedToStoppedTimer() {
+        CookingTimerController.TimerState restored = new CookingTimerController.TimerState();
+        assertFalse(restored.restore(true, true, -5L, 0L, 1_000L, 2_000L));
+        assertFalse(restored.isCountdownMode());
+        assertFalse(restored.isRunning());
+        assertEquals(0L, restored.getSecondsElapsed());
+        assertEquals(0L, restored.getCountdownRemainingSeconds());
+    }
+
+    @Test
     public void formatMinutesSeconds_formatsZeroPaddedMinutesAndSeconds() {
         assertEquals("00:00", CookingTimerController.TimerState.formatMinutesSeconds(0));
         assertEquals("00:09", CookingTimerController.TimerState.formatMinutesSeconds(9));

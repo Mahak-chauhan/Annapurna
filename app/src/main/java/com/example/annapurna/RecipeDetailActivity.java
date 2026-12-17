@@ -27,6 +27,7 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.lifecycle.LiveData;
@@ -51,6 +52,23 @@ public class RecipeDetailActivity extends BaseActivity {
     public static final int RESULT_RECIPE_DELETED = 2001;
     private static final String TAG = "RecipeDetail";
 
+    // Saved-instance state for the cooking session, so activity recreation
+    // (theme/language change, process death) resumes where the user left off.
+    private static final String STATE_COOKING_MODE_OPEN = "state_cooking_mode_open";
+    private static final String STATE_KEEP_SCREEN_ON = "state_keep_screen_on";
+    private static final String STATE_STEP_INDEX = "state_step_index";
+    private static final String STATE_SERVING_COUNT = "state_serving_count";
+    private static final String STATE_LAST_BASE_SERVINGS = "state_last_base_servings";
+    private static final String STATE_USE_METRIC_UNITS = "state_use_metric_units";
+    private static final String STATE_ASKED_NOTIFICATION_PERMISSION =
+            "state_asked_notification_permission";
+    private static final String STATE_TIMER_COUNTDOWN_MODE = "state_timer_countdown_mode";
+    private static final String STATE_TIMER_RUNNING = "state_timer_running";
+    private static final String STATE_TIMER_SECONDS_ELAPSED = "state_timer_seconds_elapsed";
+    private static final String STATE_TIMER_COUNTDOWN_REMAINING =
+            "state_timer_countdown_remaining";
+    private static final String STATE_TIMER_LAST_TICK_MS = "state_timer_last_tick_ms";
+
     private static final String[] CANONICAL_DAYS = new String[]{
             "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
     };
@@ -74,6 +92,8 @@ public class RecipeDetailActivity extends BaseActivity {
     private boolean useMetricUnits = false;
     private boolean askedNotificationPermissionThisSession = false;
     private int detectedStepTimerMinutes = 0;
+    private boolean pendingCookingModeOpen = false;
+    private boolean pendingKeepScreenOn = true;
 
     private CookingTimerController timerController;
     private RecipeMediaController mediaController;
@@ -117,6 +137,8 @@ public class RecipeDetailActivity extends BaseActivity {
             finish();
             return;
         }
+
+        restoreSessionFields(savedInstanceState);
 
         timerController = new CookingTimerController(
                 this,
@@ -174,7 +196,69 @@ public class RecipeDetailActivity extends BaseActivity {
 
         setupOnBackPressedDispatcher();
         initViews();
+        applyRestoredSessionState(savedInstanceState);
         setupViewModel();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_COOKING_MODE_OPEN,
+                binding != null
+                        && binding.cookingMode.layoutCookingOverlay.getVisibility() == View.VISIBLE);
+        outState.putBoolean(STATE_KEEP_SCREEN_ON,
+                binding != null && binding.cookingMode.switchCookingKeepScreenOn.isChecked());
+        outState.putInt(STATE_STEP_INDEX, currentStepIndex);
+        outState.putInt(STATE_SERVING_COUNT, servingCount);
+        outState.putInt(STATE_LAST_BASE_SERVINGS, lastBaseServings);
+        outState.putBoolean(STATE_USE_METRIC_UNITS, useMetricUnits);
+        outState.putBoolean(STATE_ASKED_NOTIFICATION_PERMISSION,
+                askedNotificationPermissionThisSession);
+        if (timerController != null) {
+            outState.putBoolean(STATE_TIMER_COUNTDOWN_MODE, timerController.isCountdownMode());
+            outState.putBoolean(STATE_TIMER_RUNNING, timerController.isRunning());
+            outState.putLong(STATE_TIMER_SECONDS_ELAPSED, timerController.getSecondsElapsed());
+            outState.putLong(STATE_TIMER_COUNTDOWN_REMAINING,
+                    timerController.getCountdownRemainingSeconds());
+            outState.putLong(STATE_TIMER_LAST_TICK_MS, timerController.getLastTickElapsedMs());
+        }
+    }
+
+    private void restoreSessionFields(Bundle savedInstanceState) {
+        if (savedInstanceState == null) {
+            return;
+        }
+        pendingCookingModeOpen = savedInstanceState.getBoolean(STATE_COOKING_MODE_OPEN, false);
+        pendingKeepScreenOn = savedInstanceState.getBoolean(STATE_KEEP_SCREEN_ON, true);
+        currentStepIndex = Math.max(0, savedInstanceState.getInt(STATE_STEP_INDEX, 0));
+        servingCount = Math.max(1, Math.min(50, savedInstanceState.getInt(
+                STATE_SERVING_COUNT, RecipeScalerUtil.DEFAULT_BASE_SERVINGS)));
+        // Restoring the base servings keeps the recipe observer from overwriting
+        // the restored serving count with the recipe's default on first load.
+        lastBaseServings = savedInstanceState.getInt(STATE_LAST_BASE_SERVINGS, -1);
+        useMetricUnits = savedInstanceState.getBoolean(STATE_USE_METRIC_UNITS, false);
+        askedNotificationPermissionThisSession = savedInstanceState.getBoolean(
+                STATE_ASKED_NOTIFICATION_PERMISSION, false);
+    }
+
+    private void applyRestoredSessionState(Bundle savedInstanceState) {
+        updateUnitToggleLabel();
+        if (savedInstanceState == null) {
+            return;
+        }
+        if (timerController != null && savedInstanceState.containsKey(STATE_TIMER_RUNNING)) {
+            // Restores mode/running state against the original timer anchor;
+            // the pending background alert is left exactly as scheduled.
+            timerController.restoreTimerState(
+                    savedInstanceState.getBoolean(STATE_TIMER_COUNTDOWN_MODE, false),
+                    savedInstanceState.getBoolean(STATE_TIMER_RUNNING, false),
+                    savedInstanceState.getLong(STATE_TIMER_SECONDS_ELAPSED, 0L),
+                    savedInstanceState.getLong(STATE_TIMER_COUNTDOWN_REMAINING, 0L),
+                    savedInstanceState.getLong(STATE_TIMER_LAST_TICK_MS, 0L));
+        }
+        if (pendingCookingModeOpen) {
+            showCookingOverlay(pendingKeepScreenOn);
+        }
     }
 
     private void requestNotificationPermissionIfNeeded() {
@@ -299,9 +383,7 @@ public class RecipeDetailActivity extends BaseActivity {
 
         binding.btnToggleUnits.setOnClickListener(v -> {
             useMetricUnits = !useMetricUnits;
-            binding.btnToggleUnits.setText(useMetricUnits
-                    ? R.string.unit_toggle_metric
-                    : R.string.unit_toggle_original);
+            updateUnitToggleLabel();
             if (currentRecipe != null) {
                 populateIngredientsChecklist(currentRecipe.getIngredients());
             }
@@ -431,12 +513,23 @@ public class RecipeDetailActivity extends BaseActivity {
         });
     }
 
+    private void updateUnitToggleLabel() {
+        binding.btnToggleUnits.setText(useMetricUnits
+                ? R.string.unit_toggle_metric
+                : R.string.unit_toggle_original);
+    }
+
     private void openCookingMode() {
+        showCookingOverlay(true);
+    }
+
+    private void showCookingOverlay(boolean keepScreenOn) {
         binding.topBar.setVisibility(View.GONE);
         binding.scrollDetailContent.setVisibility(View.GONE);
+        // Set the switch before showing the overlay so its listener stays a no-op here.
+        binding.cookingMode.switchCookingKeepScreenOn.setChecked(keepScreenOn);
         binding.cookingMode.layoutCookingOverlay.setVisibility(View.VISIBLE);
-        binding.cookingMode.switchCookingKeepScreenOn.setChecked(true);
-        updateCookingMode(true);
+        updateCookingMode(keepScreenOn);
         timerController.renderTimerText();
         renderCookingOverlayStep();
     }
@@ -588,8 +681,10 @@ public class RecipeDetailActivity extends BaseActivity {
         instructionSteps.clear();
         instructionSteps.addAll(RecipeScalerUtil.parseInstructionSteps(
                 recipe.getInstructions(), recipe.getCookingNotes()));
-        if (currentStepIndex >= instructionSteps.size()) {
-            currentStepIndex = 0;
+        if (!instructionSteps.isEmpty()) {
+            // Keep a restored step, clamped if the recipe now has fewer steps.
+            currentStepIndex = Math.max(0,
+                    Math.min(currentStepIndex, instructionSteps.size() - 1));
         }
         binding.layoutTtsStepControls.setVisibility(instructionSteps.size() > 1 ? View.VISIBLE : View.GONE);
         updateStepIndicator();
@@ -600,6 +695,8 @@ public class RecipeDetailActivity extends BaseActivity {
 
     private void updateStepIndicator() {
         if (!instructionSteps.isEmpty()) {
+            currentStepIndex = Math.max(0,
+                    Math.min(currentStepIndex, instructionSteps.size() - 1));
             binding.txtTtsStepIndicator.setText(
                     getString(R.string.tts_step_indicator, currentStepIndex + 1, instructionSteps.size()));
             binding.txtTtsActiveStep.setText(instructionSteps.get(currentStepIndex));

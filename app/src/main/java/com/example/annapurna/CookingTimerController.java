@@ -109,6 +109,42 @@ public class CookingTimerController {
             return countdownRemainingSeconds;
         }
 
+        public long getLastTickElapsedMs() {
+            return lastTickElapsedMs;
+        }
+
+        /**
+         * Restores a snapshot taken before activity recreation. A running timer
+         * keeps its original {@code elapsedRealtime} anchor, so whole seconds that
+         * passed while the activity was gone are applied exactly once instead of
+         * restarting from the saved value; the sub-second remainder is preserved.
+         * A paused timer is restored untouched. If the clock moved backwards
+         * (e.g. the device rebooted), the anchor is rebased to {@code nowElapsedMs}
+         * so the timer resumes from the saved value rather than stalling.
+         *
+         * @return true if a running countdown reached zero during recreation.
+         *         The already-scheduled background alert covers that case, so
+         *         callers must not schedule, cancel, or re-announce anything.
+         */
+        public boolean restore(boolean savedCountdownMode, boolean savedRunning,
+                               long savedSecondsElapsed, long savedCountdownRemainingSeconds,
+                               long savedLastTickElapsedMs, long nowElapsedMs) {
+            secondsElapsed = Math.max(0L, savedSecondsElapsed);
+            countdownRemainingSeconds = Math.max(0L, savedCountdownRemainingSeconds);
+            countdownMode = savedCountdownMode && countdownRemainingSeconds > 0L;
+            running = savedRunning && (countdownMode || !savedCountdownMode);
+            lastTickElapsedMs = savedLastTickElapsedMs;
+
+            if (!running) {
+                return false;
+            }
+            if (nowElapsedMs < lastTickElapsedMs) {
+                lastTickElapsedMs = nowElapsedMs;
+                return false;
+            }
+            return tick(nowElapsedMs);
+        }
+
         public static String formatMinutesSeconds(long totalSeconds) {
             long clamped = Math.max(0L, totalSeconds);
             long mins = clamped / 60L;
@@ -374,6 +410,46 @@ public class CookingTimerController {
         if (state.isRunning()) {
             timerHandler.removeCallbacks(timerRunnable);
             timerHandler.post(timerRunnable);
+        }
+    }
+
+    // Snapshot accessors for activity saved-instance state.
+    public boolean isCountdownMode() {
+        return state.isCountdownMode();
+    }
+
+    public boolean isRunning() {
+        return state.isRunning();
+    }
+
+    public long getSecondsElapsed() {
+        return state.getSecondsElapsed();
+    }
+
+    public long getCountdownRemainingSeconds() {
+        return state.getCountdownRemainingSeconds();
+    }
+
+    public long getLastTickElapsedMs() {
+        return state.getLastTickElapsedMs();
+    }
+
+    /**
+     * Restores a timer snapshot after activity recreation and resumes ticking if
+     * it was running. Deliberately does not schedule or cancel the background
+     * alert and does not request notification permission: a running countdown's
+     * original AlarmManager alert is still pending at its original trigger time,
+     * including when it expired while the activity was being recreated.
+     */
+    public void restoreTimerState(boolean countdownMode, boolean running,
+                                  long secondsElapsed, long countdownRemainingSeconds,
+                                  long lastTickElapsedMs) {
+        timerHandler.removeCallbacks(timerRunnable);
+        state.restore(countdownMode, running, secondsElapsed,
+                countdownRemainingSeconds, lastTickElapsedMs, SystemClock.elapsedRealtime());
+        renderTimerText();
+        if (state.isRunning()) {
+            timerHandler.postDelayed(timerRunnable, 1000L);
         }
     }
 
