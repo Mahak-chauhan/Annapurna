@@ -1,0 +1,4 @@
+- Full Hindi language support with an in-app language switcher and Hindi read aloud
+- Cleaner YouTube and Instagram recipe imports, with optional translation to English
+- Recipe labels, pantry expiry alerts and backup reminders
+- Copy grocery list button, cooking mode restore, tablet layouts and accessibility improvements
