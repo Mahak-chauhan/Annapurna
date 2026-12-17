@@ -66,29 +66,11 @@ public class SettingsActivity extends BaseActivity {
                 if (uri != null) importBackup(uri);
             });
 
-    private static final String KEY_SCROLL_Y = "settings_scroll_y";
-    private int restoredScrollY = 0;
-
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        if (binding != null && binding.scrollViewSettings != null) {
-            outState.putInt(KEY_SCROLL_Y, binding.scrollViewSettings.getScrollY());
-        }
-    }
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-
-        if (savedInstanceState != null) {
-            restoredScrollY = savedInstanceState.getInt(KEY_SCROLL_Y, 0);
-        }
-        if (restoredScrollY > 0 && binding.scrollViewSettings != null) {
-            binding.scrollViewSettings.post(() -> binding.scrollViewSettings.scrollTo(0, restoredScrollY));
-        }
 
         diskExecutor = ((AnnapurnaApp) getApplication()).getDiskIOExecutor();
 
@@ -97,9 +79,55 @@ public class SettingsActivity extends BaseActivity {
 
         binding.btnBack.setOnClickListener(v -> finish());
 
-        setSelectedLanguageRadio();
+        String savedLanguage = LanguageHelper.getSavedLanguage(this);
+        if (LanguageHelper.LANGUAGE_HINDI.equals(savedLanguage)) {
+            binding.rgLanguage.check(R.id.rbLanguageHindi);
+        } else if (LanguageHelper.LANGUAGE_ENGLISH.equals(savedLanguage)) {
+            binding.rgLanguage.check(R.id.rbLanguageEnglish);
+        } else {
+            binding.rgLanguage.check(R.id.rbLanguageSystem);
+        }
+        binding.rgLanguage.setOnCheckedChangeListener((group, checkedId) -> {
+            String selected = LanguageHelper.LANGUAGE_SYSTEM;
+            if (checkedId == R.id.rbLanguageHindi) selected = LanguageHelper.LANGUAGE_HINDI;
+            else if (checkedId == R.id.rbLanguageEnglish) selected = LanguageHelper.LANGUAGE_ENGLISH;
+            if (!selected.equals(LanguageHelper.getSavedLanguage(this))) {
+                LanguageHelper.saveAndApplyLanguage(this, selected);
+                TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+            }
+        });
+
         setSelectedAppearanceRadio();
+        if (rgAppearance != null) {
+            rgAppearance.setOnCheckedChangeListener((group, checkedId) -> {
+                int selectedMode = ThemeHelper.APPEARANCE_SYSTEM;
+                if (checkedId == R.id.rbAppearanceLight) selectedMode = ThemeHelper.APPEARANCE_LIGHT;
+                else if (checkedId == R.id.rbAppearanceDark) selectedMode = ThemeHelper.APPEARANCE_DARK;
+
+                if (ThemeHelper.getSavedAppearance(this) != selectedMode) {
+                    ThemeHelper.saveAppearance(this, selectedMode);
+                    TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+                }
+            });
+        }
+
         setSelectedThemeRadio();
+
+        rgThemes.setOnCheckedChangeListener((group, checkedId) -> {
+            String selectedTheme = ThemeHelper.THEME_KESAR;
+
+            if (checkedId == R.id.rbTulsi) selectedTheme = ThemeHelper.THEME_TULSI;
+            else if (checkedId == R.id.rbMitti) selectedTheme = ThemeHelper.THEME_MITTI;
+            else if (checkedId == R.id.rbMasala) selectedTheme = ThemeHelper.THEME_MASALA;
+            else if (checkedId == R.id.rbHaldi) selectedTheme = ThemeHelper.THEME_HALDI;
+
+            String currentTheme = ThemeHelper.getSavedKitchenTheme(this);
+            if (!currentTheme.equals(selectedTheme)) {
+                ThemeHelper.saveKitchenTheme(this, selectedTheme);
+                TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+                recreate();
+            }
+        });
 
         binding.switchCookingMode.setChecked(ThemeHelper.isCookingModeEnabled(this));
         binding.switchCookingMode.setOnCheckedChangeListener((btn, isChecked) ->
@@ -142,98 +170,53 @@ public class SettingsActivity extends BaseActivity {
         }));
         binding.btnLoadSamples.setOnClickListener(v -> confirmLoadSampleRecipes());
         binding.btnClearData.setOnClickListener(v -> showSelectiveDeleteDialog());
+        binding.btnImportHistory.setOnClickListener(v -> showImportHistory());
         binding.btnAboutUs.setOnClickListener(v -> startActivity(new Intent(SettingsActivity.this, AboutActivity.class)));
-        binding.btnCheckUpdates.setOnClickListener(v -> performUpdateCheck());
         binding.txtAppVersion.setText(getString(R.string.version_label, BuildConfig.VERSION_NAME));
     }
 
-    private void performUpdateCheck() {
-        Toast.makeText(this, R.string.toast_checking_for_updates, Toast.LENGTH_SHORT).show();
-        UpdateChecker.checkForUpdates(this, diskExecutor, (hasUpdate, latestVersion, downloadUrl) -> runOnUiThread(() -> {
-            if (isFinishing() || isDestroyed()) return;
-            if (hasUpdate) {
-                String msg = getString(R.string.update_available_format, latestVersion);
-                binding.txtUpdateStatus.setVisibility(android.view.View.VISIBLE);
-                binding.txtUpdateStatus.setText(msg);
-                new MaterialAlertDialogBuilder(this)
-                        .setTitle(R.string.update_available_dialog_title)
-                        .setMessage(getString(R.string.update_available_dialog_msg, latestVersion))
-                        .setPositiveButton(R.string.action_download_update, (dialog, which) -> {
-                            try {
-                                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl)));
-                            } catch (Exception ignored) {
-                            }
-                        })
-                        .setNegativeButton(R.string.action_cancel, null)
-                        .show();
-            } else {
-                binding.txtUpdateStatus.setVisibility(android.view.View.GONE);
-                Toast.makeText(this, getString(R.string.toast_latest_version, BuildConfig.VERSION_NAME), Toast.LENGTH_SHORT).show();
-            }
-        }));
+    private void showImportHistory() {
+        List<ImportHistoryStore.Entry> entries = ImportHistoryStore.list(this);
+        if (entries.isEmpty()) {
+            Toast.makeText(this, R.string.toast_import_history_empty, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] labels = new String[entries.size()];
+        DateFormat format = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT);
+        for (int i = 0; i < entries.size(); i++) {
+            ImportHistoryStore.Entry e = entries.get(i);
+            String title = e.title.isEmpty() ? e.url : e.title;
+            labels[i] = title + "\n" + e.url + "\n" + format.format(new Date(e.importedAtMillis));
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.title_import_history)
+                .setItems(labels, (dialog, which) -> confirmUndoImport(entries.get(which)))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
-    private final RadioGroup.OnCheckedChangeListener appearanceChangeListener = (group, checkedId) -> {
-        int selectedMode = ThemeHelper.APPEARANCE_SYSTEM;
-        if (checkedId == R.id.rbAppearanceLight) selectedMode = ThemeHelper.APPEARANCE_LIGHT;
-        else if (checkedId == R.id.rbAppearanceDark) selectedMode = ThemeHelper.APPEARANCE_DARK;
-
-        if (ThemeHelper.getSavedAppearance(this) != selectedMode) {
-            ThemeHelper.saveAppearance(this, selectedMode);
-            TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
-        }
-    };
-
-    private final RadioGroup.OnCheckedChangeListener themeChangeListener = (group, checkedId) -> {
-        String selectedTheme = ThemeHelper.THEME_KESAR;
-        if (checkedId == R.id.rbTulsi) selectedTheme = ThemeHelper.THEME_TULSI;
-        else if (checkedId == R.id.rbMitti) selectedTheme = ThemeHelper.THEME_MITTI;
-        else if (checkedId == R.id.rbMasala) selectedTheme = ThemeHelper.THEME_MASALA;
-        else if (checkedId == R.id.rbHaldi) selectedTheme = ThemeHelper.THEME_HALDI;
-
-        String currentTheme = ThemeHelper.getSavedKitchenTheme(this);
-        if (!currentTheme.equals(selectedTheme)) {
-            ThemeHelper.saveKitchenTheme(this, selectedTheme);
-            TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
-            recreate();
-        }
-    };
-
-    private final RadioGroup.OnCheckedChangeListener languageChangeListener = (group, checkedId) -> {
-        String selected = LanguageHelper.LANGUAGE_SYSTEM;
-        if (checkedId == R.id.rbLanguageHindi) selected = LanguageHelper.LANGUAGE_HINDI;
-        else if (checkedId == R.id.rbLanguageEnglish) selected = LanguageHelper.LANGUAGE_ENGLISH;
-        if (!selected.equals(LanguageHelper.getSavedLanguage(this))) {
-            LanguageHelper.saveAndApplyLanguage(this, selected);
-            TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
-        }
-    };
-
-    private void setSelectedLanguageRadio() {
-        if (binding == null || binding.rgLanguage == null) return;
-        binding.rgLanguage.setOnCheckedChangeListener(null);
-        String savedLanguage = LanguageHelper.getSavedLanguage(this);
-        int activeId = R.id.rbLanguageSystem;
-        if (LanguageHelper.LANGUAGE_HINDI.equals(savedLanguage)) activeId = R.id.rbLanguageHindi;
-        else if (LanguageHelper.LANGUAGE_ENGLISH.equals(savedLanguage)) activeId = R.id.rbLanguageEnglish;
-        binding.rgLanguage.check(activeId);
-        binding.rgLanguage.setOnCheckedChangeListener(languageChangeListener);
+    private void confirmUndoImport(ImportHistoryStore.Entry entry) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.title_undo_import)
+                .setMessage(getString(R.string.message_undo_import, entry.title))
+                .setPositiveButton(R.string.action_undo_import, (dialog, which) ->
+                        new RecipeRepository(getApplication()).undoImport(entry.recipeId, () ->
+                                Toast.makeText(this, R.string.toast_import_undone,
+                                        Toast.LENGTH_SHORT).show()))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void setSelectedAppearanceRadio() {
         if (rgAppearance == null) return;
-        rgAppearance.setOnCheckedChangeListener(null);
         int mode = ThemeHelper.getSavedAppearance(this);
         int activeId = R.id.rbAppearanceSystem;
         if (mode == ThemeHelper.APPEARANCE_LIGHT) activeId = R.id.rbAppearanceLight;
         else if (mode == ThemeHelper.APPEARANCE_DARK) activeId = R.id.rbAppearanceDark;
         rgAppearance.check(activeId);
-        rgAppearance.setOnCheckedChangeListener(appearanceChangeListener);
     }
 
     private void setSelectedThemeRadio() {
-        if (rgThemes == null) return;
-        rgThemes.setOnCheckedChangeListener(null);
         String theme = ThemeHelper.getSavedKitchenTheme(this);
 
         int activeRadioId = R.id.rbKesar;
@@ -243,7 +226,6 @@ public class SettingsActivity extends BaseActivity {
         else if (ThemeHelper.THEME_HALDI.equals(theme)) activeRadioId = R.id.rbHaldi;
 
         rgThemes.check(activeRadioId);
-        rgThemes.setOnCheckedChangeListener(themeChangeListener);
     }
 
     private void confirmLoadSampleRecipes() {

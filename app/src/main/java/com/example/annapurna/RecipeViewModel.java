@@ -34,6 +34,11 @@ public class RecipeViewModel extends AndroidViewModel {
         return repository.getUniqueChefs();
     }
 
+    public void findDuplicateRecipeByImportUrl(String url, int excludeRecipeId,
+                                               RecipeRepository.DuplicateRecipeCallback callback) {
+        repository.findDuplicateRecipeByImportUrl(url, excludeRecipeId, callback);
+    }
+
     public LiveData<List<RecipeLabelEntity>> getAllLabels() { return repository.getAllLabels(); }
     public LiveData<List<RecipeLabelCrossRef>> getAllLabelCrossRefs() { return repository.getAllLabelCrossRefs(); }
     public LiveData<List<RecipeLabelEntity>> getLabelsForRecipe(int recipeId) {

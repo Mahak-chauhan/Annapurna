@@ -22,6 +22,10 @@ public class RecipeRepository {
         void onDeleted(List<MealPlanEntity> affectedMealPlans);
     }
 
+    public interface DuplicateRecipeCallback {
+        void onResult(RecipeEntity duplicate);
+    }
+
     private final Context appContext;
     private final AppDatabase db;
     private final RecipeDao recipeDao;
@@ -53,6 +57,33 @@ public class RecipeRepository {
 
     public LiveData<List<String>> getUniqueChefs() {
         return recipeDao.getUniqueChefs();
+    }
+
+    /**
+     * Finds a saved recipe imported from the same link, comparing canonical
+     * forms so older stored variants (youtu.be, tracking parameters, and so
+     * on) still match. The recipe being edited is excluded by id. The result
+     * is delivered on the main thread, or null when there is no duplicate.
+     */
+    public void findDuplicateRecipeByImportUrl(String url, int excludeRecipeId,
+                                               DuplicateRecipeCallback callback) {
+        if (callback == null) return;
+        if (LinkParserUtil.duplicateImportKey(url).isEmpty()) {
+            mainHandler.post(() -> callback.onResult(null));
+            return;
+        }
+        executorService.execute(() -> {
+            RecipeEntity duplicate = null;
+            for (RecipeEntity recipe : recipeDao.getAllRecipesList()) {
+                if (recipe.getId() != excludeRecipeId
+                        && LinkParserUtil.isSameImportUrl(url, recipe.getVideoPath())) {
+                    duplicate = recipe;
+                    break;
+                }
+            }
+            RecipeEntity result = duplicate;
+            mainHandler.post(() -> callback.onResult(result));
+        });
     }
 
     public LiveData<List<RecipeLabelEntity>> getAllLabels() { return labelDao.getAllLabels(); }
@@ -96,6 +127,11 @@ public class RecipeRepository {
             long id = recipeDao.insertRecipe(recipe);
             recipe.setId((int) id);
             replaceLabels(recipe.getId(), labelNames);
+            if (ImportHistoryStore.isImportUrl(recipe.getVideoPath())) {
+                ImportHistoryStore.record(appContext, new ImportHistoryStore.Entry(
+                        recipe.getId(), recipe.getName(), recipe.getVideoPath(),
+                        recipe.getVideoSource(), System.currentTimeMillis()));
+            }
         }));
     }
 
@@ -172,6 +208,18 @@ public class RecipeRepository {
                 mealPlanDao.insertMealPlans(mealPlans);
             }
             TodayMealWidgetProvider.sendRefreshBroadcast(appContext);
+        });
+    }
+
+    /** Undo one import: delete the recipe it created and drop its history entry. */
+    public void undoImport(int recipeId, Runnable onDone) {
+        executorService.execute(() -> {
+            mealPlanDao.deleteMealPlansByRecipeId(recipeId);
+            recipeDao.deleteRecipesByIds(java.util.Collections.singletonList(recipeId));
+            ImportHistoryStore.remove(appContext, recipeId);
+            MediaStorageCleanupUtil.cleanupOrphanedLocalMedia(appContext);
+            TodayMealWidgetProvider.sendRefreshBroadcast(appContext);
+            if (onDone != null) mainHandler.post(onDone);
         });
     }
 

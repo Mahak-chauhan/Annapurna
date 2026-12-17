@@ -166,6 +166,71 @@ public class WebRecipeParserUtil {
         return result;
     }
 
+
+    /**
+     * Parses a TikTok/X/Pinterest oEmbed JSON response. TikTok and Pinterest
+     * carry the caption in {@code title}; X carries the post text inside the
+     * embed {@code html} blockquote. The caption is run through the same
+     * description extractor as YouTube/Instagram, so ingredients and steps
+     * written in the caption are picked up.
+     */
+    public static ParsedWebRecipe parseSocialOEmbedJson(String json) {
+        ParsedWebRecipe result = new ParsedWebRecipe();
+        if (json == null || json.trim().isEmpty()) {
+            result.needsManualEntry = true;
+            return result;
+        }
+        try {
+            JSONObject obj = new JSONObject(json);
+            String author = cleanHtmlText(obj.optString("author_name", ""));
+            if (!author.isEmpty() && !isNoiseTitle(author)) {
+                result.chef = author;
+            }
+            String thumb = cleanHtmlText(obj.optString("thumbnail_url", ""));
+            if (!thumb.isEmpty()) {
+                result.thumbnailUrl = thumb;
+            }
+            String caption = cleanHtmlTextPreservingNewlines(obj.optString("title", ""));
+            if (caption.isEmpty()) {
+                caption = extractOEmbedHtmlText(obj.optString("html", ""));
+            }
+            if (!caption.isEmpty() && !isNoiseTitle(cleanHtmlText(caption))) {
+                extractRecipeFromVideoDescription(caption, result);
+                if (result.name.isEmpty()) {
+                    String firstLine = cleanImportedTitle(firstMeaningfulLine(caption));
+                    if (!firstLine.isEmpty() && !isNoiseTitle(firstLine)) {
+                        result.name = firstLine.length() > MAX_INSTAGRAM_TITLE_LENGTH
+                                ? firstLine.substring(0, MAX_INSTAGRAM_TITLE_LENGTH).trim()
+                                : firstLine;
+                    }
+                }
+            }
+            if (result.category.isEmpty() && !result.name.isEmpty()) {
+                result.category = mapWebCategoryToAppCategory(result.name);
+            }
+        } catch (JSONException | RuntimeException ignored) {
+            result.importBlocked = isBlockedOrLoginWallHtml(json.toLowerCase(Locale.ROOT));
+        }
+        sanitizeNoiseFields(result);
+        result.needsManualEntry = result.name.isEmpty();
+        return result;
+    }
+
+    /** Post text from an oEmbed embed snippet (X puts it in the first {@code <p>}). */
+    private static String extractOEmbedHtmlText(String html) {
+        if (html == null || html.isEmpty()) return "";
+        String lower = html.toLowerCase(Locale.ROOT);
+        int pStart = lower.indexOf("<p");
+        if (pStart >= 0) {
+            int tagEnd = html.indexOf('>', pStart);
+            int pEnd = lower.indexOf("</p>", tagEnd);
+            if (tagEnd >= 0 && pEnd > tagEnd) {
+                return cleanHtmlTextPreservingNewlines(html.substring(tagEnd + 1, pEnd));
+            }
+        }
+        return "";
+    }
+
     public static ParsedWebRecipe parseYouTubeHtml(String html, String videoId) {
         ParsedWebRecipe result = new ParsedWebRecipe();
         if (videoId != null && !videoId.isEmpty()) {
@@ -553,8 +618,6 @@ public class WebRecipeParserUtil {
             "ingredient", "ingredients", "ingredient list", "ingredients list",
             "ingredients needed", "ingredients required", "what you need",
             "you will need", "you ll need", "shopping list",
-            "zutaten", "zutatenliste", "zutaten für", "ingrédients", "ingredients",
-            "ingredientes", "lista de ingredientes", "ingrediente",
             "सामग्री", "आवश्यक सामग्री", "ज़रूरी सामग्री", "जरूरी सामग्री",
             "सामग्री सूची", "लगने वाली सामग्री", "आवश्यक चीजें", "आवश्यक चीज़ें",
             "samagri", "aavashyak samagri", "avashyak samagri", "zaruri samagri",
@@ -568,9 +631,6 @@ public class WebRecipeParserUtil {
             "steps", "step by step", "preparation", "how to make", "how to prepare",
             "procedure", "cooking instructions", "recipe steps", "cooking method",
             "method of preparation", "lets cook", "let s cook",
-            "zubereitung", "anleitung", "so geht's", "so gehts", "schritte",
-            "schritt für schritt", "vorbereitung", "préparation", "preparation",
-            "preparación", "preparacion", "pasos", "modo de preparación",
             "विधि", "बनाने की विधि", "तैयारी", "बनाने का तरीका", "कैसे बनाएं",
             "कैसे बनायें", "पकाने की विधि", "रेसिपी विधि", "बनाने की प्रक्रिया",
             "vidhi", "banane ki vidhi", "banane ka tarika", "banane ka tareeka",
@@ -597,7 +657,6 @@ public class WebRecipeParserUtil {
             "ek", "do", "teen", "tin", "chaar", "char", "paanch", "panch",
             "chhe", "chhah", "saat", "aath", "nau", "das",
             "aadha", "adha", "aadhi", "adhi", "paav", "pav",
-            "ein", "eine", "einen", "einem", "einer", "zwei", "drei", "vier", "fünf",
             "एक", "दो", "तीन", "चार", "पांच", "पाँच", "छह", "सात", "आठ", "नौ",
             "दस", "आधा", "आधी", "पाव"
     ));
@@ -612,8 +671,6 @@ public class WebRecipeParserUtil {
             "pack", "can", "cans", "bunch", "bunches", "sprig", "sprigs",
             "stick", "sticks", "bowl", "bowls", "glass", "glasses", "katori",
             "chamach", "chammach", "bada", "bade", "chhota", "chhote", "chota",
-            "tl", "el", "esslöffel", "teelöffel", "stück", "scheibe", "scheiben",
-            "prise", "prisen", "pck", "packung", "dose", "dosen", "tasse", "tassen",
             "कप", "चम्मच", "बड़ा", "बड़े", "छोटा", "छोटे", "ग्राम", "किलो",
             "मिली", "लीटर", "चुटकी", "कटोरी", "गिलास", "टुकड़ा", "टुकड़े",
             "दाना", "दाने"
@@ -808,7 +865,8 @@ public class WebRecipeParserUtil {
             extractTimeHints(rawLine, result);
 
             boolean[] hadTimestamp = {false};
-            String line = stripTimestamps(rawLine, hadTimestamp).trim();
+            String[] timeMark = {""};
+            String line = stripTimestamps(rawLine, hadTimestamp, timeMark).trim();
             if (line.isEmpty() || isSocialPromoLine(line)) continue;
             if (mode != MODE_INSTRUCTIONS && isMetadataOnlyLine(line)) continue;
 
@@ -817,7 +875,7 @@ public class WebRecipeParserUtil {
                 mode = header.mode;
                 if (!header.inline.isEmpty()) {
                     if (mode == MODE_CHAPTERS) {
-                        mode = processChapterTitle(header.inline, ingredientsSb,
+                        mode = processChapterTitle(header.inline, timeMark[0], ingredientsSb,
                                 instructionsSb, notesSb, stepCounter);
                     } else {
                         processInlineForMode(mode, header.inline, ingredientsSb,
@@ -852,7 +910,7 @@ public class WebRecipeParserUtil {
             }
 
             if (hadTimestamp[0] || mode == MODE_CHAPTERS) {
-                mode = processChapterTitle(line, ingredientsSb, instructionsSb,
+                mode = processChapterTitle(line, timeMark[0], ingredientsSb, instructionsSb,
                         notesSb, stepCounter);
                 continue;
             }
@@ -1005,7 +1063,8 @@ public class WebRecipeParserUtil {
      * titles become ingredients, section titles switch mode, and anything
      * else (Intro, Taste test, ...) is preserved in notes.
      */
-    private static int processChapterTitle(String title, StringBuilder ingredientsSb,
+    private static int processChapterTitle(String title, String timeMark,
+                                           StringBuilder ingredientsSb,
                                            StringBuilder instructionsSb,
                                            StringBuilder notesSb, int[] stepCounter) {
         HeaderMatch header = parseSectionHeader(title);
@@ -1030,10 +1089,10 @@ public class WebRecipeParserUtil {
             return MODE_INGREDIENTS;
         }
         if (isNumberedStep(title) || isImperativeStep(title) || hasChapterActionWord(key)) {
-            appendInstructionSteps(instructionsSb, stepCounter, title);
+            appendInstructionSteps(instructionsSb, stepCounter, title, timeMark);
             return MODE_INSTRUCTIONS;
         }
-        appendLine(notesSb, title);
+        appendLine(notesSb, timeMark.isEmpty() ? title : "[" + timeMark + "] " + title);
         return MODE_CHAPTERS;
     }
 
@@ -1397,6 +1456,27 @@ public class WebRecipeParserUtil {
         }
     }
 
+    /**
+     * Same as above, but the first step produced keeps the video time mark
+     * it came from, e.g. "3. [02:20] Add rice and stir well", so imported
+     * chapters stay traceable to the moment in the video. Later steps split
+     * from the same chapter line share that moment and are not re-marked.
+     */
+    private static void appendInstructionSteps(StringBuilder sb, int[] stepCounter,
+                                               String text, String timeMark) {
+        if (timeMark == null || timeMark.isEmpty()) {
+            appendInstructionSteps(sb, stepCounter, text);
+            return;
+        }
+        int start = sb.length();
+        appendInstructionSteps(sb, stepCounter, text);
+        if (sb.length() <= start) return;
+        int dot = sb.indexOf(". ", start);
+        if (dot >= 0) {
+            sb.insert(dot + 2, "[" + timeMark + "] ");
+        }
+    }
+
     private static void appendCommaSeparatedSteps(StringBuilder sb, int[] stepCounter,
                                                   String sentence) {
         String current = "";
@@ -1693,6 +1773,11 @@ public class WebRecipeParserUtil {
      * "01:23 -", "(1:02:03)" or "Intro 00:00".
      */
     private static String stripTimestamps(String line, boolean[] hadTimestamp) {
+        return stripTimestamps(line, hadTimestamp, new String[]{""});
+    }
+
+    private static String stripTimestamps(String line, boolean[] hadTimestamp,
+                                          String[] timeMark) {
         String result = line.trim();
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < result.length(); i++) {
@@ -1701,6 +1786,9 @@ public class WebRecipeParserUtil {
                 int close = result.indexOf(c == '[' ? ']' : ')', i);
                 if (close > i && isTimestampToken(result.substring(i + 1, close).trim())) {
                     hadTimestamp[0] = true;
+                    if (timeMark[0].isEmpty()) {
+                        timeMark[0] = result.substring(i + 1, close).trim();
+                    }
                     i = close;
                     continue;
                 }
@@ -1712,6 +1800,7 @@ public class WebRecipeParserUtil {
         int leadingEnd = timestampPrefixEnd(result);
         if (leadingEnd > 0) {
             hadTimestamp[0] = true;
+            if (timeMark[0].isEmpty()) timeMark[0] = result.substring(0, leadingEnd);
             result = stripLeadingSeparators(result.substring(leadingEnd).trim());
         }
         int lastSpace = result.lastIndexOf(' ');
@@ -1719,6 +1808,7 @@ public class WebRecipeParserUtil {
             String tail = result.substring(lastSpace + 1).trim();
             if (isTimestampToken(tail)) {
                 hadTimestamp[0] = true;
+                if (timeMark[0].isEmpty()) timeMark[0] = tail;
                 result = stripTrailingSeparators(result.substring(0, lastSpace).trim());
             }
         }
