@@ -24,7 +24,7 @@ import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.annapurna.databinding.ActivityMainBinding;
@@ -50,8 +50,14 @@ public class MainActivity extends BaseActivity {
     private List<RecipeEntity> fullRecipeList = new ArrayList<>();
     private final List<RecipeEntity> filteredRecipeList = new ArrayList<>();
     private final Random randomPicker = new Random();
+    private static final String STATE_SELECTED_CATEGORY = "selected_category";
+    private static final String STATE_SEARCH_QUERY = "search_query";
+    private static final String STATE_SELECTED_RECIPE_ID = "selected_recipe_id";
+
     private String selectedCategory = "ALL";
     private int currentSortMode = SORT_NEWEST;
+    private int selectedRecipeId = -1;
+    private boolean twoPane;
 
     private final ActivityResultLauncher<Intent> recipeDetailLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -75,13 +81,38 @@ public class MainActivity extends BaseActivity {
 
         currentSortMode = ThemeHelper.getSavedSortMode(this);
 
-        binding.rvRecipes.setLayoutManager(new LinearLayoutManager(this));
+        // Restore browsing state across a fold/unfold or rotation resize.
+        // Search text is restored before its TextWatcher is registered below,
+        // and the category chip before its checked-state listener.
+        if (savedInstanceState != null) {
+            String savedCategory = savedInstanceState.getString(STATE_SELECTED_CATEGORY);
+            if (savedCategory != null) {
+                selectedCategory = savedCategory;
+            }
+            selectedRecipeId = savedInstanceState.getInt(STATE_SELECTED_RECIPE_ID, -1);
+            String savedQuery = savedInstanceState.getString(STATE_SEARCH_QUERY);
+            if (savedQuery != null) {
+                binding.etSearch.setText(savedQuery);
+                binding.etSearch.setSelection(savedQuery.length());
+            }
+        }
+        selectCategoryChip(selectedCategory);
+
+        int windowWidthDp = getResources().getConfiguration().screenWidthDp;
+        twoPane = AdaptiveLayout.isTwoPane(windowWidthDp);
+        binding.layoutRecipeDetailPane.setVisibility(twoPane ? View.VISIBLE : View.GONE);
+        binding.btnOpenFullRecipe.setOnClickListener(v -> {
+            if (selectedRecipeId > 0) {
+                launchRecipeDetail(selectedRecipeId);
+            }
+        });
+
+        binding.rvRecipes.setLayoutManager(
+                new GridLayoutManager(this, AdaptiveLayout.recipeGridColumns(windowWidthDp)));
         recipeAdapter = new RecipeAdapter(new RecipeAdapter.OnRecipeClickListener() {
             @Override
             public void onRecipeClick(RecipeEntity recipe) {
-                Intent intent = new Intent(MainActivity.this, RecipeDetailActivity.class);
-                intent.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, recipe.getId());
-                recipeDetailLauncher.launch(intent);
+                openRecipe(recipe);
             }
 
             @Override
@@ -110,6 +141,7 @@ public class MainActivity extends BaseActivity {
             fullRecipeList = recipes != null ? recipes : new ArrayList<>();
             updateCategoryChipCounts();
             filterRecipes(binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "");
+            refreshDetailPane();
         });
 
         binding.btnClearFilters.setOnClickListener(v -> {
@@ -260,6 +292,98 @@ public class MainActivity extends BaseActivity {
         }
     }
 
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_SELECTED_CATEGORY, selectedCategory);
+        outState.putInt(STATE_SELECTED_RECIPE_ID, selectedRecipeId);
+        outState.putString(STATE_SEARCH_QUERY,
+                binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "");
+    }
+
+    private void selectCategoryChip(String category) {
+        int chipId;
+        if ("FAVORITES".equals(category)) {
+            chipId = R.id.chipFavorites;
+        } else if ("QUICK".equals(category)) {
+            chipId = R.id.chipQuick;
+        } else if ("Breakfast".equals(category)) {
+            chipId = R.id.chipBreakfast;
+        } else if ("Main Course".equals(category)) {
+            chipId = R.id.chipMainCourse;
+        } else if ("Sweets".equals(category)) {
+            chipId = R.id.chipSweets;
+        } else if ("Snacks".equals(category)) {
+            chipId = R.id.chipSnacks;
+        } else if ("Beverages".equals(category)) {
+            chipId = R.id.chipBeverages;
+        } else if ("Side Dish".equals(category)) {
+            chipId = R.id.chipSideDish;
+        } else {
+            chipId = R.id.chipAll;
+        }
+        binding.chipGroupCategories.check(chipId);
+    }
+
+    /** Expanded windows show the recipe beside the list; compact ones open it. */
+    private void openRecipe(RecipeEntity recipe) {
+        selectedRecipeId = recipe.getId();
+        if (twoPane) {
+            showDetailPane(recipe);
+        } else {
+            launchRecipeDetail(recipe.getId());
+        }
+    }
+
+    private void launchRecipeDetail(int recipeId) {
+        Intent intent = new Intent(MainActivity.this, RecipeDetailActivity.class);
+        intent.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, recipeId);
+        recipeDetailLauncher.launch(intent);
+    }
+
+    /** Rebinds the detail pane after a resize or a recipe list update. */
+    private void refreshDetailPane() {
+        if (!twoPane) {
+            return;
+        }
+        for (RecipeEntity recipe : fullRecipeList) {
+            if (recipe.getId() == selectedRecipeId) {
+                showDetailPane(recipe);
+                return;
+            }
+        }
+        selectedRecipeId = -1;
+        binding.txtDetailPaneName.setText(R.string.detail_pane_placeholder);
+        binding.txtDetailPaneMeta.setText("");
+        binding.txtDetailPaneIngredients.setText("");
+        binding.btnOpenFullRecipe.setVisibility(View.GONE);
+    }
+
+    private void showDetailPane(RecipeEntity recipe) {
+        binding.txtDetailPaneName.setText(recipe.getName());
+        List<String> meta = new ArrayList<>();
+        if (recipe.getCategory() != null && !recipe.getCategory().trim().isEmpty()) {
+            meta.add(recipe.getCategory().trim());
+        }
+        if (recipe.getPrepTimeMinutes() > 0) {
+            meta.add(getString(R.string.meta_prep_mins, recipe.getPrepTimeMinutes()));
+        }
+        if (recipe.getCookTimeMinutes() > 0) {
+            meta.add(getString(R.string.meta_cook_mins, recipe.getCookTimeMinutes()));
+        }
+        if (recipe.getServings() > 0) {
+            meta.add(getString(R.string.meta_servings, recipe.getServings()));
+        }
+        binding.txtDetailPaneMeta.setText(String.join(" \u2022 ", meta));
+        String ingredients = recipe.getIngredients();
+        binding.txtDetailPaneIngredients.setText(
+                ingredients != null && !ingredients.trim().isEmpty()
+                        ? ingredients.trim()
+                        : getString(R.string.empty_ingredients_placeholder));
+        binding.btnOpenFullRecipe.setVisibility(View.VISIBLE);
+    }
+
     private void showSortMenu(View anchor) {
         PopupMenu popup = new PopupMenu(this, anchor);
         Menu menu = popup.getMenu();
@@ -341,9 +465,7 @@ public class MainActivity extends BaseActivity {
         }
         RecipeEntity picked = pool.get(randomPicker.nextInt(pool.size()));
         Toast.makeText(this, getString(R.string.toast_surprise_recipe, picked.getName()), Toast.LENGTH_SHORT).show();
-        Intent intent = new Intent(MainActivity.this, RecipeDetailActivity.class);
-        intent.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, picked.getId());
-        recipeDetailLauncher.launch(intent);
+        openRecipe(picked);
     }
 
     private void sortRecipes(List<RecipeEntity> list) {
