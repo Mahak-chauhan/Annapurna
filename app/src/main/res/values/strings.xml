@@ -143,6 +143,8 @@
     <string name="timer_preset_5m">5m</string>
     <string name="timer_preset_10m">10m</string>
     <string name="timer_preset_15m">15m</string>
+    <string name="timer_preset_20m">20m</string>
+    <string name="timer_preset_30m">30m</string>
     <string name="timer_preset_custom">Custom</string>
     <string name="dialog_custom_timer_title">Set Countdown Timer</string>
     <string name="hint_minutes">Minutes (e.g. 20)</string>

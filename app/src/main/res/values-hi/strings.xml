@@ -143,6 +143,8 @@
     <string name="timer_preset_5m">5मि</string>
     <string name="timer_preset_10m">10मि</string>
     <string name="timer_preset_15m">15मि</string>
+    <string name="timer_preset_20m">20मि</string>
+    <string name="timer_preset_30m">30मि</string>
     <string name="timer_preset_custom">कस्टम</string>
     <string name="dialog_custom_timer_title">काउंटडाउन टाइमर सेट करें</string>
     <string name="hint_minutes">मिनट (उदा. 20)</string>

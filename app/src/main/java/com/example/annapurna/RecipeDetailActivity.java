@@ -328,6 +328,8 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.btnTimer5m.setOnClickListener(v -> timerController.startCountdownMinutes(5));
         binding.btnTimer10m.setOnClickListener(v -> timerController.startCountdownMinutes(10));
         binding.btnTimer15m.setOnClickListener(v -> timerController.startCountdownMinutes(15));
+        binding.btnTimer20m.setOnClickListener(v -> timerController.startCountdownMinutes(20));
+        binding.btnTimer30m.setOnClickListener(v -> timerController.startCountdownMinutes(30));
         binding.btnTimerCustom.setOnClickListener(v -> timerController.showCustomTimerDialog(this));
 
         binding.btnEditRecipe.setOnClickListener(v -> {

@@ -58,6 +58,25 @@ public class CookingTimerControllerTest {
     }
 
     @Test
+    public void countdown_longPresetsStartAtExpectedDuration() {
+        CookingTimerController.TimerState twenty = new CookingTimerController.TimerState();
+        twenty.startCountdown(20, 1_000L);
+        assertTrue(twenty.isRunning());
+        assertTrue(twenty.isCountdownMode());
+        assertEquals(1_200L, twenty.getCountdownRemainingSeconds());
+        assertEquals("20:00", CookingTimerController.TimerState.formatMinutesSeconds(
+                twenty.getCountdownRemainingSeconds()));
+
+        CookingTimerController.TimerState thirty = new CookingTimerController.TimerState();
+        thirty.startCountdown(30, 1_000L);
+        assertTrue(thirty.isRunning());
+        assertTrue(thirty.isCountdownMode());
+        assertEquals(1_800L, thirty.getCountdownRemainingSeconds());
+        assertEquals("30:00", CookingTimerController.TimerState.formatMinutesSeconds(
+                thirty.getCountdownRemainingSeconds()));
+    }
+
+    @Test
     public void formatMinutesSeconds_formatsZeroPaddedMinutesAndSeconds() {
         assertEquals("00:00", CookingTimerController.TimerState.formatMinutesSeconds(0));
         assertEquals("00:09", CookingTimerController.TimerState.formatMinutesSeconds(9));
