@@ -3,9 +3,6 @@
 
 package com.example.annapurna;
 
-import android.content.ClipData;
-import android.content.ClipboardManager;
-import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -37,8 +34,6 @@ public class AddRecipeActivity extends BaseActivity {
 
     public static final String EXTRA_RECIPE_ID = "RECIPE_ID";
 
-    private static final String KEY_DISMISSED_CLIPBOARD_LINK = "dismissed_clipboard_link_hash";
-
     private static final String[] CATEGORY_KEYS = new String[]{
             "Main Course", "Breakfast", "Snacks", "Sweets", "Beverages", "Side Dish", "General"
     };
@@ -59,11 +54,8 @@ public class AddRecipeActivity extends BaseActivity {
     private final Handler autoImportHandler = new Handler(Looper.getMainLooper());
     private Runnable pendingAutoImportRunnable;
     private String lastAutoImportedUrl = "";
-    private String acknowledgedDuplicateImportKey = "";
-    private boolean duplicateCheckInFlight = false;
     private boolean isPopulatingExistingRecipe = false;
     private boolean labelsLoaded = false;
-    private boolean clipboardLinkChecked = false;
     private volatile boolean isCopyingLocalVideo = false;
     private volatile boolean isCopyingLocalPhoto = false;
     private int localVideoCopyGeneration = 0;
@@ -180,113 +172,10 @@ public class AddRecipeActivity extends BaseActivity {
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        // Offline queue first: if a queued link resumes it fills the form,
-        // and the clipboard check below then sees a non empty link field
-        // and does not prompt.
-        resumeQueuedImportIfOnline();
-        // Clipboard reads need window focus on modern Android, so check here
-        // rather than in onCreate. Post so the form is fully laid out first.
-        binding.getRoot().post(this::offerClipboardRecipeLink);
-    }
-
-    private void resumeQueuedImportIfOnline() {
-        if (recipeId != -1 || !ImportQueueStore.isOnline(this)) return;
-        if (!safeText(binding.editVideoUrl).isEmpty()
-                || !safeText(binding.editRecipeName).isEmpty()) return;
-        String queued = ImportQueueStore.poll(this);
-        if (queued.isEmpty()) return;
-        Toast.makeText(this, R.string.toast_import_queue_resuming, Toast.LENGTH_SHORT).show();
-        lastAutoImportedUrl = queued;
-        binding.editVideoUrl.setText(queued);
-        importRecipeFromWebUrl(queued, true);
-    }
-
-    @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (recipeId != -1 && intent != null
-                && Intent.ACTION_SEND.equals(intent.getAction())) {
-            // A shared link is a new recipe; never overwrite the one being edited.
-            Intent fresh = new Intent(intent);
-            fresh.setClass(this, AddRecipeActivity.class);
-            fresh.removeExtra(EXTRA_RECIPE_ID);
-            fresh.removeExtra("EXTRA_RECIPE_ID");
-            startActivity(fresh);
-            finish();
-            return;
-        }
         setIntent(intent);
         handleIncomingSharedText(intent);
-    }
-
-    /**
-     * When a new recipe is started with an empty link field and the clipboard
-     * holds an importable recipe link, offer to use it. The link is only
-     * imported after the user accepts, and a dismissed link is remembered by
-     * hash so the same copied link does not prompt again on the next visit.
-     */
-    private void offerClipboardRecipeLink() {
-        if (clipboardLinkChecked || recipeId != -1 || isFinishing() || isDestroyed()) {
-            return;
-        }
-        CharSequence entered = binding.editVideoUrl.getText();
-        CharSequence enteredName = binding.editRecipeName.getText();
-        if ((entered != null && !entered.toString().trim().isEmpty())
-                || (enteredName != null && !enteredName.toString().trim().isEmpty())
-                || !selectedVideoPath.isEmpty()) {
-            // Shared link, or the form is already being filled in by hand
-            return;
-        }
-        clipboardLinkChecked = true;
-
-        String clipboardText = readClipboardText();
-        String url = LinkParserUtil.extractImportableClipboardUrl(clipboardText);
-        if (url.isEmpty() || url.equals(lastAutoImportedUrl)) {
-            return;
-        }
-        String dismissedHash = getSharedPreferences(ThemeHelper.PREF_NAME, Context.MODE_PRIVATE)
-                .getString(KEY_DISMISSED_CLIPBOARD_LINK, "");
-        if (String.valueOf(url.hashCode()).equals(dismissedHash)) {
-            return;
-        }
-
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.dialog_clipboard_link_title)
-                .setMessage(getString(R.string.dialog_clipboard_link_message, url))
-                .setPositiveButton(R.string.action_use_link, (dialog, which) -> {
-                    lastAutoImportedUrl = url;
-                    binding.editVideoUrl.setText(url);
-                    importRecipeFromWebUrl(url, true);
-                })
-                .setNegativeButton(R.string.action_cancel, (dialog, which) ->
-                        getSharedPreferences(ThemeHelper.PREF_NAME, Context.MODE_PRIVATE)
-                                .edit()
-                                .putString(KEY_DISMISSED_CLIPBOARD_LINK,
-                                        String.valueOf(url.hashCode()))
-                                .apply())
-                .show();
-    }
-
-    private String readClipboardText() {
-        try {
-            ClipboardManager clipboard =
-                    (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-            if (clipboard == null || !clipboard.hasPrimaryClip()) {
-                return "";
-            }
-            ClipData clip = clipboard.getPrimaryClip();
-            if (clip == null || clip.getItemCount() == 0) {
-                return "";
-            }
-            CharSequence text = clip.getItemAt(0).coerceToText(this);
-            return text != null ? text.toString() : "";
-        } catch (Exception e) {
-            // Clipboard access can be refused before focus or by the system;
-            // spotting a copied link is a convenience, never a blocker.
-            return "";
-        }
     }
 
     private boolean hasCustomLocalPhoto() {
@@ -612,43 +501,23 @@ public class AddRecipeActivity extends BaseActivity {
     }
 
     private void handleIncomingSharedText(Intent intent) {
-        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
-        String type = intent.getType();
-        if (type != null && !type.startsWith("text/")) return;
-
-        // Apps disagree on where the link lives: YouTube and Instagram use
-        // EXTRA_TEXT, some browsers use EXTRA_SUBJECT, and a few only fill the
-        // clip data. Check all three, in that order.
-        String clipText = null;
-        ClipData clipData = intent.getClipData();
-        if (clipData != null && clipData.getItemCount() > 0) {
-            ClipData.Item item = clipData.getItemAt(0);
-            if (item.getText() != null) {
-                clipText = item.getText().toString();
-            } else if (item.getUri() != null) {
-                clipText = item.getUri().toString();
+        if (intent != null && Intent.ACTION_SEND.equals(intent.getAction()) && "text/plain".equals(intent.getType())) {
+            String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
+            if (sharedText != null && !sharedText.isEmpty()) {
+                if (LinkParserUtil.isUnsupportedSocialUrl(sharedText)) {
+                    // Show the shared link so processEnteredUrl can explain why it is rejected
+                    binding.editVideoUrl.setText(LinkParserUtil.extractUrl(sharedText));
+                    return;
+                }
+                String extractedUrl = LinkParserUtil.normalizeWebUrl(sharedText);
+                if (extractedUrl.startsWith("https://") || extractedUrl.startsWith("http://")) {
+                    lastAutoImportedUrl = extractedUrl;
+                    binding.editVideoUrl.setText(extractedUrl);
+                    importRecipeFromWebUrl(extractedUrl, true);
+                } else {
+                    binding.editVideoUrl.setText(extractedUrl);
+                }
             }
-        }
-        String sharedUrl = LinkParserUtil.extractSharedUrl(
-                intent.getStringExtra(Intent.EXTRA_TEXT),
-                intent.getStringExtra(Intent.EXTRA_SUBJECT),
-                clipText);
-        if (sharedUrl.isEmpty()) {
-            Toast.makeText(this, R.string.toast_shared_no_link, Toast.LENGTH_LONG).show();
-            return;
-        }
-        if (LinkParserUtil.isUnsupportedSocialUrl(sharedUrl)) {
-            // Show the shared link so processEnteredUrl can explain why it is rejected
-            binding.editVideoUrl.setText(sharedUrl);
-            return;
-        }
-        String extractedUrl = LinkParserUtil.normalizeWebUrl(sharedUrl);
-        if (extractedUrl.startsWith("https://") || extractedUrl.startsWith("http://")) {
-            lastAutoImportedUrl = extractedUrl;
-            binding.editVideoUrl.setText(extractedUrl);
-            importRecipeFromWebUrl(extractedUrl, true);
-        } else {
-            binding.editVideoUrl.setText(extractedUrl);
         }
     }
 
@@ -731,17 +600,6 @@ public class AddRecipeActivity extends BaseActivity {
                 Glide.with(this).clear(binding.imgVideoPreview);
                 binding.imgVideoPreview.setImageDrawable(null);
             }
-        } else if (LinkParserUtil.isSocialSource(detectedSource)) {
-            binding.txtDetectedSource.setText(getString(socialSourceLabelRes(detectedSource)));
-            binding.txtPreviewBadge.setText(socialBadgeRes(detectedSource));
-            binding.imgPreviewPlayIcon.setVisibility(View.VISIBLE);
-            binding.cardPreviewContainer.setVisibility(View.VISIBLE);
-            if (generatedThumbnailUrl != null && !generatedThumbnailUrl.isEmpty()) {
-                Glide.with(this).load(generatedThumbnailUrl).into(binding.imgVideoPreview);
-            } else {
-                Glide.with(this).clear(binding.imgVideoPreview);
-                binding.imgVideoPreview.setImageDrawable(null);
-            }
         } else {
             binding.txtDetectedSource.setText(getString(R.string.source_external_web));
             binding.txtPreviewBadge.setText(R.string.media_badge_web);
@@ -774,8 +632,8 @@ public class AddRecipeActivity extends BaseActivity {
         if (LinkParserUtil.SOURCE_YOUTUBE.equals(detectedSource)) {
             return LinkParserUtil.isValidYouTubeVideoUrl(cleanUrl);
         }
-        if (LinkParserUtil.isSocialSource(detectedSource)) {
-            return LinkParserUtil.isValidSocialPostUrl(cleanUrl);
+        if (LinkParserUtil.SOURCE_INSTAGRAM.equals(detectedSource)) {
+            return LinkParserUtil.isValidInstagramPostUrl(cleanUrl);
         }
         int schemeEnd = cleanUrl.indexOf("://");
         int pathStart = cleanUrl.indexOf('/', schemeEnd + 3);
@@ -798,10 +656,6 @@ public class AddRecipeActivity extends BaseActivity {
     }
 
     private void saveRecipe() {
-        saveRecipe(false);
-    }
-
-    private void saveRecipe(boolean duplicateCheckDone) {
         if (isCopyingLocalVideo) {
             Toast.makeText(this, R.string.saving_local_video, Toast.LENGTH_SHORT).show();
             return;
@@ -850,28 +704,6 @@ public class AddRecipeActivity extends BaseActivity {
             }
         }
 
-        // Warn before saving a second copy of a link that is already saved,
-        // even when the user pasted the link without importing it first.
-        String duplicateKey = LinkParserUtil.duplicateImportKey(selectedVideoPath);
-        if (!duplicateCheckDone && !duplicateKey.isEmpty()
-                && !duplicateKey.equals(acknowledgedDuplicateImportKey)) {
-            if (duplicateCheckInFlight) return;
-            duplicateCheckInFlight = true;
-            recipeViewModel.findDuplicateRecipeByImportUrl(selectedVideoPath, recipeId, duplicate -> {
-                duplicateCheckInFlight = false;
-                if (isFinishing() || isDestroyed()) return;
-                if (duplicate == null) {
-                    saveRecipe(true);
-                } else {
-                    showDuplicateRecipeDialog(duplicate, R.string.action_save_anyway, () -> {
-                        acknowledgedDuplicateImportKey = duplicateKey;
-                        saveRecipe(true);
-                    });
-                }
-            });
-            return;
-        }
-
         int parsedServings = parseNonNegativeInt(binding.editServings);
         if (parsedServings <= 0) {
             parsedServings = RecipeScalerUtil.DEFAULT_BASE_SERVINGS;
@@ -914,24 +746,6 @@ public class AddRecipeActivity extends BaseActivity {
         finish();
     }
 
-    private void showDuplicateRecipeDialog(RecipeEntity duplicate, int proceedLabelRes,
-                                           Runnable onProceed) {
-        String duplicateName = duplicate.getName() != null && !duplicate.getName().trim().isEmpty()
-                ? duplicate.getName().trim()
-                : getString(R.string.import_placeholder_recipe_name);
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.dialog_duplicate_import_title)
-                .setMessage(getString(R.string.dialog_duplicate_import_message, duplicateName))
-                .setPositiveButton(proceedLabelRes, (d, w) -> onProceed.run())
-                .setNeutralButton(R.string.action_open_saved_recipe, (d, w) -> {
-                    Intent intent = new Intent(this, RecipeDetailActivity.class);
-                    intent.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, duplicate.getId());
-                    startActivity(intent);
-                })
-                .setNegativeButton(R.string.action_cancel, null)
-                .show();
-    }
-
     private void setImportingUi(boolean importing) {
         binding.progressImport.setVisibility(importing ? View.VISIBLE : View.GONE);
         binding.btnImportWebUrl.setEnabled(!importing);
@@ -951,33 +765,6 @@ public class AddRecipeActivity extends BaseActivity {
             return;
         }
 
-        if (!ImportQueueStore.isOnline(this)) {
-            ImportQueueStore.enqueue(this, cleanUrl);
-            Toast.makeText(this, R.string.toast_import_queued_offline, Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        // Warn before importing a link that is already saved as a recipe.
-        String duplicateKey = LinkParserUtil.duplicateImportKey(cleanUrl);
-        if (!duplicateKey.isEmpty() && !duplicateKey.equals(acknowledgedDuplicateImportKey)) {
-            if (duplicateCheckInFlight) return;
-            duplicateCheckInFlight = true;
-            recipeViewModel.findDuplicateRecipeByImportUrl(cleanUrl, recipeId, duplicate -> {
-                duplicateCheckInFlight = false;
-                if (isFinishing() || isDestroyed()) return;
-                if (duplicate == null) {
-                    acknowledgedDuplicateImportKey = duplicateKey;
-                    importRecipeFromWebUrl(cleanUrl, isAutoTrigger);
-                } else {
-                    showDuplicateRecipeDialog(duplicate, R.string.action_import_anyway, () -> {
-                        acknowledgedDuplicateImportKey = duplicateKey;
-                        importRecipeFromWebUrl(cleanUrl, isAutoTrigger);
-                    });
-                }
-            });
-            return;
-        }
-
         lastAutoImportedUrl = cleanUrl;
         setImportingUi(true);
         final String source = LinkParserUtil.detectSource(cleanUrl);
@@ -991,15 +778,6 @@ public class AddRecipeActivity extends BaseActivity {
                                 ThemeHelper.isTranslateImportsEnabled(this),
                                 getString(R.string.import_original_text_header),
                                 LanguageHelper.isHindiSelected(this) ? "hi" : "en");
-                // Save the thumbnail locally so it survives offline use and
-                // expiring signed CDN links; keep the remote URL on failure.
-                if (RemoteThumbnailSaver.isRemoteThumbnail(finalParsed.thumbnailUrl)) {
-                    String localThumb = RemoteThumbnailSaver.saveThumbnailLocally(
-                            getApplicationContext(), finalParsed.thumbnailUrl);
-                    if (localThumb != null) {
-                        finalParsed.thumbnailUrl = localThumb;
-                    }
-                }
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     setImportingUi(false);
@@ -1077,52 +855,24 @@ public class AddRecipeActivity extends BaseActivity {
                         return;
                     }
 
-                    int toastRes = LinkParserUtil.isSocialSource(source)
-                            ? socialImportedToastRes(source)
-                            : (finalParsed.hasRichDetails ? R.string.toast_web_recipe_imported : R.string.toast_web_title_imported);
+                    int toastRes = LinkParserUtil.SOURCE_YOUTUBE.equals(source)
+                            ? R.string.toast_youtube_imported
+                            : (LinkParserUtil.SOURCE_INSTAGRAM.equals(source)
+                                ? R.string.toast_instagram_imported
+                                : (finalParsed.hasRichDetails ? R.string.toast_web_recipe_imported : R.string.toast_web_title_imported));
                     Toast.makeText(this, toastRes, Toast.LENGTH_SHORT).show();
                 });
             } catch (Exception e) {
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
                         setImportingUi(false);
-                        if (!ImportQueueStore.isOnline(this)) {
-                            ImportQueueStore.enqueue(this, cleanUrl);
-                            Toast.makeText(this, R.string.toast_import_queued_offline,
-                                    Toast.LENGTH_LONG).show();
-                        } else if (!isAutoTrigger) {
+                        if (!isAutoTrigger) {
                             Toast.makeText(this, R.string.toast_web_import_failed, Toast.LENGTH_SHORT).show();
                         }
                     }
                 });
             }
         });
-    }
-
-    private static int socialSourceLabelRes(String source) {
-        if (LinkParserUtil.SOURCE_TIKTOK.equals(source)) return R.string.source_tiktok_detected;
-        if (LinkParserUtil.SOURCE_FACEBOOK.equals(source)) return R.string.source_facebook_detected;
-        if (LinkParserUtil.SOURCE_X.equals(source)) return R.string.source_x_detected;
-        if (LinkParserUtil.SOURCE_PINTEREST.equals(source)) return R.string.source_pinterest_detected;
-        return R.string.source_external_web;
-    }
-
-    private static int socialBadgeRes(String source) {
-        if (LinkParserUtil.SOURCE_TIKTOK.equals(source)) return R.string.media_badge_tiktok;
-        if (LinkParserUtil.SOURCE_FACEBOOK.equals(source)) return R.string.media_badge_facebook;
-        if (LinkParserUtil.SOURCE_X.equals(source)) return R.string.media_badge_x;
-        if (LinkParserUtil.SOURCE_PINTEREST.equals(source)) return R.string.media_badge_pinterest;
-        return R.string.media_badge_web;
-    }
-
-    private static int socialImportedToastRes(String source) {
-        if (LinkParserUtil.SOURCE_YOUTUBE.equals(source)) return R.string.toast_youtube_imported;
-        if (LinkParserUtil.SOURCE_INSTAGRAM.equals(source)) return R.string.toast_instagram_imported;
-        if (LinkParserUtil.SOURCE_TIKTOK.equals(source)) return R.string.toast_tiktok_imported;
-        if (LinkParserUtil.SOURCE_FACEBOOK.equals(source)) return R.string.toast_facebook_imported;
-        if (LinkParserUtil.SOURCE_X.equals(source)) return R.string.toast_x_imported;
-        if (LinkParserUtil.SOURCE_PINTEREST.equals(source)) return R.string.toast_pinterest_imported;
-        return R.string.toast_web_recipe_imported;
     }
 
     @Override
