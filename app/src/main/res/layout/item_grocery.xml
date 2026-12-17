@@ -23,8 +23,6 @@
             android:id="@+id/cbGroceryItem"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minWidth="48dp"
-            android:minHeight="48dp"
             android:buttonTint="?attr/kitchenPrimary" />
 
         <LinearLayout
@@ -37,8 +35,7 @@
 
             <TextView
                 android:id="@+id/tvGroceryName"
-                android:layout_width="match_parent"
-                android:importantForAccessibility="no"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-medium"
                 android:textColor="?attr/kitchenTextMain"
@@ -47,8 +44,7 @@
 
             <TextView
                 android:id="@+id/tvGrocerySource"
-                android:layout_width="match_parent"
-                android:importantForAccessibility="no"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:fontFamily="sans-serif"
@@ -59,8 +55,8 @@
 
         <ImageButton
             android:id="@+id/btnDeleteGrocery"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/desc_delete_item"
             android:padding="8dp"
