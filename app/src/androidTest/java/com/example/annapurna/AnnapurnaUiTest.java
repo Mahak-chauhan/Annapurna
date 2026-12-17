@@ -20,6 +20,8 @@ import static androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibilit
 
 import androidx.test.espresso.matcher.ViewMatchers;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
+import static androidx.test.espresso.matcher.ViewMatchers.withText;
+import static org.hamcrest.Matchers.containsString;
 
 @RunWith(AndroidJUnit4.class)
 public class AnnapurnaUiTest {
@@ -56,16 +58,24 @@ public class AnnapurnaUiTest {
     @Test
     public void settingsActivity_displaysThemeAndBackupControls() {
         try (ActivityScenario<SettingsActivity> ignored = ActivityScenario.launch(SettingsActivity.class)) {
-            onView(withId(R.id.rgAppearance)).perform(scrollTo()).check(matches(isDisplayed()));
-            onView(withId(R.id.rgThemes)).perform(scrollTo()).check(matches(isDisplayed()));
-            onView(withId(R.id.switchCookingMode)).perform(scrollTo()).check(matches(isDisplayed()));
-            // Espresso scrollTo cannot bring these bottom of page buttons
-            // fully on screen on the CI emulator, so assert they exist and
-            // are effectively visible in the hierarchy instead.
+            // The language section at the top pushes these controls below
+            // the fold, and Espresso scrollTo cannot reliably bring views
+            // further down this long page fully on screen on the CI
+            // emulator, so assert they exist and are effectively visible
+            // in the hierarchy instead of scrolling to each one.
+            onView(withId(R.id.rgLanguage)).check(matches(isDisplayed()));
+            onView(withId(R.id.rgAppearance)).check(matches(
+                    withEffectiveVisibility(ViewMatchers.Visibility.VISIBLE)));
+            onView(withId(R.id.rgThemes)).check(matches(
+                    withEffectiveVisibility(ViewMatchers.Visibility.VISIBLE)));
+            onView(withId(R.id.switchCookingMode)).check(matches(
+                    withEffectiveVisibility(ViewMatchers.Visibility.VISIBLE)));
             onView(withId(R.id.btnExportJson)).check(matches(
                     withEffectiveVisibility(ViewMatchers.Visibility.VISIBLE)));
             onView(withId(R.id.btnImportJson)).check(matches(
                     withEffectiveVisibility(ViewMatchers.Visibility.VISIBLE)));
+            onView(withId(R.id.txtAppVersion)).check(matches(
+                    withText(containsString(BuildConfig.VERSION_NAME))));
         }
     }
 
