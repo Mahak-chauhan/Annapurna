@@ -574,4 +574,12 @@
     <string name="welcome_line_4">रेसिपी एक याद है जिसका स्वाद लिया जा सकता है।</string>
 
     <string name="welcome_line_5">हर व्यंजन की एक कहानी होती है।</string>
+
+    <string name="action_check_for_updates">अपडेट की जांच करें</string>
+    <string name="toast_checking_for_updates">अपडेट की जांच हो रही है…</string>
+    <string name="toast_latest_version">अन्नपूर्णा नवीनतम संस्करण (%1$s) पर है</string>
+    <string name="update_available_dialog_title">नया अपडेट उपलब्ध है</string>
+    <string name="update_available_dialog_msg">अन्नपूर्णा का नया संस्करण (%1$s) GitHub पर उपलब्ध है।</string>
+    <string name="action_download_update">डाउनलोड करें</string>
+    <string name="update_available_format">नया अपडेट उपलब्ध है (%1$s)</string>
 </resources>

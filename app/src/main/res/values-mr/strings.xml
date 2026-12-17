@@ -574,4 +574,12 @@
     <string name="welcome_line_4">पाककृती म्हणजे चाखता येणारी आठवण.</string>
 
     <string name="welcome_line_5">प्रत्येक पदार्थाची एक कहाणी असते.</string>
+
+    <string name="action_check_for_updates">अपडेट तपासा</string>
+    <string name="toast_checking_for_updates">अपडेट तपासत आहे…</string>
+    <string name="toast_latest_version">अन्नपूर्णा अद्ययावत आवृत्तीवर (%1$s) आहे</string>
+    <string name="update_available_dialog_title">नवीन अपडेट उपलब्ध आहे</string>
+    <string name="update_available_dialog_msg">अन्नपूर्णा ची नवीन आवृत्ती (%1$s) GitHub वर उपलब्ध आहे.</string>
+    <string name="action_download_update">डाउनलोड करा</string>
+    <string name="update_available_format">नवीन अपडेट उपलब्ध आहे (%1$s)</string>
 </resources>
