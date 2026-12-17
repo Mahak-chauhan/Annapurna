@@ -22,7 +22,9 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
             android:contentDescription="@string/desc_back"
+            android:focusable="true"
             android:padding="8dp"
             android:src="@drawable/ic_back"
             app:tint="?attr/kitchenTextMain" />
@@ -36,14 +38,6 @@
             android:text="@string/title_grocery_list"
             android:textColor="?attr/kitchenTextMain"
             android:textSize="22sp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnUndoClearPurchased"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/action_undo"
-            android:visibility="gone" />
 
         <ImageButton
             android:id="@+id/btnSortGrocery"
@@ -122,8 +116,8 @@
                     android:textSize="14sp" />
 
                 <TextView
-                    android:id="@+id/tvProgressCount"
                     android:accessibilityLiveRegion="polite"
+                    android:id="@+id/tvProgressCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-bold"
@@ -132,6 +126,9 @@
                     tools:text="0 of 0" />
             </LinearLayout>
 
+            <!-- Decorative duplicate of tvProgressCount, which already
+                 announces progress via its polite live region, so keep
+                 the bar itself out of the accessibility tree. -->
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/pbGroceryProgress"
                 android:importantForAccessibility="no"
@@ -171,6 +168,7 @@
             android:textSize="14sp" />
 
         <com.google.android.material.button.MaterialButton
+            android:contentDescription="@string/desc_add_grocery_item"
             android:id="@+id/btnAddGroceryItem"
             style="@style/Widget.Material3.Button"
             android:layout_width="wrap_content"
@@ -232,32 +230,40 @@
         android:paddingBottom="16dp" />
 
     <!-- Empty State -->
-    <LinearLayout
+    <ScrollView
         android:id="@+id/layoutGroceryEmpty"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="24dp"
+        android:fillViewport="true"
         android:visibility="gone">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp">
+
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-bold"
+            android:gravity="center"
             android:text="@string/empty_grocery_title"
             android:textColor="?attr/kitchenTextMain"
             android:textSize="18sp" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
             android:text="@string/empty_grocery_subtitle"
             android:textColor="?attr/kitchenTextSecondary"
             android:textSize="14sp" />
-    </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
 
 </LinearLayout>

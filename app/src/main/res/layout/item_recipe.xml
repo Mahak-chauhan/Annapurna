@@ -38,7 +38,8 @@
                     android:layout_width="28dp"
                     android:layout_height="28dp"
                     android:layout_gravity="center"
-                    android:contentDescription="@string/app_name"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_restaurant_menu"
                     app:tint="?attr/kitchenOnPrimaryContainer" />
 
@@ -46,7 +47,8 @@
                     android:id="@+id/imgItemThumbnail"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:contentDescription="@string/desc_recipe_hero"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
                     android:scaleType="centerCrop"
                     android:visibility="gone" />
 
@@ -56,7 +58,8 @@
                     android:layout_height="24dp"
                     android:layout_gravity="center"
                     android:background="@drawable/bg_category"
-                    android:contentDescription="@string/desc_play_video"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
                     android:padding="5dp"
                     android:src="@drawable/ic_play_arrow"
                     android:visibility="gone"
@@ -75,10 +78,9 @@
             <TextView
                 android:id="@+id/txtItemName"
                 android:layout_width="wrap_content"
+                android:importantForAccessibility="no"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
                 android:fontFamily="sans-serif-bold"
-                android:maxLines="2"
                 android:textColor="?attr/kitchenTextMain"
                 android:textSize="17sp"
                 tools:text="Shahi Paneer" />
@@ -86,6 +88,7 @@
             <TextView
                 android:id="@+id/txtItemChef"
                 android:layout_width="wrap_content"
+                android:importantForAccessibility="no"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:fontFamily="sans-serif-medium"
@@ -96,6 +99,7 @@
             <TextView
                 android:id="@+id/txtItemCategory"
                 android:layout_width="wrap_content"
+                android:importantForAccessibility="no"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:fontFamily="sans-serif-medium"
@@ -124,7 +128,8 @@
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 android:layout_marginTop="2dp"
-                android:contentDescription="@string/desc_video_preview"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
                 android:src="@drawable/ic_videocam"
                 android:visibility="gone"
                 app:tint="?attr/kitchenTextSecondary" />

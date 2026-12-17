@@ -34,7 +34,7 @@
                 android:textSize="22sp" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:fontFamily="sans-serif"
@@ -51,6 +51,22 @@
             android:layout_centerVertical="true"
             android:gravity="center_vertical"
             android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnLanguage"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:contentDescription="@string/desc_change_language"
+                android:focusable="true"
+                android:fontFamily="sans-serif-bold"
+                android:gravity="center"
+                android:minWidth="40dp"
+                android:paddingHorizontal="4dp"
+                android:text="@string/language_button_label"
+                android:textColor="?attr/kitchenTextMain"
+                android:textSize="15sp" />
 
             <ImageView
                 android:id="@+id/btnThemeToggle"
@@ -118,8 +134,9 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="wrap_content"
             android:gravity="center_vertical"
+            android:minHeight="52dp"
             android:orientation="horizontal">
 
             <EditText
@@ -144,8 +161,8 @@
 
             <ImageButton
                 android:id="@+id/btnClearSearch"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/desc_clear_search"
                 android:src="@drawable/ic_close"
@@ -305,7 +322,8 @@
             android:text="@string/action_manage_labels" />
     </LinearLayout>
 
-    <!-- Recipe list pane + Tablet detail pane -->
+    <!-- Recipe list, plus the selected recipe beside it on expanded windows.
+         The detail pane stays gone at compact/medium widths (see MainActivity). -->
     <LinearLayout
         android:id="@+id/layoutContent"
         android:layout_width="match_parent"
@@ -319,83 +337,90 @@
             android:layout_height="match_parent"
             android:layout_weight="1.1">
 
-            <!-- Recipe List -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvRecipes"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:paddingStart="10dp"
-                android:paddingTop="6dp"
-                android:paddingEnd="10dp"
-                android:paddingBottom="96dp" />
+    <!-- Recipe List -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvRecipes"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingStart="10dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="96dp" />
 
-            <!-- EMPTY STATE CONTAINER (Hidden when recipes exist) -->
-            <LinearLayout
-                android:id="@+id/layoutEmptyState"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="32dp"
-                android:visibility="gone">
+    <!-- EMPTY STATE CONTAINER (Hidden when recipes exist) -->
+    <ScrollView
+        android:id="@+id/layoutEmptyState"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:visibility="gone">
 
-                <ImageView
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
-                    android:alpha="0.45"
-                    android:contentDescription="@string/app_name"
-                    android:src="@drawable/ic_handi_logo"
-                    app:tint="?attr/kitchenPrimary" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="32dp">
 
-                <TextView
-                    android:id="@+id/txtEmptyTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:fontFamily="sans-serif-bold"
-                    android:text="@string/empty_recipes_title"
-                    android:textColor="?attr/kitchenTextMain"
-                    android:textSize="18sp" />
+        <ImageView
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:alpha="0.45"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_handi_logo"
+            app:tint="?attr/kitchenPrimary" />
 
-                <TextView
-                    android:id="@+id/txtEmptySubtitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:fontFamily="sans-serif"
-                    android:gravity="center"
-                    android:text="@string/empty_recipes_subtitle"
-                    android:textColor="?attr/kitchenTextSecondary"
-                    android:textSize="13sp" />
+        <TextView
+            android:id="@+id/txtEmptyTitle"
+            android:layout_width="wrap_content"
+            android:gravity="center"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="sans-serif-bold"
+            android:text="@string/empty_recipes_title"
+            android:textColor="?attr/kitchenTextMain"
+            android:textSize="18sp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnEmptyAddRecipe"
-                    style="@style/Widget.Material3.Button"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="@string/action_add_first_recipe"
-                    app:cornerRadius="14dp" />
+        <TextView
+            android:id="@+id/txtEmptySubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:fontFamily="sans-serif"
+            android:gravity="center"
+            android:text="@string/empty_recipes_subtitle"
+            android:textColor="?attr/kitchenTextSecondary"
+            android:textSize="13sp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnClearFilters"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="@string/action_clear_filters"
-                    android:visibility="gone"
-                    app:cornerRadius="14dp" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEmptyAddRecipe"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/action_add_first_recipe"
+            app:cornerRadius="14dp" />
 
-            </LinearLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnClearFilters"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/action_clear_filters"
+            android:visibility="gone"
+            app:cornerRadius="14dp" />
+
+        </LinearLayout>
+    </ScrollView>
 
         </FrameLayout>
 
-        <!-- Tablet Detail Pane -->
         <LinearLayout
             android:id="@+id/layoutRecipeDetailPane"
             android:layout_width="0dp"
@@ -411,7 +436,7 @@
 
             <TextView
                 android:id="@+id/txtDetailPaneName"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-bold"
                 android:text="@string/detail_pane_placeholder"
@@ -420,7 +445,7 @@
 
             <TextView
                 android:id="@+id/txtDetailPaneMeta"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:fontFamily="sans-serif"
