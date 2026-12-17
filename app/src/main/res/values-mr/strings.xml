@@ -111,6 +111,7 @@
     <string name="source_youtube_detected">स्रोत: YouTube व्हिडिओ आढळला</string>
     <string name="source_instagram_detected">स्रोत: Instagram Reel आढळली</string>
     <string name="source_external_web">स्रोत: बाह्य वेब लिंक</string>
+    <string name="error_unsupported_social_link">एखाद्या विशिष्ट YouTube व्हिडिओ किंवा Instagram पोस्ट/रीलची लिंक टाका — चॅनेल, प्रोफाइल आणि शोध लिंक्स आयात करता येत नाहीत</string>
     <string name="error_recipe_title_required">पाककृतीचे नाव आवश्यक आहे</string>
     <string name="error_chef_required">शेफ / लेखकाचे नाव आवश्यक आहे</string>
     <string name="toast_recipe_updated">पाककृती अद्यतनित झाली!</string>
@@ -121,6 +122,8 @@
     <string name="toast_youtube_imported">YouTube व्हिडिओ तपशील आयात केला!</string>
     <string name="toast_instagram_imported">Instagram Reel तपशील आयात केला!</string>
     <string name="toast_web_import_failed">वेब पृष्ठाचा तपशील मिळू शकला नाही</string>
+    <string name="import_placeholder_recipe_name">आयात केलेली पाककृती (नाव बदला)</string>
+    <string name="toast_import_blocked_manual_entry">तपशील मिळू शकला नाही — ते खाजगी असू शकते किंवा लॉगिनमागे असू शकते. लिंक ठेवली आहे; कृपया नाव स्वतः लिहा.</string>
     <string name="dialog_discard_title">बदल रद्द करायचे?</string>
     <string name="dialog_discard_message">तुमच्याकडे जतन न केलेले बदल आहेत. जतन न करता बाहेर पडायचे का?</string>
     <string name="action_discard">रद्द करा</string>
@@ -504,4 +507,8 @@
     <string name="desc_share_recipe">%1$s शेअर करा</string>
     <string name="desc_duplicate_recipe">%1$s ची प्रत तयार करा</string>
     <string name="desc_add_pantry_item">पँट्री वस्तू जोडा</string>
+    <string name="settings_import_header">आयात केलेल्या रेसिपी</string>
+    <string name="settings_translate_imports_label">आयात केलेल्या रेसिपींचे इंग्रजीत भाषांतर करा</string>
+    <string name="settings_translate_imports_summary">इंग्रजी नसलेली शीर्षके, साहित्य आणि पायऱ्या या डिव्हाइसवर भाषांतरित होतात; मूळ मजकूर नोट्समध्ये ठेवला जातो. भाषा पॅक (सुमारे 30 MB) Wi-Fi वर डाउनलोड होऊ शकतो.</string>
+    <string name="import_original_text_header">मूळ मजकूर (%1$s), संदर्भासाठी ठेवला आहे:</string>
 </resources>
