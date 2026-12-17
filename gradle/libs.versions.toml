@@ -15,6 +15,10 @@ recyclerview = "1.4.0"
 cardview = "1.0.0"
 lifecycle = "2.11.1"
 room = "2.8.5"
+# Forced in app/build.gradle.kts: Room 2.8.x room-migration pins
+# kotlinx-serialization 1.8.1, but its bundle serializers were compiled with a
+# 1.9+ serialization plugin (see app/build.gradle.kts).
+kotlinxSerialization = "1.11.0"
 media3 = "1.11.1"
 glide = "5.0.10"
 robolectric = "4.18.1"

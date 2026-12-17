@@ -17,6 +17,7 @@ import androidx.test.espresso.IdlingRegistry;
 import androidx.test.espresso.IdlingResource;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -51,6 +52,13 @@ import static org.junit.Assert.assertTrue;
  */
 @RunWith(AndroidJUnit4.class)
 public class CoreFlowsUiTest {
+
+    @Before
+    public void setUp() {
+        // Grant before launching any activity so the POST_NOTIFICATIONS
+        // system dialog can never steal window focus from Espresso.
+        UiTestSetup.grantNotificationPermission();
+    }
 
     @Test
     public void mainActivity_searchAcceptsTextAndClearButtonClearsIt() {

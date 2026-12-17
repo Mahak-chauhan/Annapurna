@@ -103,6 +103,29 @@ android {
     }
 }
 
+// Room 2.8.x's room-migration (pulled in by room-testing, used by
+// MigrationTestHelper to parse the exported schema JSON) pins
+// kotlinx-serialization to 1.8.1 through kotlinx-serialization-bom, but Room's
+// bundle serializers (FieldBundle$serializer etc.) were compiled with a 1.9+
+// serialization plugin, which no longer generates typeParametersSerializers().
+// That method is still abstract in the 1.8.1 GeneratedSerializer interface, so
+// parsing a schema at runtime fails with AbstractMethodError. Align every
+// configuration (app, unit/instrumented tests, annotation processor) on a
+// 1.9+ serialization runtime. resolutionStrategy.force is required here: a
+// plain dependency/constraint does not override Room's BOM pin.
+configurations.configureEach {
+    resolutionStrategy {
+        val serializationVersion = libs.versions.kotlinxSerialization.get()
+        force(
+            "org.jetbrains.kotlinx:kotlinx-serialization-bom:$serializationVersion",
+            "org.jetbrains.kotlinx:kotlinx-serialization-core:$serializationVersion",
+            "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:$serializationVersion",
+            "org.jetbrains.kotlinx:kotlinx-serialization-json:$serializationVersion",
+            "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:$serializationVersion"
+        )
+    }
+}
+
 dependencies {
 
     // UI & Layout Libraries

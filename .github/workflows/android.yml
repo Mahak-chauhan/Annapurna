@@ -66,9 +66,19 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          # Animations off (plus -no-boot-anim below and the explicit
+          # animation scales in the script): animated transitions can
+          # keep the root view from gaining window focus in time and
+          # fail Espresso with RootViewWithoutFocusException.
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: ./gradlew connectedDebugAndroidTest --stacktrace
+          script: |
+            adb shell settings put global window_animation_scale 0
+            adb shell settings put global transition_animation_scale 0
+            adb shell settings put global animator_duration_scale 0
+            adb shell input keyevent KEYCODE_WAKEUP
+            adb shell wm dismiss-keyguard || true
+            ./gradlew connectedDebugAndroidTest --stacktrace
 
       - name: Upload Instrumented Test Reports
         if: failure()
