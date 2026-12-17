@@ -512,8 +512,8 @@
     <string name="desc_duplicate_recipe">%1$s ची प्रत तयार करा</string>
     <string name="desc_add_pantry_item">पँट्री वस्तू जोडा</string>
     <string name="settings_import_header">आयात केलेल्या रेसिपी</string>
-    <string name="settings_translate_imports_label">आयात केलेल्या रेसिपींचे इंग्रजीत भाषांतर करा</string>
-    <string name="settings_translate_imports_summary">इंग्रजी नसलेली शीर्षके, साहित्य आणि पायऱ्या या डिव्हाइसवर भाषांतरित होतात; मूळ मजकूर नोट्समध्ये ठेवला जातो. भाषा पॅक (सुमारे 30 MB) Wi-Fi वर डाउनलोड होऊ शकतो.</string>
+    <string name="settings_translate_imports_label">आयात केलेल्या रेसिपींचे ॲपच्या भाषेत भाषांतर करा</string>
+    <string name="settings_translate_imports_summary">दुसऱ्या भाषेतील शीर्षके, साहित्य आणि पायऱ्या या डिव्हाइसवर निवडलेल्या ॲप भाषेत भाषांतरित होतात; मूळ मजकूर नोट्समध्ये ठेवला जातो. भाषा पॅक (सुमारे 30 MB) Wi-Fi वर डाउनलोड होऊ शकतो.</string>
     <string name="import_original_text_header">मूळ मजकूर (%1$s), संदर्भासाठी ठेवला आहे:</string>
     <!-- Pantry expiry notifications -->
     <string name="settings_pantry_expiry_header">पँट्री एक्सपायरी</string>
