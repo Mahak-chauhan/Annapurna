@@ -288,6 +288,25 @@
                     android:textSize="13sp"
                     android:visibility="gone" />
 
+                <!-- Hidden detail fields kept for code compatibility; the v2.8.0 look uses txtDetailMeta -->
+                <TextView
+                    android:id="@+id/txtDetailTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/txtDetailServings"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/txtDetailDifficulty"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
                 <!-- Mom's Secret Tip Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardSecretTip"
