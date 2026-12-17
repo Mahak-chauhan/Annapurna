@@ -511,6 +511,24 @@
     <string name="settings_translate_imports_label">आयातित रेसिपी का अंग्रेज़ी में अनुवाद करें</string>
     <string name="settings_translate_imports_summary">गैर-अंग्रेज़ी शीर्षक, सामग्री और चरण इस डिवाइस पर अनुवादित होते हैं; मूल पाठ नोट्स में रखा जाता है। भाषा पैक (लगभग 30 MB) Wi-Fi पर डाउनलोड हो सकता है।</string>
     <string name="import_original_text_header">मूल पाठ (%1$s), संदर्भ के लिए रखा गया:</string>
+    <!-- Pantry expiry notifications -->
+    <string name="settings_pantry_expiry_header">पैंट्री एक्सपायरी</string>
+    <string name="settings_pantry_expiry_label">एक्सपायरी सूचनाएं</string>
+    <string name="settings_pantry_expiry_summary">जब पैंट्री वस्तुएं 3 दिनों के भीतर एक्सपायर हों तो दैनिक रिमाइंडर पाएं। पैंट्री प्रबंधन में हर वस्तु की एक्सपायरी तारीख सेट करें।</string>
+    <string name="notification_channel_pantry_expiry_name">पैंट्री एक्सपायरी</string>
+    <string name="notification_channel_pantry_expiry_desc">जब पैंट्री वस्तुएं एक्सपायर होने वाली हों तो याद दिलाता है</string>
+    <plurals name="pantry_expiry_notification_title_plurals">
+        <item quantity="one">%1$d पैंट्री वस्तु जल्द एक्सपायर होगी</item>
+        <item quantity="other">%1$d पैंट्री वस्तुएं जल्द एक्सपायर होंगी</item>
+    </plurals>
+    <string name="pantry_expiry_notification_body">%1$s — अपनी पैंट्री जांचें</string>
+    <string name="pantry_expiry_dialog_hint">वैकल्पिक: एक्सपायरी तारीख सेट करें और वस्तु के एक्सपायर होने से पहले आपको याद दिलाया जाएगा।</string>
+    <string name="pantry_expiry_date_optional">एक्सपायरी तारीख (वैकल्पिक)</string>
+    <string name="pantry_expiry_set_date">एक्सपायरी तारीख सेट करें</string>
+    <string name="pantry_expiry_clear_date">एक्सपायरी तारीख हटाएं</string>
+    <string name="pantry_expiry_date_format">%1$s को एक्सपायर होगा</string>
+    <string name="pantry_expiry_expired_format">%1$s को एक्सपायर हो गया</string>
+    <string name="desc_set_pantry_expiry">%1$s की एक्सपायरी तारीख सेट करें</string>
     <string name="settings_backup_reminder_label">बैकअप की याद दिलाएँ</string>
     <string name="settings_backup_reminder_summary">यदि आपने चुनी गई अवधि में बैकअप निर्यात नहीं किया है तो अनुस्मारक पाएँ।</string>
     <string name="settings_backup_last_never">अंतिम बैकअप: कभी नहीं</string>
