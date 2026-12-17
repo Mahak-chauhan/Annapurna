@@ -37,6 +37,29 @@ public class LinkParserUtilTest {
     }
 
     @Test
+    public void testExtractSharedUrl() {
+        // Link buried in share text
+        assertEquals(CANONICAL_YOUTUBE, LinkParserUtil.extractSharedUrl(
+                "Watch this recipe " + CANONICAL_YOUTUBE + " via YouTube", null, null));
+        // Link only in the subject or clip data candidate
+        assertEquals("https://www.instagram.com/reel/C9xYz123abc/",
+                LinkParserUtil.extractSharedUrl("Check this out",
+                        "https://www.instagram.com/reel/C9xYz123abc/", null));
+        assertEquals(CANONICAL_YOUTUBE, LinkParserUtil.extractSharedUrl(
+                null, "No link here", CANONICAL_YOUTUBE));
+        // Bare social link without a scheme
+        assertEquals("https://youtu.be/" + VIDEO_ID,
+                LinkParserUtil.extractSharedUrl("youtu.be/" + VIDEO_ID, null, null));
+        // First candidate with a link wins
+        assertEquals(CANONICAL_YOUTUBE, LinkParserUtil.extractSharedUrl(
+                CANONICAL_YOUTUBE, "https://example.com/other", null));
+        // No link anywhere: empty, never the plain text itself
+        assertEquals("", LinkParserUtil.extractSharedUrl("Just some text", "A title", null));
+        assertEquals("", LinkParserUtil.extractSharedUrl(null, null, null));
+        assertEquals("", LinkParserUtil.extractSharedUrl());
+    }
+
+    @Test
     public void testDetectSource() {
         assertEquals(LinkParserUtil.SOURCE_YOUTUBE, LinkParserUtil.detectSource(CANONICAL_YOUTUBE));
         assertEquals(LinkParserUtil.SOURCE_YOUTUBE, LinkParserUtil.detectSource("https://youtu.be/" + VIDEO_ID));
@@ -216,6 +239,175 @@ public class LinkParserUtilTest {
         assertFalse(oEmbed.contains("tracking"));
     }
 
+
+    @Test
+    public void testTikTokVariantsCanonicalise() {
+        assertEquals(LinkParserUtil.SOURCE_TIKTOK,
+                LinkParserUtil.detectSource("https://www.tiktok.com/@grandma.kitchen/video/7234567890123456789"));
+        assertEquals("https://www.tiktok.com/@grandma.kitchen/video/7234567890123456789",
+                LinkParserUtil.normalizeWebUrl(
+                        "https://www.tiktok.com/@grandma.kitchen/video/7234567890123456789?is_from_webapp=1&sender_device=pc"));
+        assertEquals("https://www.tiktok.com/@grandma.kitchen/photo/7234567890123456789",
+                LinkParserUtil.normalizeWebUrl("tiktok.com/@grandma.kitchen/photo/7234567890123456789"));
+        assertEquals("https://vm.tiktok.com/ZMabc123/",
+                LinkParserUtil.normalizeWebUrl("Try this https://vm.tiktok.com/ZMabc123/ !"));
+        assertEquals("https://vt.tiktok.com/ZSxyz789/",
+                LinkParserUtil.normalizeWebUrl("https://vt.tiktok.com/ZSxyz789/?_t=abc"));
+        assertEquals("https://www.tiktok.com/t/ZTabc123/",
+                LinkParserUtil.normalizeWebUrl("https://www.tiktok.com/t/ZTabc123/"));
+        assertTrue(LinkParserUtil.isValidSocialPostUrl(
+                "https://www.tiktok.com/@grandma.kitchen/video/7234567890123456789"));
+        String oEmbed = LinkParserUtil.getSocialOEmbedUrl(
+                "https://www.tiktok.com/@grandma.kitchen/video/7234567890123456789",
+                LinkParserUtil.SOURCE_TIKTOK);
+        assertNotNull(oEmbed);
+        assertTrue(oEmbed.startsWith("https://www.tiktok.com/oembed?url="));
+    }
+
+    @Test
+    public void testFacebookVariantsCanonicalise() {
+        assertEquals(LinkParserUtil.SOURCE_FACEBOOK,
+                LinkParserUtil.detectSource("https://www.facebook.com/watch/?v=123456789012345"));
+        assertEquals("https://www.facebook.com/watch/?v=123456789012345",
+                LinkParserUtil.normalizeWebUrl(
+                        "https://www.facebook.com/watch/?v=123456789012345&ref=sharing"));
+        assertEquals("https://www.facebook.com/reel/123456789012345",
+                LinkParserUtil.normalizeWebUrl("https://m.facebook.com/reel/123456789012345?mibextid=abc"));
+        assertEquals("https://www.facebook.com/grandmakitchen/videos/123456789012345",
+                LinkParserUtil.normalizeWebUrl(
+                        "https://www.facebook.com/grandmakitchen/videos/123456789012345/"));
+        assertEquals("https://www.facebook.com/share/r/AbC123xYz/",
+                LinkParserUtil.normalizeWebUrl("https://www.facebook.com/share/r/AbC123xYz/?mibextid=abc"));
+        assertEquals("https://fb.watch/AbC123xYz/",
+                LinkParserUtil.normalizeWebUrl("fb.watch/AbC123xYz"));
+        assertEquals("https://www.facebook.com/photo/?fbid=123456789012345",
+                LinkParserUtil.normalizeWebUrl("https://www.facebook.com/photo/?fbid=123456789012345&set=a.123"));
+        assertNull(LinkParserUtil.getSocialOEmbedUrl(
+                "https://www.facebook.com/reel/123456789012345", LinkParserUtil.SOURCE_FACEBOOK));
+    }
+
+    @Test
+    public void testXVariantsCanonicalise() {
+        assertEquals(LinkParserUtil.SOURCE_X,
+                LinkParserUtil.detectSource("https://x.com/grandmakitchen/status/1234567890123456789"));
+        assertEquals("https://x.com/grandmakitchen/status/1234567890123456789",
+                LinkParserUtil.normalizeWebUrl(
+                        "https://twitter.com/grandmakitchen/status/1234567890123456789?s=20&t=abc"));
+        assertEquals("https://x.com/i/status/1234567890123456789",
+                LinkParserUtil.normalizeWebUrl("https://mobile.twitter.com/i/web/status/1234567890123456789"));
+        assertEquals("https://t.co/AbC123xYz9",
+                LinkParserUtil.normalizeWebUrl("https://t.co/AbC123xYz9"));
+        String oEmbed = LinkParserUtil.getSocialOEmbedUrl(
+                "https://x.com/grandmakitchen/status/1234567890123456789", LinkParserUtil.SOURCE_X);
+        assertNotNull(oEmbed);
+        assertTrue(oEmbed.startsWith("https://publish.twitter.com/oembed?url="));
+    }
+
+    @Test
+    public void testPinterestVariantsCanonicalise() {
+        assertEquals(LinkParserUtil.SOURCE_PINTEREST,
+                LinkParserUtil.detectSource("https://www.pinterest.com/pin/123456789012345678/"));
+        assertEquals("https://www.pinterest.com/pin/123456789012345678/",
+                LinkParserUtil.normalizeWebUrl(
+                        "https://www.pinterest.co.uk/pin/dal-tadka-recipe--123456789012345678/?utm_source=share"));
+        assertEquals("https://pin.it/AbC123xYz",
+                LinkParserUtil.normalizeWebUrl("pin.it/AbC123xYz"));
+        String oEmbed = LinkParserUtil.getSocialOEmbedUrl(
+                "https://www.pinterest.com/pin/123456789012345678/", LinkParserUtil.SOURCE_PINTEREST);
+        assertNotNull(oEmbed);
+        assertTrue(oEmbed.startsWith("https://www.pinterest.com/oembed.json?url="));
+    }
+
+    @Test
+    public void testNewSocialProfileAndSearchLinksAreRejected() {
+        String[] unsupported = {
+                "https://www.tiktok.com/@grandma.kitchen",
+                "https://www.tiktok.com/discover/dal",
+                "https://www.facebook.com/grandmakitchen",
+                "https://www.facebook.com/groups/123456789012345",
+                "https://x.com/grandmakitchen",
+                "https://x.com/search?q=dal",
+                "https://www.pinterest.com/grandmakitchen/dinner-ideas/",
+                "https://www.pinterest.com/search/pins/?q=dal",
+        };
+        for (String url : unsupported) {
+            assertTrue(url, LinkParserUtil.isUnsupportedSocialUrl(url));
+            assertEquals(url, "", LinkParserUtil.normalizeWebUrl(url));
+            assertFalse(url, LinkParserUtil.isValidSocialPostUrl(url));
+        }
+        // Lookalike hosts are plain web links, never social sources
+        assertEquals(LinkParserUtil.SOURCE_LOCAL,
+                LinkParserUtil.detectSource("https://tiktok.com.evil.example/@a/video/1234567890123456789"));
+        assertEquals(LinkParserUtil.SOURCE_LOCAL,
+                LinkParserUtil.detectSource("https://notpinterest.com/pin/123456789012345678/"));
+    }
+
+    @Test
+    public void testSocialOEmbedJsonParses() {
+        WebRecipeParserUtil.ParsedWebRecipe tiktok = WebRecipeParserUtil.parseSocialOEmbedJson(
+                "{\"title\":\"Dal Tadka\\nIngredients:\\n1 cup dal\\nMethod:\\nBoil and temper\","
+                        + "\"author_name\":\"Grandma Kitchen\","
+                        + "\"thumbnail_url\":\"https://example.com/thumb.jpg\"}");
+        assertEquals("Grandma Kitchen", tiktok.chef);
+        assertEquals("https://example.com/thumb.jpg", tiktok.thumbnailUrl);
+        assertFalse(tiktok.name.isEmpty());
+
+        WebRecipeParserUtil.ParsedWebRecipe x = WebRecipeParserUtil.parseSocialOEmbedJson(
+                "{\"author_name\":\"Grandma Kitchen\",\"html\":\"<blockquote><p>Paneer Butter Masala recipe</p>"
+                        + "<a href=\\\"https://x.com/a/status/1\\\">link</a></blockquote>\"}");
+        assertEquals("Grandma Kitchen", x.chef);
+        assertTrue(x.name.contains("Paneer"));
+
+        assertTrue(WebRecipeParserUtil.parseSocialOEmbedJson("").needsManualEntry);
+        assertTrue(WebRecipeParserUtil.parseSocialOEmbedJson("not json").needsManualEntry);
+    }
+
+    @Test
+    public void testDuplicateImportKeyMatchesYouTubeVariants() {
+        assertTrue(LinkParserUtil.isSameImportUrl(
+                "https://youtu.be/" + VIDEO_ID + "?si=tracking",
+                "https://www.youtube.com/shorts/" + VIDEO_ID + "?feature=share"));
+        assertTrue(LinkParserUtil.isSameImportUrl(
+                CANONICAL_YOUTUBE,
+                "m.youtube.com/watch?v=" + VIDEO_ID + "&t=42s"));
+        assertFalse(LinkParserUtil.isSameImportUrl(
+                CANONICAL_YOUTUBE,
+                "https://www.youtube.com/watch?v=abc123XYZ09"));
+    }
+
+    @Test
+    public void testDuplicateImportKeyMatchesInstagramVariants() {
+        assertTrue(LinkParserUtil.isSameImportUrl(
+                "https://www.instagram.com/reels/C9xYz123abc/?igsh=xyz",
+                "https://instagram.com/grandma.kitchen/reel/C9xYz123abc/"));
+        assertFalse(LinkParserUtil.isSameImportUrl(
+                "https://www.instagram.com/reel/C9xYz123abc/",
+                "https://www.instagram.com/reel/C9xYz123abd/"));
+    }
+
+    @Test
+    public void testDuplicateImportKeyMatchesWebPageVariants() {
+        assertTrue(LinkParserUtil.isSameImportUrl(
+                "http://www.example.com/recipes/dal/?utm_source=share&servings=4#ingredients",
+                "https://example.com/recipes/dal?servings=4"));
+        assertTrue(LinkParserUtil.isSameImportUrl(
+                "https://example.com/recipe?b=2&a=1",
+                "https://example.com/recipe/?a=1&b=2"));
+        assertFalse(LinkParserUtil.isSameImportUrl(
+                "https://example.com/recipes/dal",
+                "https://example.com/recipes/poha"));
+    }
+
+    @Test
+    public void testDuplicateImportKeyIgnoresLocalAndUnsupportedLinks() {
+        assertEquals("", LinkParserUtil.duplicateImportKey("content://media/external/video/media/123"));
+        assertEquals("", LinkParserUtil.duplicateImportKey("https://www.youtube.com/@grandmakitchen"));
+        assertEquals("", LinkParserUtil.duplicateImportKey(null));
+        assertFalse(LinkParserUtil.isSameImportUrl(
+                "content://media/external/video/media/123",
+                "content://media/external/video/media/123"));
+    }
+
     @Test
     public void testGetYouTubeThumbnailUrl() {
         String thumb = LinkParserUtil.getYouTubeThumbnailUrl(VIDEO_ID);
@@ -238,5 +430,36 @@ public class LinkParserUtilTest {
                 "https://www.instagram.com/reel/C9xYz123abc/embed/captioned/",
                 LinkParserUtil.getInstagramEmbedCaptionedUrl("https://www.instagram.com/reels/C9xYz123abc/?igsh=xyz")
         );
+    }
+
+    @Test
+    public void testExtractImportableClipboardUrl() {
+        // Copied share text with a video link is spotted and canonicalised
+        assertEquals(CANONICAL_YOUTUBE, LinkParserUtil.extractImportableClipboardUrl(
+                "Try this paneer recipe https://youtu.be/" + VIDEO_ID + "?si=abc123"));
+        assertEquals("https://www.instagram.com/reel/C9xYz123abc/",
+                LinkParserUtil.extractImportableClipboardUrl(
+                        "https://www.instagram.com/reel/C9xYz123abc/?igsh=xyz"));
+        // Bare social links copied without a scheme still count
+        assertEquals(CANONICAL_YOUTUBE, LinkParserUtil.extractImportableClipboardUrl(
+                "youtube.com/shorts/" + VIDEO_ID));
+        // Recipe web pages count, tracking parameters are dropped
+        assertEquals("https://example.com/recipes/dal",
+                LinkParserUtil.extractImportableClipboardUrl(
+                        "https://example.com/recipes/dal?utm_source=share"));
+    }
+
+    @Test
+    public void testExtractImportableClipboardUrlRejectsNonRecipeText() {
+        assertEquals("", LinkParserUtil.extractImportableClipboardUrl(null));
+        assertEquals("", LinkParserUtil.extractImportableClipboardUrl(""));
+        assertEquals("", LinkParserUtil.extractImportableClipboardUrl("shopping list milk and eggs"));
+        assertEquals("", LinkParserUtil.extractImportableClipboardUrl("content://media/external/video/123"));
+        assertEquals("", LinkParserUtil.extractImportableClipboardUrl("file:///storage/emulated/0/recipe.mp4"));
+        // Social links that are not one specific video or post are never offered
+        assertEquals("", LinkParserUtil.extractImportableClipboardUrl(
+                "https://www.youtube.com/@SomeChannel"));
+        assertEquals("", LinkParserUtil.extractImportableClipboardUrl(
+                "https://www.instagram.com/some.profile/"));
     }
 }

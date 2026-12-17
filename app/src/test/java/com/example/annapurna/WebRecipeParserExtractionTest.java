@@ -186,14 +186,31 @@ public class WebRecipeParserExtractionTest {
 
         assertEquals("2 cups rice\n1 tsp cumin seeds", parsed.ingredients);
         assertEquals(
-                "1. Making the tempering\n"
-                        + "2. Heat ghee in a cooker\n"
-                        + "3. Add rice and stir well\n"
-                        + "4. Pour in 3 cups water\n"
+                "1. [01:10] Making the tempering\n"
+                        + "2. [01:45] Heat ghee in a cooker\n"
+                        + "3. [02:20] Add rice and stir well\n"
+                        + "4. [03:05] Pour in 3 cups water\n"
                         + "5. Cover and cook for 2 whistles\n"
-                        + "6. Serving the pulao",
+                        + "6. [04:00] Serving the pulao",
                 parsed.instructions);
-        assertEquals("Intro\nTaste test", parsed.notes);
+        assertEquals("[00:00] Intro\n[04:30] Taste test", parsed.notes);
+    }
+
+    @Test
+    public void chapterTimeMarksKeepHoursAndTrailingMarks() {
+        WebRecipeParserUtil.ParsedWebRecipe parsed = extract(
+                "Chapters:\n"
+                        + "0:00 Intro\n"
+                        + "1:02:30 Bake the loaf\n"
+                        + "Add onions and fry 1:05:00\n"
+                        + "2:00:00 Serving the bread");
+
+        assertEquals(
+                "1. [1:02:30] Bake the loaf\n"
+                        + "2. [1:05:00] Add onions and fry\n"
+                        + "3. [2:00:00] Serving the bread",
+                parsed.instructions);
+        assertEquals("[0:00] Intro", parsed.notes);
     }
 
     @Test
