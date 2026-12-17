@@ -212,7 +212,11 @@ public final class PantryExpiryNotifier {
                 .setAutoCancel(true)
                 .setContentIntent(contentIntent);
 
-        NotificationManagerCompat.from(appContext).notify(NOTIFICATION_ID, builder.build());
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                || ContextCompat.checkSelfPermission(appContext, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED) {
+            NotificationManagerCompat.from(appContext).notify(NOTIFICATION_ID, builder.build());
+        }
     }
 
     private static String joinNames(List<String> names) {
