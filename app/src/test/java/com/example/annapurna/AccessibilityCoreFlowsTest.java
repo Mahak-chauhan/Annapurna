@@ -57,8 +57,13 @@ public class AccessibilityCoreFlowsTest {
     private void assertTouchTarget(View root, int id) {
         View view = root.findViewById(id);
         assertNotNull(view);
-        assertTrue("touch target below 48dp for id " + id,
-                view.getMeasuredHeight() >= 48);
+        // Measured height is in pixels; 48dp converts through the display
+        // density (Robolectric may not use mdpi), so compare in dp terms.
+        float density = view.getResources().getDisplayMetrics().density;
+        assertTrue("touch target below 48dp for id " + id
+                        + " measuredPx=" + view.getMeasuredHeight()
+                        + " density=" + density,
+                view.getMeasuredHeight() >= Math.round(48 * density));
     }
 
     private void assertTextWraps(View root, int id) {
@@ -78,6 +83,7 @@ public class AccessibilityCoreFlowsTest {
         View main = inflateAndMeasure(context, R.layout.activity_main,
                 View.MeasureSpec.EXACTLY);
         assertTextWraps(main, R.id.txtGreetingHeader);
+        assertTouchTarget(main, R.id.btnLanguage);
         assertTouchTarget(main, R.id.btnThemeToggle);
         assertTouchTarget(main, R.id.btnMealPlanner);
         assertTouchTarget(main, R.id.btnGrocery);
