@@ -111,6 +111,7 @@
     <string name="source_youtube_detected">स्रोत: YouTube वीडियो मिला</string>
     <string name="source_instagram_detected">स्रोत: Instagram Reel मिला</string>
     <string name="source_external_web">स्रोत: बाहरी वेब लिंक</string>
+    <string name="error_unsupported_social_link">किसी खास YouTube वीडियो या Instagram पोस्ट/रील का लिंक डालें — चैनल, प्रोफ़ाइल और सर्च लिंक आयात नहीं हो सकते</string>
     <string name="error_recipe_title_required">व्यंजन का नाम आवश्यक है</string>
     <string name="error_chef_required">शेफ / लेखक का नाम आवश्यक है</string>
     <string name="toast_recipe_updated">व्यंजन अपडेट हो गया!</string>
@@ -121,6 +122,8 @@
     <string name="toast_youtube_imported">YouTube वीडियो का विवरण आयात किया गया!</string>
     <string name="toast_instagram_imported">Instagram Reel का विवरण आयात किया गया!</string>
     <string name="toast_web_import_failed">वेब पेज का विवरण प्राप्त नहीं हो सका</string>
+    <string name="import_placeholder_recipe_name">आयात की गई रेसिपी (नाम बदलें)</string>
+    <string name="toast_import_blocked_manual_entry">विवरण नहीं मिल सका — यह निजी हो सकता है या लॉगिन के पीछे हो सकता है। लिंक रखा गया है; कृपया नाम स्वयं लिखें।</string>
     <string name="dialog_discard_title">बदलाव छोड़ें?</string>
     <string name="dialog_discard_message">आपके पास सहेजे न गए बदलाव हैं। क्या आप सहेजे बिना बाहर जाना चाहते हैं?</string>
     <string name="action_discard">छोड़ें</string>
@@ -504,4 +507,8 @@
     <string name="desc_share_recipe">%1$s साझा करें</string>
     <string name="desc_duplicate_recipe">%1$s की प्रतिलिपि बनाएं</string>
     <string name="desc_add_pantry_item">पैंट्री वस्तु जोड़ें</string>
+    <string name="settings_import_header">आयातित रेसिपी</string>
+    <string name="settings_translate_imports_label">आयातित रेसिपी का अंग्रेज़ी में अनुवाद करें</string>
+    <string name="settings_translate_imports_summary">गैर-अंग्रेज़ी शीर्षक, सामग्री और चरण इस डिवाइस पर अनुवादित होते हैं; मूल पाठ नोट्स में रखा जाता है। भाषा पैक (लगभग 30 MB) Wi-Fi पर डाउनलोड हो सकता है।</string>
+    <string name="import_original_text_header">मूल पाठ (%1$s), संदर्भ के लिए रखा गया:</string>
 </resources>
