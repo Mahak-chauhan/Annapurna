@@ -6,6 +6,8 @@ package com.example.annapurna;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class RecipeEntityTest {
@@ -57,5 +59,74 @@ public class RecipeEntityTest {
 
         recipe.setServings(0);
         assertEquals(2, recipe.getServings());
+    }
+
+    @Test
+    public void testDefaultConstructorDefaults() {
+        RecipeEntity recipe = new RecipeEntity();
+
+        assertEquals(0, recipe.getId());
+        assertNull(recipe.getName());
+        assertNull(recipe.getChef());
+        assertNull(recipe.getCategory());
+        assertNull(recipe.getSecretTip());
+        assertNull(recipe.getOccasion());
+        assertNull(recipe.getCookingNotes());
+        assertNull(recipe.getVideoPath());
+        assertEquals(0L, recipe.getVideoPlaybackPosition());
+        assertFalse(recipe.isFavorite());
+        assertEquals(LinkParserUtil.SOURCE_LOCAL, recipe.getVideoSource());
+        assertNull(recipe.getThumbnailUrl());
+        assertNull(recipe.getIngredients());
+        assertNull(recipe.getInstructions());
+        assertNull(recipe.getCalories());
+        assertNull(recipe.getProtein());
+        assertNull(recipe.getCarbs());
+        assertNull(recipe.getFats());
+        assertEquals(0, recipe.getPrepTimeMinutes());
+        assertEquals(0, recipe.getCookTimeMinutes());
+        assertNull(recipe.getDifficulty());
+        assertEquals(2, recipe.getServings());
+        assertEquals(RecipeScalerUtil.DEFAULT_BASE_SERVINGS, recipe.getServings());
+    }
+
+    @Test
+    public void testSetServingsNormalizesNonPositiveToDefault() {
+        RecipeEntity recipe = new RecipeEntity();
+
+        recipe.setServings(0);
+        assertEquals(2, recipe.getServings());
+
+        recipe.setServings(-1);
+        assertEquals(2, recipe.getServings());
+
+        recipe.setServings(-100);
+        assertEquals(2, recipe.getServings());
+
+        recipe.setServings(Integer.MIN_VALUE);
+        assertEquals(RecipeScalerUtil.DEFAULT_BASE_SERVINGS, recipe.getServings());
+    }
+
+    @Test
+    public void testSetServingsPreservesPositiveValues() {
+        RecipeEntity recipe = new RecipeEntity();
+
+        recipe.setServings(1);
+        assertEquals(1, recipe.getServings());
+
+        recipe.setServings(6);
+        assertEquals(6, recipe.getServings());
+
+        // There is no upper clamp: large positive values are kept as-is.
+        recipe.setServings(Integer.MAX_VALUE);
+        assertEquals(Integer.MAX_VALUE, recipe.getServings());
+    }
+
+    @Test
+    public void testGetVideoSourceFallsBackToLocalWhenNull() {
+        RecipeEntity recipe = new RecipeEntity();
+
+        recipe.setVideoSource(null);
+        assertEquals(LinkParserUtil.SOURCE_LOCAL, recipe.getVideoSource());
     }
 }
