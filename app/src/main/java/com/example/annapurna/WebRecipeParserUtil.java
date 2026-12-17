@@ -553,6 +553,8 @@ public class WebRecipeParserUtil {
             "ingredient", "ingredients", "ingredient list", "ingredients list",
             "ingredients needed", "ingredients required", "what you need",
             "you will need", "you ll need", "shopping list",
+            "zutaten", "zutatenliste", "zutaten für", "ingrédients", "ingredients",
+            "ingredientes", "lista de ingredientes", "ingrediente",
             "सामग्री", "आवश्यक सामग्री", "ज़रूरी सामग्री", "जरूरी सामग्री",
             "सामग्री सूची", "लगने वाली सामग्री", "आवश्यक चीजें", "आवश्यक चीज़ें",
             "samagri", "aavashyak samagri", "avashyak samagri", "zaruri samagri",
@@ -566,6 +568,9 @@ public class WebRecipeParserUtil {
             "steps", "step by step", "preparation", "how to make", "how to prepare",
             "procedure", "cooking instructions", "recipe steps", "cooking method",
             "method of preparation", "lets cook", "let s cook",
+            "zubereitung", "anleitung", "so geht's", "so gehts", "schritte",
+            "schritt für schritt", "vorbereitung", "préparation", "preparation",
+            "preparación", "preparacion", "pasos", "modo de preparación",
             "विधि", "बनाने की विधि", "तैयारी", "बनाने का तरीका", "कैसे बनाएं",
             "कैसे बनायें", "पकाने की विधि", "रेसिपी विधि", "बनाने की प्रक्रिया",
             "vidhi", "banane ki vidhi", "banane ka tarika", "banane ka tareeka",
@@ -592,6 +597,7 @@ public class WebRecipeParserUtil {
             "ek", "do", "teen", "tin", "chaar", "char", "paanch", "panch",
             "chhe", "chhah", "saat", "aath", "nau", "das",
             "aadha", "adha", "aadhi", "adhi", "paav", "pav",
+            "ein", "eine", "einen", "einem", "einer", "zwei", "drei", "vier", "fünf",
             "एक", "दो", "तीन", "चार", "पांच", "पाँच", "छह", "सात", "आठ", "नौ",
             "दस", "आधा", "आधी", "पाव"
     ));
@@ -606,6 +612,8 @@ public class WebRecipeParserUtil {
             "pack", "can", "cans", "bunch", "bunches", "sprig", "sprigs",
             "stick", "sticks", "bowl", "bowls", "glass", "glasses", "katori",
             "chamach", "chammach", "bada", "bade", "chhota", "chhote", "chota",
+            "tl", "el", "esslöffel", "teelöffel", "stück", "scheibe", "scheiben",
+            "prise", "prisen", "pck", "packung", "dose", "dosen", "tasse", "tassen",
             "कप", "चम्मच", "बड़ा", "बड़े", "छोटा", "छोटे", "ग्राम", "किलो",
             "मिली", "लीटर", "चुटकी", "कटोरी", "गिलास", "टुकड़ा", "टुकड़े",
             "दाना", "दाने"

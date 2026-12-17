@@ -5,12 +5,18 @@
 -keep interface com.example.annapurna.*Dao { *; }
 -keep class * extends androidx.room.RoomDatabase
 
+# Keep ViewModels and Data Models
+-keep class com.example.annapurna.*ViewModel { *; }
+-keep class com.example.annapurna.WebRecipeParserUtil$ParsedWebRecipe { *; }
+-keep class com.example.annapurna.BackupHelper$** { *; }
+
 # Keep Media3 ExoPlayer Components
 -keep class androidx.media3.** { *; }
 
-# Keep Android AppWidgetProvider
+# Keep Android AppWidgetProvider & Receivers
 -keep class com.example.annapurna.TodayMealWidgetProvider { *; }
+-keep class com.example.annapurna.BackupReminderReceiver { *; }
 
-# Baseline Profile: androidx.profileinstaller ships its own consumer rules,
-# and R8 rewrites the rules in src/release/generated/baselineProfiles to
-# match the obfuscated release build, so no extra keep rules are needed here.
+# Protect internal business logic while allowing R8 optimizations
+-repackageclasses 'com.example.annapurna.a'
+-allowaccessmodification

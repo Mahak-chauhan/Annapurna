@@ -36,8 +36,11 @@ android {
         applicationId = "io.github.shashanks1011.annapurna"
         minSdk = 24
         targetSdk = 37
-        versionCode = 18
-        versionName = "2.9.3"
+        versionCode = 19
+        versionName = "2.9.4"
+        androidResources {
+            localeFilters += setOf("en", "hi", "mr")
+        }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

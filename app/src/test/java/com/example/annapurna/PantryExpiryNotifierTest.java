@@ -42,6 +42,7 @@ public class PantryExpiryNotifierTest {
         db = AppDatabase.getInstance(context);
         executor = Executors.newSingleThreadExecutor();
         ThemeHelper.getPrefs(context).edit().clear().commit();
+        ThemeHelper.setPantryExpiryNotificationsEnabled(context, true);
         runOffMain(() -> {
             db.pantryDao().deleteAllPantryItems();
             return null;

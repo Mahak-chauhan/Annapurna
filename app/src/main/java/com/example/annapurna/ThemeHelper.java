@@ -113,7 +113,7 @@ public class ThemeHelper {
     }
 
     public static boolean isCookingModeEnabled(Context context) {
-        return getPrefs(context).getBoolean(KEY_COOKING_MODE, true);
+        return getPrefs(context).getBoolean(KEY_COOKING_MODE, false);
     }
 
     public static void setCookingModeEnabled(Context context, boolean enabled) {
@@ -129,9 +129,9 @@ public class ThemeHelper {
         getPrefs(context).edit().putBoolean(KEY_TRANSLATE_IMPORTS, enabled).apply();
     }
 
-    /** Whether pantry items expiring soon raise a notification (default on). */
+    /** Whether pantry items expiring soon raise a notification (default off). */
     public static boolean isPantryExpiryNotificationsEnabled(Context context) {
-        return getPrefs(context).getBoolean(KEY_PANTRY_EXPIRY_NOTIFICATIONS, true);
+        return getPrefs(context).getBoolean(KEY_PANTRY_EXPIRY_NOTIFICATIONS, false);
     }
 
     public static void setPantryExpiryNotificationsEnabled(Context context, boolean enabled) {

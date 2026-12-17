@@ -1088,6 +1088,20 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.txtDetailMeta.setText(meta.toString());
         binding.txtDetailMeta.setVisibility(View.VISIBLE);
 
+        int totalMins = recipe.getPrepTimeMinutes() + recipe.getCookTimeMinutes();
+        if (totalMins > 0) {
+            binding.txtDetailTime.setText(getString(R.string.meta_cook_mins, totalMins));
+        } else {
+            binding.txtDetailTime.setText(getString(R.string.meta_cook_mins, 15));
+        }
+
+        binding.txtDetailServings.setText(getResources().getQuantityString(
+                R.plurals.servings_count_plurals, servingCount, servingCount));
+
+        binding.txtDetailDifficulty.setText(RecipeAdapter.localizeDifficulty(this,
+                (recipe.getDifficulty() != null && !recipe.getDifficulty().trim().isEmpty())
+                        ? recipe.getDifficulty() : "Easy"));
+
         binding.btnDetailFavorite.setImageResource(
                 recipe.isFavorite() ? R.drawable.ic_star_filled : R.drawable.ic_star_outline
         );

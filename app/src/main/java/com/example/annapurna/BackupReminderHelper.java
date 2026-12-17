@@ -113,7 +113,7 @@ public final class BackupReminderHelper {
     // ---- Stored state ----
 
     public static boolean isEnabled(Context context) {
-        return prefs(context).getBoolean(KEY_ENABLED, true);
+        return prefs(context).getBoolean(KEY_ENABLED, false);
     }
 
     public static void setEnabled(Context context, boolean enabled) {
