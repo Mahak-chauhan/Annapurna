@@ -1,0 +1,3 @@
+- Imported recipes now translate into Hindi when Hindi is selected, including title, ingredients and steps
+- Sample recipes are shown in Hindi when Hindi is selected
+- Original imported text is preserved and translation falls back gracefully offline
