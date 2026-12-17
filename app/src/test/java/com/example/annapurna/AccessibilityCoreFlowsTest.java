@@ -63,6 +63,32 @@ public class AccessibilityCoreFlowsTest {
     private void assertTouchTarget(View root, int id) {
         View view = root.findViewById(id);
         assertNotNull(view);
+        // Some targets start GONE and are only shown when relevant (for
+        // example btnMediaPlayToggle inside the hidden media bar card).
+        // A GONE view and its GONE ancestors are skipped during measure,
+        // so measured height is 0 no matter what minHeight declares.
+        // Reveal the chain and remeasure so the assertion checks the
+        // size the target actually gets when it is shown.
+        boolean revealed = false;
+        for (View current = view; current != null;
+                current = current.getParent() instanceof View
+                        ? (View) current.getParent() : null) {
+            if (current.getVisibility() == View.GONE) {
+                current.setVisibility(View.VISIBLE);
+                revealed = true;
+            }
+            if (current == root) {
+                break;
+            }
+        }
+        if (revealed) {
+            float density = root.getResources().getDisplayMetrics().density;
+            root.measure(
+                    View.MeasureSpec.makeMeasureSpec(
+                            Math.round(360 * density), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            root.layout(0, 0, root.getMeasuredWidth(), root.getMeasuredHeight());
+        }
         // Measured height is in pixels; 48dp converts through the display
         // density (Robolectric may not use mdpi), so compare in dp terms.
         float density = view.getResources().getDisplayMetrics().density;
@@ -153,6 +179,14 @@ public class AccessibilityCoreFlowsTest {
                 View.MeasureSpec.AT_MOST);
         assertTouchTarget(groceryItem, R.id.cbGroceryItem);
         assertTouchTarget(groceryItem, R.id.btnDeleteGrocery);
+
+        View settings = inflateAndMeasure(context, R.layout.activity_settings,
+                View.MeasureSpec.EXACTLY);
+        assertTouchTarget(settings, R.id.btnBack);
+
+        View addRecipe = inflateAndMeasure(context, R.layout.activity_add_recipe,
+                View.MeasureSpec.EXACTLY);
+        assertTouchTarget(addRecipe, R.id.btnBack);
     }
 
     @Test
