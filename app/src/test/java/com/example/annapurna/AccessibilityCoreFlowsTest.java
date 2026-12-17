@@ -46,11 +46,17 @@ public class AccessibilityCoreFlowsTest {
         if (view.getId() == R.id.layoutCookingOverlay) {
             view.setVisibility(View.VISIBLE);
         }
+        // Width is exactly 360dp in pixels. Height is left unconstrained:
+        // at 200% font scale these layouts are taller than a 640dp screen
+        // and scroll, so an exact height spec squeezes children below
+        // their declared 48dp touch targets instead of measuring them.
+        float density = context.getResources().getDisplayMetrics().density;
+        int widthPx = Math.round(360 * density);
         view.measure(
-                View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(640, heightSpec));
+                View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         view.layout(0, 0, view.getMeasuredWidth(), view.getMeasuredHeight());
-        assertTrue("layout wider than 360dp screen", view.getMeasuredWidth() <= 360);
+        assertTrue("layout wider than 360dp screen", view.getMeasuredWidth() <= widthPx);
         return view;
     }
 
@@ -60,7 +66,8 @@ public class AccessibilityCoreFlowsTest {
         // Measured height is in pixels; 48dp converts through the display
         // density (Robolectric may not use mdpi), so compare in dp terms.
         float density = view.getResources().getDisplayMetrics().density;
-        assertTrue("touch target below 48dp for id " + id
+        assertTrue("touch target below 48dp for "
+                        + view.getResources().getResourceEntryName(id)
                         + " measuredPx=" + view.getMeasuredHeight()
                         + " density=" + density,
                 view.getMeasuredHeight() >= Math.round(48 * density));

@@ -19,6 +19,7 @@ import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowAlertDialog;
+import org.robolectric.shadows.ShadowToast;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -65,6 +66,31 @@ public class AboutActivityTest {
             assertNotNull(launched);
             assertEquals(Intent.ACTION_VIEW, launched.getAction());
             assertEquals(Uri.parse(AboutActivity.GITHUB_REPO), launched.getData());
+        }
+    }
+
+    @Test
+    public void openLinkFailureShowsLocalizedToast() {
+        try (ActivityController<AboutActivity> controller = Robolectric.buildActivity(AboutActivity.class)) {
+            AboutActivity activity = controller.setup().get();
+
+            activity.showOpenLinkFailedToast();
+
+            assertEquals(activity.getString(R.string.toast_open_link_failed),
+                    ShadowToast.getTextOfLatestToast());
+        }
+    }
+
+    @Test
+    @Config(application = Application.class, sdk = 35, qualifiers = "hi")
+    public void openLinkFailureToastIsInHindiWhenHindiSelected() {
+        try (ActivityController<AboutActivity> controller = Robolectric.buildActivity(AboutActivity.class)) {
+            AboutActivity activity = controller.setup().get();
+
+            activity.showOpenLinkFailedToast();
+
+            assertEquals("लिंक नहीं खुल सका। इसे खोलने के लिए कोई ऐप नहीं मिला।",
+                    ShadowToast.getTextOfLatestToast());
         }
     }
 }
