@@ -5,6 +5,9 @@ package com.example.annapurna;
 
 import android.Manifest;
 import android.app.DatePickerDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Paint;
@@ -140,6 +143,7 @@ public class GroceryListActivity extends BaseActivity {
         });
         binding.btnSortGrocery.setOnClickListener(this::showSortMenu);
         binding.btnClearPurchased.setOnClickListener(v -> clearPurchasedItems());
+        binding.btnCopyGrocery.setOnClickListener(v -> copyGroceryList());
         binding.btnShareGrocery.setOnClickListener(v -> shareGroceryList());
         binding.btnClearAll.setOnClickListener(v -> clearAllItems());
         binding.btnCheckPantry.setOnClickListener(v -> checkPantryItems());
@@ -391,18 +395,39 @@ public class GroceryListActivity extends BaseActivity {
         });
     }
 
-    private void shareGroceryList() {
+    private String buildGroceryListBody() {
         List<String> unpurchasedNames = new ArrayList<>();
         for (GroceryItemEntity item : sortGroceryItems(currentGroceryItems, currentSortMode)) {
             if (!item.isPurchased() && item.getName() != null && !item.getName().trim().isEmpty()) {
                 unpurchasedNames.add(item.getName());
             }
         }
-        String body = RecipeScalerUtil.formatGroceryShareBody(
+        return RecipeScalerUtil.formatGroceryShareBody(
                 unpurchasedNames,
                 getString(R.string.title_grocery_list),
                 getString(R.string.share_footer)
         );
+    }
+
+    private void copyGroceryList() {
+        String body = buildGroceryListBody();
+        if (body.isEmpty()) {
+            Toast.makeText(this, R.string.toast_no_unpurchased_grocery, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        ClipboardManager clipboard =
+                (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard == null) {
+            Toast.makeText(this, R.string.toast_grocery_copy_failed, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        clipboard.setPrimaryClip(ClipData.newPlainText(
+                getString(R.string.title_grocery_list), body));
+        Toast.makeText(this, R.string.toast_grocery_copied, Toast.LENGTH_SHORT).show();
+    }
+
+    private void shareGroceryList() {
+        String body = buildGroceryListBody();
         if (body.isEmpty()) {
             Toast.makeText(this, R.string.toast_no_unpurchased_grocery, Toast.LENGTH_SHORT).show();
             return;

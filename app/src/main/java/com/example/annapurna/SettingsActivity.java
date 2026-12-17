@@ -171,6 +171,7 @@ public class SettingsActivity extends BaseActivity {
         binding.btnLoadSamples.setOnClickListener(v -> confirmLoadSampleRecipes());
         binding.btnClearData.setOnClickListener(v -> showSelectiveDeleteDialog());
         binding.btnAboutUs.setOnClickListener(v -> startActivity(new Intent(SettingsActivity.this, AboutActivity.class)));
+        binding.txtAppVersion.setText(getString(R.string.version_label, BuildConfig.VERSION_NAME));
     }
 
     private void setSelectedAppearanceRadio() {

@@ -3,9 +3,11 @@
 
 package com.example.annapurna;
 
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.widget.Toast;
 
 import com.example.annapurna.databinding.ActivityAboutBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -47,7 +49,12 @@ public class AboutActivity extends BaseActivity {
         try {
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
             startActivity(intent);
-        } catch (Exception ignored) {
+        } catch (ActivityNotFoundException e) {
+            showOpenLinkFailedToast();
         }
+    }
+
+    void showOpenLinkFailedToast() {
+        Toast.makeText(this, R.string.toast_open_link_failed, Toast.LENGTH_SHORT).show();
     }
 }
