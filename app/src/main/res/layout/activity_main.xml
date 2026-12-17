@@ -141,6 +141,16 @@
                 android:textSize="15sp" />
 
             <ImageButton
+                android:id="@+id/btnClearSearch"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/desc_clear_search"
+                android:src="@drawable/ic_close"
+                android:visibility="gone"
+                app:tint="?attr/kitchenTextSecondary" />
+
+            <ImageButton
                 android:id="@+id/btnSurpriseMe"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
