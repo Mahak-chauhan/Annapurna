@@ -93,7 +93,7 @@ public class PantryExpiryNotifierTest {
 
         assertEquals(2, checkAndNotify());
         assertEquals(1, shadowNotifications().getAllNotifications().size());
-        assertNotNull(shadowNotifications()
+        assertNotNull(context.getSystemService(NotificationManager.class)
                 .getNotificationChannel(PantryExpiryNotifier.CHANNEL_ID));
 
         // Daily checks must not spam the same items again.
