@@ -94,6 +94,9 @@
     <string name="hint_carbs">Carbs (g)</string>
     <string name="hint_fats">Fats (g)</string>
     <string name="hint_video_url">Paste YouTube, Instagram, or Recipe Page Link</string>
+    <string name="dialog_clipboard_link_title">Recipe link found</string>
+    <string name="dialog_clipboard_link_message">You copied this link:\n%1$s\n\nUse it to import the recipe?</string>
+    <string name="action_use_link">Use link</string>
     <string name="action_import_web_recipe">Import Video / Recipe Info</string>
     <string name="action_importing_recipe">Importing…</string>
     <string name="action_clear_media">Remove Video</string>
@@ -101,6 +104,22 @@
     <string name="media_badge_instagram">Instagram Reel</string>
     <string name="media_badge_local">Uploaded Video</string>
     <string name="media_badge_web">Web Recipe Link</string>
+    <string name="media_badge_tiktok">TikTok Video</string>
+    <string name="media_badge_facebook">Facebook Video</string>
+    <string name="media_badge_x">X Post</string>
+    <string name="media_badge_pinterest">Pinterest Pin</string>
+    <string name="source_tiktok_detected">Source: TikTok Video Detected</string>
+    <string name="source_facebook_detected">Source: Facebook Video Detected</string>
+    <string name="source_x_detected">Source: X Post Detected</string>
+    <string name="source_pinterest_detected">Source: Pinterest Pin Detected</string>
+    <string name="toast_tiktok_imported">TikTok video details imported!</string>
+    <string name="toast_facebook_imported">Facebook video details imported!</string>
+    <string name="toast_x_imported">X post details imported!</string>
+    <string name="toast_pinterest_imported">Pinterest pin details imported!</string>
+    <string name="action_open_in_tiktok">Open in TikTok</string>
+    <string name="action_open_in_facebook">Open in Facebook</string>
+    <string name="action_open_in_x">Open in X</string>
+    <string name="action_open_in_pinterest">Open in Pinterest</string>
     <string name="label_or_divider">— OR —</string>
     <string name="action_attach_gallery_video">Attach Gallery Video File</string>
     <string name="saving_local_video">Saving video to recipe vault…</string>
@@ -112,7 +131,7 @@
     <string name="source_youtube_detected">Source: YouTube Video Detected</string>
     <string name="source_instagram_detected">Source: Instagram Reel Detected</string>
     <string name="source_external_web">Source: External Web Link</string>
-    <string name="error_unsupported_social_link">Paste a link to a specific YouTube video or Instagram post/reel — channel, profile, and search links can\'t be imported</string>
+    <string name="error_unsupported_social_link">Paste a link to a specific YouTube, Instagram, TikTok, Facebook, X, or Pinterest post — channel, profile, and search links can\'t be imported</string>
     <string name="error_recipe_title_required">Recipe title is required</string>
     <string name="error_chef_required">Chef / Author is required</string>
     <string name="toast_recipe_updated">Recipe Updated!</string>
@@ -129,6 +148,11 @@
     <string name="dialog_discard_message">You have unsaved changes. Are you sure you want to leave without saving?</string>
     <string name="action_discard">Discard</string>
     <string name="action_keep_editing">Keep Editing</string>
+    <string name="dialog_duplicate_import_title">Already Saved</string>
+    <string name="dialog_duplicate_import_message">This link is already saved as “%1$s”. Importing it again will create a second copy.</string>
+    <string name="action_import_anyway">Import Anyway</string>
+    <string name="action_save_anyway">Save Anyway</string>
+    <string name="action_open_saved_recipe">Open Saved Recipe</string>
 
     <!-- Recipe Detail Screen -->
     <string name="label_chef_prefix">Chef: %1$s</string>
@@ -428,13 +452,6 @@
     <string name="dialog_export_format_title">Choose Backup Format</string>
     <string name="option_export_zip">Portable ZIP with Photos (.zip)</string>
     <string name="option_export_json">Lightweight Data Only (.json)</string>
-    <string name="action_check_for_updates">Check for Updates</string>
-    <string name="toast_checking_for_updates">Checking for updates…</string>
-    <string name="toast_latest_version">Annapurna is up to date (v%1$s)</string>
-    <string name="update_available_dialog_title">Update Available</string>
-    <string name="update_available_dialog_msg">A new version of Annapurna (v%1$s) is available. Would you like to download the latest update now?</string>
-    <string name="action_download_update">Download Update</string>
-    <string name="update_available_format">New Update Available (%1$s)</string>
     <string name="action_duplicate">Duplicate</string>
     <string name="duplicate_recipe_name_format">%1$s (Copy)</string>
     <string name="toast_recipe_duplicated">Created copy: %1$s</string>
@@ -581,4 +598,14 @@
     <string name="welcome_line_4">A recipe is a memory you can taste.</string>
 
     <string name="welcome_line_5">Every dish has a story.</string>
+    <string name="share_target_label">Import recipe to Annapurna</string>
+    <string name="toast_shared_no_link">No recipe link found in the shared text</string>
+    <string name="toast_import_queued_offline">You are offline. This link is saved and will import when you are back online.</string>
+    <string name="toast_import_queue_resuming">Back online. Importing your saved link.</string>
+    <string name="title_import_history">Import history</string>
+    <string name="toast_import_history_empty">No imported recipes yet</string>
+    <string name="title_undo_import">Undo this import?</string>
+    <string name="message_undo_import">This deletes the imported recipe \"%1$s\" from your collection.</string>
+    <string name="action_undo_import">Undo import</string>
+    <string name="toast_import_undone">Import undone</string>
 </resources>
