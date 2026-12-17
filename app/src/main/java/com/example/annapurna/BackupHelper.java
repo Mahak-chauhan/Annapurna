@@ -282,17 +282,10 @@ public class BackupHelper {
                     // For apps targeting Android 14+ (this app targets SDK 37),
                     // ZipInputStream.getNextEntry() itself throws ZipException
                     // for entry names containing ".." or starting with "/",
-                    // before the entry is ever returned to the checks below.
-                    // Skip that hostile entry (the next getNextEntry() call
-                    // discards its data) and keep reading the rest of the
-                    // backup, e.g. backup.json, instead of abandoning the
-                    // whole restore. Still bounded by the entry limit, so a
-                    // corrupt archive cannot loop forever.
-                    entryCount++;
-                    if (entryCount > MAX_ZIP_ENTRIES) {
-                        throw new IOException("ZIP backup exceeds maximum entry limit", e);
-                    }
-                    continue;
+                    // and the stream cannot be advanced past that entry.
+                    // Reject the whole backup rather than restoring from an
+                    // archive that contains a path traversal entry.
+                    return new BackupBundle();
                 }
                 if (entry == null) {
                     break;
