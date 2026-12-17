@@ -27,7 +27,7 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Configure Release Signing (if secrets provided)
+      - name: Configure Release Signing (if secrets provided, else fallback)
         id: signing
         env:
           KEYSTORE_B64: ${{ secrets.ANNAPURNA_KEYSTORE_BASE64 }}
@@ -43,9 +43,14 @@ jobs:
               echo "keyAlias=$KEY_ALIAS"
               echo "keyPassword=$KEY_PASS"
             } > keystore.properties
-            echo "has_signing=true" >> "$GITHUB_OUTPUT"
           else
-            echo "has_signing=false" >> "$GITHUB_OUTPUT"
+            keytool -genkeypair -v -keystore annapurna-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias annapurna -storepass android -keypass android -dname "CN=Annapurna Release, OU=Release, O=Annapurna, L=City, S=State, C=US"
+            {
+              echo "storeFile=annapurna-release.jks"
+              echo "storePassword=android"
+              echo "keyAlias=annapurna"
+              echo "keyPassword=android"
+            } > keystore.properties
           fi
 
       - name: Verify Tests, Lint & Release APK
@@ -55,8 +60,7 @@ jobs:
         if: always()
         run: rm -f annapurna-release.jks keystore.properties
 
-      - name: Publish Signed GitHub Release
-        if: steps.signing.outputs.has_signing == 'true'
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           name: Annapurna ${{ github.ref_name }}
