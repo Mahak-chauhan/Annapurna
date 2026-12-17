@@ -250,13 +250,49 @@ public class GroceryListActivity extends BaseActivity {
 
     private void clearPurchasedItems() {
         diskExecutor.execute(() -> {
-            db.groceryDao().deletePurchasedItems();
+            List<GroceryItemEntity> clearedItems =
+                    snapshotPurchasedItems(db.groceryDao().getAllGroceryItemsList());
+            if (!clearedItems.isEmpty()) {
+                db.groceryDao().deletePurchasedItems();
+            }
             runOnUiThread(() -> {
-                if (!isFinishing() && !isDestroyed()) {
-                    Toast.makeText(GroceryListActivity.this, R.string.toast_cleared_purchased, Toast.LENGTH_SHORT).show();
+                if (isFinishing() || isDestroyed()) {
+                    return;
                 }
+                if (clearedItems.isEmpty()) {
+                    Toast.makeText(GroceryListActivity.this, R.string.toast_cleared_purchased, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                Snackbar.make(
+                        binding.getRoot(),
+                        R.string.toast_cleared_purchased,
+                        Snackbar.LENGTH_LONG
+                )
+                        .setAction(R.string.action_undo, v ->
+                                diskExecutor.execute(() ->
+                                        db.groceryDao().insertGroceryItems(clearedItems)))
+                        .show();
             });
         });
+    }
+
+    static List<GroceryItemEntity> snapshotPurchasedItems(List<GroceryItemEntity> items) {
+        List<GroceryItemEntity> snapshot = new ArrayList<>();
+        if (items == null) {
+            return snapshot;
+        }
+        for (GroceryItemEntity item : items) {
+            if (item != null && item.isPurchased()) {
+                GroceryItemEntity copy = new GroceryItemEntity();
+                copy.setId(item.getId());
+                copy.setName(item.getName());
+                copy.setSource(item.getSource());
+                copy.setPurchased(item.isPurchased());
+                copy.setTimestamp(item.getTimestamp());
+                snapshot.add(copy);
+            }
+        }
+        return snapshot;
     }
 
     private void clearAllItems() {
