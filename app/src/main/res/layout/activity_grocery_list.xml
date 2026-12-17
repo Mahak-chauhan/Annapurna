@@ -50,6 +50,16 @@
             app:tint="?attr/kitchenTextMain" />
 
         <ImageButton
+            android:id="@+id/btnCopyGrocery"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/desc_copy_grocery"
+            android:padding="10dp"
+            android:src="@drawable/ic_content_copy"
+            app:tint="?attr/kitchenTextMain" />
+
+        <ImageButton
             android:id="@+id/btnShareGrocery"
             android:layout_width="48dp"
             android:layout_height="48dp"
