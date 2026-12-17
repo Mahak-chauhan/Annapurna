@@ -281,6 +281,81 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchBackupReminder"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/settings_backup_reminder_label"
+                    android:textColor="?attr/kitchenTextMain"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/settings_backup_reminder_summary"
+                    android:textColor="?attr/kitchenTextSecondary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/txtLastBackup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/settings_backup_last_never"
+                    android:textColor="?attr/kitchenTextSecondary"
+                    android:textSize="13sp" />
+
+                <RadioGroup
+                    android:id="@+id/rgBackupReminderInterval"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="10dp">
+
+                    <RadioButton
+                        android:id="@+id/rbBackupReminder7"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingVertical="4dp"
+                        android:text="@string/settings_backup_reminder_interval_7"
+                        android:textColor="?attr/kitchenTextMain"
+                        android:textSize="15sp" />
+
+                    <RadioButton
+                        android:id="@+id/rbBackupReminder14"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingVertical="4dp"
+                        android:text="@string/settings_backup_reminder_interval_14"
+                        android:textColor="?attr/kitchenTextMain"
+                        android:textSize="15sp" />
+
+                    <RadioButton
+                        android:id="@+id/rbBackupReminder30"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingVertical="4dp"
+                        android:text="@string/settings_backup_reminder_interval_30"
+                        android:textColor="?attr/kitchenTextMain"
+                        android:textSize="15sp" />
+
+                    <RadioButton
+                        android:id="@+id/rbBackupReminder90"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:paddingVertical="4dp"
+                        android:text="@string/settings_backup_reminder_interval_90"
+                        android:textColor="?attr/kitchenTextMain"
+                        android:textSize="15sp" />
+
+                </RadioGroup>
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnExportJson"
                     style="@style/Widget.Material3.Button"
