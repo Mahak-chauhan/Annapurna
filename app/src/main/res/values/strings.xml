@@ -457,6 +457,7 @@
     <string name="toast_latest_version">Annapurna is up to date (v%1$s)</string>
     <string name="update_available_dialog_title">Update Available</string>
     <string name="update_available_dialog_msg">A new version of Annapurna (v%1$s) is available. Would you like to download the latest update now?</string>
+    <string name="update_already_latest_msg">You are running the latest release of Annapurna. Tap Open Link to view the release page on GitHub.</string>
     <string name="action_download_update">Download Update</string>
     <string name="update_available_format">New Update Available (%1$s)</string>
 

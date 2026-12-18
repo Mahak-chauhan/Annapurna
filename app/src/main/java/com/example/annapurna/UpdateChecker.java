@@ -67,6 +67,13 @@ public final class UpdateChecker {
                         String cleanTag = rawTag.startsWith("v") ? rawTag.substring(1) : rawTag;
                         latestVersion = cleanTag;
                         downloadUrl = htmlUrl;
+                        org.json.JSONArray assets = json.optJSONArray("assets");
+                        if (assets != null && assets.length() > 0) {
+                            JSONObject asset = assets.optJSONObject(0);
+                            if (asset != null && asset.has("browser_download_url")) {
+                                downloadUrl = asset.optString("browser_download_url", htmlUrl);
+                            }
+                        }
                         if (isNewerVersion(cleanTag, BuildConfig.VERSION_NAME)) {
                             hasUpdate = true;
                         }

@@ -580,6 +580,7 @@
     <string name="toast_latest_version">अन्नपूर्णा अद्ययावत आवृत्तीवर (%1$s) आहे</string>
     <string name="update_available_dialog_title">नवीन अपडेट उपलब्ध आहे</string>
     <string name="update_available_dialog_msg">अन्नपूर्णा ची नवीन आवृत्ती (%1$s) GitHub वर उपलब्ध आहे.</string>
+    <string name="update_already_latest_msg">आपण अन्नपूर्णा ची अद्ययावत आवृत्ती वापरत आहात. GitHub वर पाहाण्यासाठी लिंक उघडा वर टॅप करा.</string>
     <string name="action_download_update">डाउनलोड करा</string>
     <string name="update_available_format">नवीन अपडेट उपलब्ध आहे (%1$s)</string>
 
