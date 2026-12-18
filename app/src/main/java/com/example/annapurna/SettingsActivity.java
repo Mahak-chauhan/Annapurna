@@ -155,17 +155,7 @@ public class SettingsActivity extends BaseActivity {
                         .show();
             } else {
                 binding.txtUpdateStatus.setVisibility(android.view.View.GONE);
-                new MaterialAlertDialogBuilder(this)
-                        .setTitle(getString(R.string.toast_latest_version, BuildConfig.VERSION_NAME))
-                        .setMessage(R.string.update_already_latest_msg)
-                        .setPositiveButton(R.string.action_open_link, (dialog, which) -> {
-                            try {
-                                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl)));
-                            } catch (Exception ignored) {
-                            }
-                        })
-                        .setNegativeButton(R.string.action_close, null)
-                        .show();
+                Toast.makeText(this, getString(R.string.toast_latest_version, BuildConfig.VERSION_NAME), Toast.LENGTH_SHORT).show();
             }
         }));
     }
