@@ -36,8 +36,8 @@ android {
         applicationId = "io.github.shashanks1011.annapurna"
         minSdk = 24
         targetSdk = 37
-        versionCode = 24
-        versionName = "2.11.4"
+        versionCode = 25
+        versionName = "2.12.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

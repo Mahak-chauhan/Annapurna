@@ -24,10 +24,10 @@
 
 ## Download & Install
 
-[![Download APK](https://img.shields.io/badge/Download_APK-v2.11.4-2EA44F?style=for-the-badge&logo=android&logoColor=white)](https://github.com/ShashankS1011/Annapurna/releases/tag/v2.11.4)
+[![Download APK](https://img.shields.io/badge/Download_APK-v2.12.0-2EA44F?style=for-the-badge&logo=android&logoColor=white)](https://github.com/ShashankS1011/Annapurna/releases/tag/v2.12.0)
 [![Obtainium Ready](https://img.shields.io/badge/Track_Updates-Obtainium-6750A4?style=for-the-badge&logo=android&logoColor=white)](https://obtainium.imranr.dev/)
 
-* **Direct APK:** [Download v2.11.4 APK](https://github.com/ShashankS1011/Annapurna/releases/download/v2.11.4/app-release.apk) | [Latest Release](https://github.com/ShashankS1011/Annapurna/releases/latest) | [All Releases](https://github.com/ShashankS1011/Annapurna/releases)
+* **Direct APK:** [Download v2.12.0 APK](https://github.com/ShashankS1011/Annapurna/releases/download/v2.12.0/app-release.apk) | [Latest Release](https://github.com/ShashankS1011/Annapurna/releases/latest) | [All Releases](https://github.com/ShashankS1011/Annapurna/releases)
 * **Auto-Update with [Obtainium](https://obtainium.imranr.dev/):** Tap **Add App** in Obtainium and paste `https://github.com/ShashankS1011/Annapurna` to receive automatic GitHub release updates directly on your phone.
 
 ---
