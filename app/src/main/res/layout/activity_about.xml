@@ -73,7 +73,7 @@
                 android:fontFamily="sans-serif"
                 android:textColor="?attr/kitchenTextSecondary"
                 android:textSize="14sp"
-                tools:text="Version 2.11.0" />
+                tools:text="Version 2.11.1" />
 
             <TextView
                 android:id="@+id/txtAboutTagline"

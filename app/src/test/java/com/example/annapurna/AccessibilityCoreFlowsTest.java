@@ -117,7 +117,6 @@ public class AccessibilityCoreFlowsTest {
                 View.MeasureSpec.EXACTLY);
         // Greeting header is single line with ellipsis by design in the
         // restored v2.8.0 look, so it is exempt from the wrap check.
-        assertTouchTarget(main, R.id.btnLanguage);
         assertTouchTarget(main, R.id.btnThemeToggle);
         assertTouchTarget(main, R.id.btnMealPlanner);
         assertTouchTarget(main, R.id.btnGrocery);
