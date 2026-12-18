@@ -50,3 +50,34 @@ cd Annapurna
    - Imported non-English metadata is translated to English on-device via ML Kit (`ImportTranslationUtil` + `MlKitMetadataTranslator`, controlled by the Settings toggle, on by default). Keep translation best-effort and off the main thread, preserve the original text in the recipe notes when a field changes, and do not send imported text to a network translation service. Language packs download over Wi-Fi only; until a pack is present the original text is kept.
 8. **Verification:**
    - Confirm `./gradlew testDebugUnitTest lintDebug assembleDebug` passes cleanly before opening a PR.
+
+---
+
+## Claiming an Issue
+
+Please claim an issue before starting work on it, so that two contributors do not unknowingly work on the same change.
+
+1. **Choose an issue:** Browse the [open issues](https://github.com/ShashankS1011/Annapurna/issues), especially those labelled `good first issue` or `help wanted`. Read the full discussion and check the assignee, recent comments, and any linked pull requests before choosing one.
+2. **Ask to be assigned:** Comment on the issue to say that you would like to work on it, and briefly outline how you plan to approach it. If the issue is already assigned or another contributor has been confirmed, do not start the same work unless the maintainer reassigns it or agrees that help is wanted.
+3. **Wait for confirmation:** Begin substantial work once the maintainer assigns the issue to you or confirms your claim in the comments. For a new idea, a large change, or a change with no matching issue, open an issue first and discuss the scope before writing code.
+4. **Keep the claim current:** Work on one claimed issue at a time where possible. If you get blocked, need clarification, or can no longer continue, comment on the issue so that it can be reassigned or picked up by someone else.
+5. **Open the pull request:** Keep the pull request focused on the claimed issue, complete the pull request template, and link the issue in the description (for example, `Closes #123`) so that it is closed when the pull request is merged.
+
+## Translation Workflow (English / Hindi / Marathi)
+
+Annapurna supports English, Hindi, and Marathi. Every user-visible string must be available in all three languages in the same pull request; do not add English text and leave Hindi or Marathi translation for a later change.
+
+| Language | Resource file |
+| --- | --- |
+| English (EN) | `app/src/main/res/values/strings.xml` |
+| Hindi (HI) | `app/src/main/res/values-hi/strings.xml` |
+| Marathi (MR) | `app/src/main/res/values-mr/strings.xml` |
+
+1. **Start with English:** Add or update the string or plural in `values/strings.xml` using a clear, stable resource name. Never hardcode user-visible text in Java code or XML layouts.
+2. **Translate in the same change:** Add the same resource name to `values-hi/strings.xml` and `values-mr/strings.xml` in the same commit or pull request. If an English string changes meaning, update its Hindi and Marathi versions too; if a string is removed, remove it from all three files.
+3. **Preserve formatting:** Keep placeholders and format arguments (for example, `%1$s` and `%2$d`), plural quantities, line breaks, and escaping identical in meaning across EN, HI, and MR. Do not translate resource names, placeholders, or product and feature names that are intentionally kept in English.
+4. **Use natural wording:** Prefer wording that a native Hindi or Marathi speaker would use in a family cookbook, and reuse the terminology already present in the existing translations. Do not copy the English text into the Hindi or Marathi file as a placeholder.
+5. **Ask for review when unsure:** If you are not confident in a Hindi or Marathi translation, say so in the pull request and ask for a native-speaker review rather than guessing silently.
+6. **Check all three languages:** Switch the app language to English, Hindi, and Marathi and check the affected screens for missing text, truncation, and layout problems. Then run `./gradlew lintDebug` (and the other verification commands above) to catch missing translations and formatting errors before opening the pull request.
+
+When you open a pull request, use the template in `.github/pull_request_template.md` and tick the translation checklist items that apply to your change.
