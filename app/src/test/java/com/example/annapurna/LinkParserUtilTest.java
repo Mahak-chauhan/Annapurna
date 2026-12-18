@@ -3,12 +3,21 @@
 
 package com.example.annapurna;
 
+import android.app.Application;
+
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 import java.util.Locale;
 
 import static org.junit.Assert.*;
 
+// Robolectric provides a real org.json implementation; the plain
+// android stub throws, which parseSocialOEmbedJson would swallow.
+@RunWith(RobolectricTestRunner.class)
+@Config(application = Application.class, sdk = 35)
 public class LinkParserUtilTest {
 
     private static final String VIDEO_ID = "dQw4w9WgXcQ";
