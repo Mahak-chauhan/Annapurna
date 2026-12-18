@@ -73,7 +73,7 @@
                 android:fontFamily="sans-serif"
                 android:textColor="?attr/kitchenTextSecondary"
                 android:textSize="14sp"
-                tools:text="Version 2.11.3" />
+                tools:text="Version 2.11.4" />
 
             <TextView
                 android:id="@+id/txtAboutTagline"
@@ -156,43 +156,6 @@
                     android:fontFamily="sans-serif"
                     android:lineSpacingExtra="4dp"
                     android:text="@string/about_mothers_tribute_body"
-                    android:textColor="?attr/kitchenTextMain"
-                    android:textSize="14sp" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Features Overview Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:cardBackgroundColor="?attr/kitchenSurface"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="0dp"
-            app:strokeColor="?attr/kitchenOutline"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-bold"
-                    android:text="@string/about_capabilities_title"
-                    android:textColor="?attr/kitchenAccent"
-                    android:textSize="17sp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:fontFamily="sans-serif"
-                    android:lineSpacingExtra="4dp"
-                    android:text="@string/about_capabilities_body"
                     android:textColor="?attr/kitchenTextMain"
                     android:textSize="14sp" />
             </LinearLayout>

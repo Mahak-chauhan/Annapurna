@@ -10,12 +10,14 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
 import com.example.annapurna.databinding.ActivitySettingsBinding;
@@ -73,6 +75,7 @@ public class SettingsActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        restoreScrollPosition(savedInstanceState);
 
         diskExecutor = ((AnnapurnaApp) getApplication()).getDiskIOExecutor();
 
@@ -126,30 +129,9 @@ public class SettingsActivity extends BaseActivity {
         }));
         binding.btnLoadSamples.setOnClickListener(v -> confirmLoadSampleRecipes());
         binding.btnClearData.setOnClickListener(v -> showSelectiveDeleteDialog());
-        binding.btnImportHistory.setOnClickListener(v -> showImportHistory());
         binding.btnAboutUs.setOnClickListener(v -> startActivity(new Intent(SettingsActivity.this, AboutActivity.class)));
         binding.btnCheckUpdates.setOnClickListener(v -> performUpdateCheck());
         binding.txtAppVersion.setText(getString(R.string.version_label, BuildConfig.VERSION_NAME));
-    }
-
-    private void showImportHistory() {
-        List<ImportHistoryStore.Entry> entries = ImportHistoryStore.list(this);
-        if (entries.isEmpty()) {
-            Toast.makeText(this, R.string.toast_import_history_empty, Toast.LENGTH_SHORT).show();
-            return;
-        }
-        String[] labels = new String[entries.size()];
-        DateFormat format = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT);
-        for (int i = 0; i < entries.size(); i++) {
-            ImportHistoryStore.Entry e = entries.get(i);
-            String title = e.title.isEmpty() ? e.url : e.title;
-            labels[i] = title + "\n" + e.url + "\n" + format.format(new Date(e.importedAtMillis));
-        }
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.title_import_history)
-                .setItems(labels, (dialog, which) -> confirmUndoImport(entries.get(which)))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
     }
 
     private void performUpdateCheck() {
@@ -188,16 +170,48 @@ public class SettingsActivity extends BaseActivity {
         }));
     }
 
-    private void confirmUndoImport(ImportHistoryStore.Entry entry) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.title_undo_import)
-                .setMessage(getString(R.string.message_undo_import, entry.title))
-                .setPositiveButton(R.string.action_undo_import, (dialog, which) ->
-                        new RecipeRepository(getApplication()).undoImport(entry.recipeId, () ->
-                                Toast.makeText(this, R.string.toast_import_undone,
-                                        Toast.LENGTH_SHORT).show()))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+    private static final String KEY_SETTINGS_SCROLL_Y = "settings_last_scroll_y";
+
+    private void saveCurrentScrollPosition() {
+        if (binding != null && binding.scrollViewSettings != null) {
+            int y = binding.scrollViewSettings.getScrollY();
+            ThemeHelper.getPrefs(this).edit().putInt(KEY_SETTINGS_SCROLL_Y, y).apply();
+        }
+    }
+
+    private void restoreScrollPosition(Bundle savedInstanceState) {
+        int savedScrollY = 0;
+        if (savedInstanceState != null) {
+            savedScrollY = savedInstanceState.getInt(KEY_SETTINGS_SCROLL_Y, 0);
+        }
+        if (savedScrollY <= 0) {
+            savedScrollY = ThemeHelper.getPrefs(this).getInt(KEY_SETTINGS_SCROLL_Y, 0);
+        }
+        if (savedScrollY > 0) {
+            final int targetY = savedScrollY;
+            ThemeHelper.getPrefs(this).edit().remove(KEY_SETTINGS_SCROLL_Y).apply();
+            if (binding != null && binding.scrollViewSettings != null) {
+                binding.scrollViewSettings.getViewTreeObserver().addOnGlobalLayoutListener(
+                        new ViewTreeObserver.OnGlobalLayoutListener() {
+                            @Override
+                            public void onGlobalLayout() {
+                                if (binding != null && binding.scrollViewSettings != null) {
+                                    binding.scrollViewSettings.getViewTreeObserver()
+                                            .removeOnGlobalLayoutListener(this);
+                                    binding.scrollViewSettings.scrollTo(0, targetY);
+                                }
+                            }
+                        });
+            }
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (binding != null && binding.scrollViewSettings != null) {
+            outState.putInt(KEY_SETTINGS_SCROLL_Y, binding.scrollViewSettings.getScrollY());
+        }
     }
 
     private final RadioGroup.OnCheckedChangeListener appearanceChangeListener = (group, checkedId) -> {
@@ -206,6 +220,7 @@ public class SettingsActivity extends BaseActivity {
         else if (checkedId == R.id.rbAppearanceDark) selectedMode = ThemeHelper.APPEARANCE_DARK;
 
         if (ThemeHelper.getSavedAppearance(this) != selectedMode) {
+            saveCurrentScrollPosition();
             ThemeHelper.saveAppearance(this, selectedMode);
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
         }
@@ -220,6 +235,7 @@ public class SettingsActivity extends BaseActivity {
 
         String currentTheme = ThemeHelper.getSavedKitchenTheme(this);
         if (!currentTheme.equals(selectedTheme)) {
+            saveCurrentScrollPosition();
             ThemeHelper.saveKitchenTheme(this, selectedTheme);
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
             recreate();
@@ -231,6 +247,7 @@ public class SettingsActivity extends BaseActivity {
         if (checkedId == R.id.rbLanguageHindi) selected = LanguageHelper.LANGUAGE_HINDI;
         else if (checkedId == R.id.rbLanguageEnglish) selected = LanguageHelper.LANGUAGE_ENGLISH;
         if (!selected.equals(LanguageHelper.getSavedLanguage(this))) {
+            saveCurrentScrollPosition();
             LanguageHelper.saveAndApplyLanguage(this, selected);
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
         }
