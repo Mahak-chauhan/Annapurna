@@ -564,6 +564,31 @@
                     app:backgroundTint="?attr/kitchenPrimaryContainer"
                     app:cornerRadius="12dp" />
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOnboardingTour"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/onboarding_tour"
+                    android:textColor="?attr/kitchenAccent"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="?attr/kitchenOutline"
+                    app:strokeWidth="1dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCheckUpdates"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/action_check_for_updates"
+                    android:textColor="?attr/kitchenAccent"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="?attr/kitchenOutline"
+                    app:strokeWidth="1dp" />
                 <TextView
                     android:id="@+id/txtAppVersion"
                     android:layout_width="wrap_content"

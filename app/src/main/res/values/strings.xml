@@ -459,6 +459,24 @@
     <string name="update_available_dialog_msg">A new version of Annapurna (v%1$s) is available. Would you like to download the latest update now?</string>
     <string name="action_download_update">Download Update</string>
     <string name="update_available_format">New Update Available (%1$s)</string>
+
+    <!-- Onboarding Strings -->
+    <string name="action_skip">Skip</string>
+    <string name="action_get_started">Get Started</string>
+    <string name="onboarding_tour">App Tour &amp; Onboarding</string>
+
+    <string name="onboarding_title_1">Welcome to Annapurna</string>
+    <string name="onboarding_desc_1">Your digital family cookbook. Store traditional recipes, secret tips, and cherished memories in one secure vault.</string>
+
+    <string name="onboarding_title_2">Smart Recipe Import</string>
+    <string name="onboarding_desc_2">Paste YouTube or web recipe links to automatically extract titles, thumbnails, ingredients, and step-by-step instructions.</string>
+
+    <string name="onboarding_title_3">Hands-Free Cooking</string>
+    <string name="onboarding_desc_3">Follow step-by-step instructions with voice read-aloud, built-in timers, and scaling for any serving size.</string>
+
+    <string name="onboarding_title_4">Grocery &amp; Pantry</string>
+    <string name="onboarding_desc_4">Generate automatic shopping checklists from your recipes and track pantry item expiry dates with daily reminders.</string>
+
     <string name="action_duplicate">Duplicate</string>
     <string name="duplicate_recipe_name_format">%1$s (Copy)</string>
     <string name="toast_recipe_duplicated">Created copy: %1$s</string>

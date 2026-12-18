@@ -88,6 +88,7 @@ public class MainActivity extends BaseActivity {
         handleShortcutIntent(getIntent());
         if (savedInstanceState == null) {
             checkBackupReminderOnLaunch();
+            checkOnboarding();
         }
 
         currentSortMode = ThemeHelper.getSavedSortMode(this);
@@ -285,6 +286,14 @@ public class MainActivity extends BaseActivity {
             }
             return false;
         });
+    }
+
+    private void checkOnboarding() {
+        boolean completed = ThemeHelper.getPrefs(this).getBoolean(
+                OnboardingActivity.KEY_HAS_COMPLETED_ONBOARDING, false);
+        if (!completed) {
+            startActivity(new Intent(this, OnboardingActivity.class));
+        }
     }
 
     @Override

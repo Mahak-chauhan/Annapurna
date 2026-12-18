@@ -582,4 +582,21 @@
     <string name="update_available_dialog_msg">अन्नपूर्णा का नया संस्करण (%1$s) GitHub पर उपलब्ध है।</string>
     <string name="action_download_update">डाउनलोड करें</string>
     <string name="update_available_format">नया अपडेट उपलब्ध है (%1$s)</string>
+
+    <!-- Onboarding Strings -->
+    <string name="action_skip">छोड़ें</string>
+    <string name="action_get_started">शुरू करें</string>
+    <string name="onboarding_tour">ऐप टूर और ऑनबोर्डिंग</string>
+
+    <string name="onboarding_title_1">अन्नपूर्णा में आपका स्वागत है</string>
+    <string name="onboarding_desc_1">आपकी डिजिटल पारिवारिक कुकबुक। पारंपरिक व्यंजन, खास टिप्स और यादें एक सुरक्षित जगह पर सहेजें।</string>
+
+    <string name="onboarding_title_2">स्मार्ट रेसिपी इंपोर्ट</string>
+    <string name="onboarding_desc_2">यूट्यूब या वेब रेसिपी लिंक पेस्ट करें और शीर्षक, फोटो, सामग्री और चरण-दर-चरण निर्देश स्वतः प्राप्त करें।</string>
+
+    <string name="onboarding_title_3">कुकिंग मोड और टाइमर</string>
+    <string name="onboarding_desc_3">वॉइस रीड-अलाउड, इन-बिल्ट टाइमर और सर्विंग साइज स्केलिंग के साथ आसानी से खाना बनाएं।</string>
+
+    <string name="onboarding_title_4">ग्रॉसरी और पैंट्री</string>
+    <string name="onboarding_desc_4">अपनी रेसिपी से स्वचालित खरीदारी सूची बनाएं और पैंट्री सामान की एक्सपायरी तिथियों का ध्यान रखें।</string>
 </resources>

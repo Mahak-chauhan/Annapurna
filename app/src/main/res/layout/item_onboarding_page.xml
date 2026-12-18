@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="160dp"
+        android:layout_height="160dp"
+        app:cardBackgroundColor="?attr/kitchenSurface"
+        app:cardCornerRadius="80dp"
+        app:cardElevation="0dp"
+        app:strokeColor="?attr/kitchenOutline"
+        app:strokeWidth="1dp">
+
+        <ImageView
+            android:id="@+id/imgOnboardingIcon"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_handi_logo" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/txtOnboardingTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:fontFamily="sans-serif-bold"
+        android:gravity="center"
+        android:textColor="?attr/kitchenAccent"
+        android:textSize="26sp"
+        tools:text="Welcome to Annapurna" />
+
+    <TextView
+        android:id="@+id/txtOnboardingDesc"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:fontFamily="sans-serif"
+        android:gravity="center"
+        android:lineSpacingExtra="4dp"
+        android:paddingHorizontal="16dp"
+        android:textColor="?attr/kitchenTextMain"
+        android:textSize="15sp"
+        tools:text="Your digital family cookbook. Store traditional recipes, secret tips, and cherished memories." />
+
+</LinearLayout>

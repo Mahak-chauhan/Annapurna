@@ -86,6 +86,12 @@
             android:parentActivityName=".MainActivity"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Onboarding Tour Activity -->
+        <activity
+            android:name=".OnboardingActivity"
+            android:exported="false"
+            android:parentActivityName=".SettingsActivity" />
+
         <!-- Today Meals Home Screen App Widget -->
         <receiver
             android:name=".TodayMealWidgetProvider"

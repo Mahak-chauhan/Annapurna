@@ -172,6 +172,8 @@ public class SettingsActivity extends BaseActivity {
         binding.btnClearData.setOnClickListener(v -> showSelectiveDeleteDialog());
         binding.btnImportHistory.setOnClickListener(v -> showImportHistory());
         binding.btnAboutUs.setOnClickListener(v -> startActivity(new Intent(SettingsActivity.this, AboutActivity.class)));
+        binding.btnOnboardingTour.setOnClickListener(v -> startActivity(new Intent(SettingsActivity.this, OnboardingActivity.class)));
+        binding.btnCheckUpdates.setOnClickListener(v -> performUpdateCheck());
         binding.txtAppVersion.setText(getString(R.string.version_label, BuildConfig.VERSION_NAME));
     }
 
