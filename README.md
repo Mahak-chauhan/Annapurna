@@ -7,7 +7,7 @@
 [![Platform: Android 7.0+](https://img.shields.io/badge/Platform-Android%207.0%2B-blue?logo=android)](https://www.android.com)
 [![Good First Issues](https://img.shields.io/github/issues/ShashankS1011/Annapurna/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/ShashankS1011/Annapurna/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
-**Annapurna** is a 100% offline-first, zero-tracker native Android app built to preserve generational family recipes, organize 7-day meal schedules, manage grocery and pantry lists, and assist hands-free cooking in the kitchen. Built with Java 11, Room Persistence Library (Schema v6), MVVM architecture, Material Components, and Jetpack Media3 ExoPlayer.
+**Annapurna** is a 100% offline-first, zero-tracker native Android app built to preserve generational family recipes, organize 7-day meal schedules, manage grocery and pantry lists, and assist hands-free cooking in the kitchen. Built with Java 11, Room Persistence Library (Schema v8), MVVM architecture, Material Components, and Jetpack Media3 ExoPlayer.
 
 ![Annapurna Showcase Banner](docs/social-preview-m3.png)
 
@@ -71,7 +71,7 @@ graph TD
     end
 
     subgraph Storage ["3. Offline Persistence Layer"]
-        J[("Room SQLite Database v6")]
+        J[("Room SQLite Database v8")]
         K["Recipes, Meal Plans, Grocery Items & Pantry"]
     end
 
@@ -133,7 +133,7 @@ graph TD
 | **Language & Tooling** | Java 11, Gradle Kotlin DSL (`build.gradle.kts`) |
 | **Android SDK** | Min SDK 24 (Android 7.0), Compile & Target SDK 37 |
 | **Architecture** | MVVM (`ViewModel`, `Repository`, `LiveData`) + `BaseActivity` |
-| **Database** | Room Persistence Library (`Schema v6` with `Migration(1,2)` through `Migration(5,6)`) |
+| **Database** | Room Persistence Library (`Schema v8` with `Migration(5,6)` through `Migration(7,8)`; destructive fallback from versions 1-4) |
 | **Media & Images** | Jetpack Media3 ExoPlayer, Glide 5, Restricted WebView Embeds |
 | **UI & Resources** | Material Components, Core SplashScreen, ViewBinding, 24dp Material Vectors |
 | **Networking & Parsing** | `java.net.HttpURLConnection`, `org.json`, linear-time HTML extraction |
@@ -146,13 +146,13 @@ graph TD
 ```
 Annapurna/
 ├── app/
-│   ├── schemas/com.example.annapurna.AppDatabase/   # Exported Room schemas (v1-v6)
+│   ├── schemas/com.example.annapurna.AppDatabase/   # Exported Room schemas (v1-v8)
 │   └── src/
 │       ├── main/
 │       │   ├── java/com/example/annapurna/
 │       │   │   ├── AddRecipeImportHelper.java      # Web URL fetch & metadata merge helper
 │       │   │   ├── AnnapurnaApp.java               # App init, shortcuts & shared executor
-│       │   │   ├── AppDatabase.java                # Room database v6 & migrations
+│       │   │   ├── AppDatabase.java                # Room database v8 & migrations
 │       │   │   ├── BackupHelper.java               # v3 portable ZIP (+photos/videos) & JSON backup
 │       │   │   ├── BaseActivity.java               # Dynamic Spice & appearance theming
 │       │   │   ├── CookingTimerController.java     # Stopwatch, countdown & step-duration detector
