@@ -197,6 +197,32 @@ public class SettingsActivity extends BaseActivity {
                 .show();
     }
 
+    private void performUpdateCheck() {
+        Toast.makeText(this, R.string.toast_checking_for_updates, Toast.LENGTH_SHORT).show();
+        UpdateChecker.checkForUpdates(this, diskExecutor, (hasUpdate, latestVersion, downloadUrl) -> runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            if (hasUpdate) {
+                String msg = getString(R.string.update_available_format, latestVersion);
+                binding.txtUpdateStatus.setVisibility(android.view.View.VISIBLE);
+                binding.txtUpdateStatus.setText(msg);
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.update_available_dialog_title)
+                        .setMessage(getString(R.string.update_available_dialog_msg, latestVersion))
+                        .setPositiveButton(R.string.action_download_update, (dialog, which) -> {
+                            try {
+                                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl)));
+                            } catch (Exception ignored) {
+                            }
+                        })
+                        .setNegativeButton(R.string.action_cancel, null)
+                        .show();
+            } else {
+                binding.txtUpdateStatus.setVisibility(android.view.View.GONE);
+                Toast.makeText(this, getString(R.string.toast_latest_version, BuildConfig.VERSION_NAME), Toast.LENGTH_SHORT).show();
+            }
+        }));
+    }
+
     private void confirmUndoImport(ImportHistoryStore.Entry entry) {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.title_undo_import)
