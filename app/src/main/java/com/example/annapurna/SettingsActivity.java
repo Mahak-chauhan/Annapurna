@@ -9,6 +9,8 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Toast;
 
@@ -79,55 +81,9 @@ public class SettingsActivity extends BaseActivity {
 
         binding.btnBack.setOnClickListener(v -> finish());
 
-        String savedLanguage = LanguageHelper.getSavedLanguage(this);
-        if (LanguageHelper.LANGUAGE_HINDI.equals(savedLanguage)) {
-            binding.rgLanguage.check(R.id.rbLanguageHindi);
-        } else if (LanguageHelper.LANGUAGE_ENGLISH.equals(savedLanguage)) {
-            binding.rgLanguage.check(R.id.rbLanguageEnglish);
-        } else {
-            binding.rgLanguage.check(R.id.rbLanguageSystem);
-        }
-        binding.rgLanguage.setOnCheckedChangeListener((group, checkedId) -> {
-            String selected = LanguageHelper.LANGUAGE_SYSTEM;
-            if (checkedId == R.id.rbLanguageHindi) selected = LanguageHelper.LANGUAGE_HINDI;
-            else if (checkedId == R.id.rbLanguageEnglish) selected = LanguageHelper.LANGUAGE_ENGLISH;
-            if (!selected.equals(LanguageHelper.getSavedLanguage(this))) {
-                LanguageHelper.saveAndApplyLanguage(this, selected);
-                TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
-            }
-        });
-
+        setSelectedLanguageRadio();
         setSelectedAppearanceRadio();
-        if (rgAppearance != null) {
-            rgAppearance.setOnCheckedChangeListener((group, checkedId) -> {
-                int selectedMode = ThemeHelper.APPEARANCE_SYSTEM;
-                if (checkedId == R.id.rbAppearanceLight) selectedMode = ThemeHelper.APPEARANCE_LIGHT;
-                else if (checkedId == R.id.rbAppearanceDark) selectedMode = ThemeHelper.APPEARANCE_DARK;
-
-                if (ThemeHelper.getSavedAppearance(this) != selectedMode) {
-                    ThemeHelper.saveAppearance(this, selectedMode);
-                    TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
-                }
-            });
-        }
-
         setSelectedThemeRadio();
-
-        rgThemes.setOnCheckedChangeListener((group, checkedId) -> {
-            String selectedTheme = ThemeHelper.THEME_KESAR;
-
-            if (checkedId == R.id.rbTulsi) selectedTheme = ThemeHelper.THEME_TULSI;
-            else if (checkedId == R.id.rbMitti) selectedTheme = ThemeHelper.THEME_MITTI;
-            else if (checkedId == R.id.rbMasala) selectedTheme = ThemeHelper.THEME_MASALA;
-            else if (checkedId == R.id.rbHaldi) selectedTheme = ThemeHelper.THEME_HALDI;
-
-            String currentTheme = ThemeHelper.getSavedKitchenTheme(this);
-            if (!currentTheme.equals(selectedTheme)) {
-                ThemeHelper.saveKitchenTheme(this, selectedTheme);
-                TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
-                recreate();
-            }
-        });
 
         binding.switchCookingMode.setChecked(ThemeHelper.isCookingModeEnabled(this));
         binding.switchCookingMode.setOnCheckedChangeListener((btn, isChecked) ->
@@ -234,16 +190,78 @@ public class SettingsActivity extends BaseActivity {
                 .show();
     }
 
+    private final RadioGroup.OnCheckedChangeListener appearanceChangeListener = (group, checkedId) -> {
+        int selectedMode = ThemeHelper.APPEARANCE_SYSTEM;
+        if (checkedId == R.id.rbAppearanceLight) selectedMode = ThemeHelper.APPEARANCE_LIGHT;
+        else if (checkedId == R.id.rbAppearanceDark) selectedMode = ThemeHelper.APPEARANCE_DARK;
+
+        if (ThemeHelper.getSavedAppearance(this) != selectedMode) {
+            ThemeHelper.saveAppearance(this, selectedMode);
+            TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+        }
+    };
+
+    private final RadioGroup.OnCheckedChangeListener themeChangeListener = (group, checkedId) -> {
+        String selectedTheme = ThemeHelper.THEME_KESAR;
+        if (checkedId == R.id.rbTulsi) selectedTheme = ThemeHelper.THEME_TULSI;
+        else if (checkedId == R.id.rbMitti) selectedTheme = ThemeHelper.THEME_MITTI;
+        else if (checkedId == R.id.rbMasala) selectedTheme = ThemeHelper.THEME_MASALA;
+        else if (checkedId == R.id.rbHaldi) selectedTheme = ThemeHelper.THEME_HALDI;
+
+        String currentTheme = ThemeHelper.getSavedKitchenTheme(this);
+        if (!currentTheme.equals(selectedTheme)) {
+            ThemeHelper.saveKitchenTheme(this, selectedTheme);
+            TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+            recreate();
+        }
+    };
+
+    private final RadioGroup.OnCheckedChangeListener languageChangeListener = (group, checkedId) -> {
+        String selected = LanguageHelper.LANGUAGE_SYSTEM;
+        if (checkedId == R.id.rbLanguageHindi) selected = LanguageHelper.LANGUAGE_HINDI;
+        else if (checkedId == R.id.rbLanguageEnglish) selected = LanguageHelper.LANGUAGE_ENGLISH;
+        if (!selected.equals(LanguageHelper.getSavedLanguage(this))) {
+            LanguageHelper.saveAndApplyLanguage(this, selected);
+            TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+        }
+    };
+
+    private void setRadioCheckedNoAnim(RadioGroup group, int targetId) {
+        if (group == null) return;
+        group.setOnCheckedChangeListener(null);
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View v = group.getChildAt(i);
+            if (v instanceof RadioButton) {
+                RadioButton rb = (RadioButton) v;
+                rb.jumpDrawablesToCurrentState();
+                rb.setChecked(rb.getId() == targetId);
+                rb.jumpDrawablesToCurrentState();
+            }
+        }
+    }
+
+    private void setSelectedLanguageRadio() {
+        if (binding == null || binding.rgLanguage == null) return;
+        String savedLanguage = LanguageHelper.getSavedLanguage(this);
+        int activeId = R.id.rbLanguageSystem;
+        if (LanguageHelper.LANGUAGE_HINDI.equals(savedLanguage)) activeId = R.id.rbLanguageHindi;
+        else if (LanguageHelper.LANGUAGE_ENGLISH.equals(savedLanguage)) activeId = R.id.rbLanguageEnglish;
+        setRadioCheckedNoAnim(binding.rgLanguage, activeId);
+        binding.rgLanguage.setOnCheckedChangeListener(languageChangeListener);
+    }
+
     private void setSelectedAppearanceRadio() {
         if (rgAppearance == null) return;
         int mode = ThemeHelper.getSavedAppearance(this);
         int activeId = R.id.rbAppearanceSystem;
         if (mode == ThemeHelper.APPEARANCE_LIGHT) activeId = R.id.rbAppearanceLight;
         else if (mode == ThemeHelper.APPEARANCE_DARK) activeId = R.id.rbAppearanceDark;
-        rgAppearance.check(activeId);
+        setRadioCheckedNoAnim(rgAppearance, activeId);
+        rgAppearance.setOnCheckedChangeListener(appearanceChangeListener);
     }
 
     private void setSelectedThemeRadio() {
+        if (rgThemes == null) return;
         String theme = ThemeHelper.getSavedKitchenTheme(this);
 
         int activeRadioId = R.id.rbKesar;
@@ -252,7 +270,8 @@ public class SettingsActivity extends BaseActivity {
         else if (ThemeHelper.THEME_MASALA.equals(theme)) activeRadioId = R.id.rbMasala;
         else if (ThemeHelper.THEME_HALDI.equals(theme)) activeRadioId = R.id.rbHaldi;
 
-        rgThemes.check(activeRadioId);
+        setRadioCheckedNoAnim(rgThemes, activeRadioId);
+        rgThemes.setOnCheckedChangeListener(themeChangeListener);
     }
 
     private void confirmLoadSampleRecipes() {
