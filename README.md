@@ -54,11 +54,11 @@
 
 <br />
 
-> ### 🎬 Video Walkthrough Highlights:
-> - 📱 **Vault & Search**: Instant filtering by category, search queries, and sorting.
-> - 🥘 **Recipe Detail & Scaling**: On-the-fly serving size scaler, metric conversions, and timer bars.
-> - 🗣️ **Hands-Free Cooking**: Step-by-step cooking mode with voice assistant and wake lock.
-> - 📅 **Meal Planner & Grocery**: 7-day schedule, daily macros, and pantry-aware shopping list.
+> ### Video Walkthrough Highlights:
+> - **Vault & Search**: Instant filtering by category, search queries, and sorting.
+> - **Recipe Detail & Scaling**: On-the-fly serving size scaler, metric conversions, and timer bars.
+> - **Hands-Free Cooking**: Step-by-step cooking mode with voice assistant and wake lock.
+> - **Meal Planner & Grocery**: 7-day schedule, daily macros, and pantry-aware shopping list.
 
 ---
 
