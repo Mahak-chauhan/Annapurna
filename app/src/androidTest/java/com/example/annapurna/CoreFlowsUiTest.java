@@ -108,6 +108,10 @@ public class CoreFlowsUiTest {
             onView(withId(R.id.btnAddGroceryItem)).check(matches(isDisplayed()));
             onView(withId(R.id.tvProgressCount)).check(matches(isDisplayed()));
 
+            // On API 26 the input is auto-focused with the IME open, so a
+            // bare pressBack() would only dismiss the keyboard and stay on
+            // this screen. Close it first so back navigates home.
+            onView(withId(R.id.etAddGroceryItem)).perform(closeSoftKeyboard());
             pressBack();
             onView(withId(R.id.etSearch)).check(matches(isDisplayed()));
         }
