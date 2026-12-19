@@ -1,0 +1,2 @@
+- Maintenance release (v2.12.2)
+- Includes all v2.12.1 update-check improvements

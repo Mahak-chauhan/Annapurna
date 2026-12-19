@@ -1,0 +1,2 @@
+- Maintenance release
+- Includes all v2.11.4 Settings and update-check improvements

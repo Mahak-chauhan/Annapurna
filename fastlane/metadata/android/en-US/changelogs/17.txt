@@ -1,0 +1,4 @@
+- Added in-app update checker in Settings
+- Fixed Settings scroll position and card text alignment
+- Restored the v2.8.0 look across screens
+- Fixed YouTube import language preference handling

@@ -1,0 +1,1 @@
+- Simpler update-check feedback when the app is already up to date

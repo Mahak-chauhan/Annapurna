@@ -1,0 +1,2 @@
+- Update dialog now downloads the release APK directly
+- Suppressed radio button transition blips in Settings

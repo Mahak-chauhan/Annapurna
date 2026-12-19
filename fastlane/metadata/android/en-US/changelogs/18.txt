@@ -1,0 +1,3 @@
+- Fixed radio button selection blips in Settings
+- Added Hindi and Marathi translations for update-check strings
+- Clipboard and offline import queue resume handling

@@ -1,0 +1,2 @@
+- Resolved open issues #139-#153
+- Removed onboarding button from Settings

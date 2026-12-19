@@ -1,0 +1,4 @@
+- Multi-lingual video description parsing for imports
+- Quick Stats cards and improved Settings defaults
+- R8-optimized release APK
+- Restored link import support files and tests

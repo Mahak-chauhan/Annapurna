@@ -1,0 +1,2 @@
+- Restored v2.8.0 layout standards across screens
+- Removed language button and onboarding from Settings

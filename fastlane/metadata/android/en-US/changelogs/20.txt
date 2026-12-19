@@ -1,0 +1,3 @@
+- Added onboarding tour
+- Fixed Settings update checker wiring
+- Link import, greeting wrap and social embed fixes

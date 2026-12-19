@@ -1,0 +1,3 @@
+- Fixed Settings scroll persistence
+- Removed unused Settings cards
+- Includes direct APK download from the update dialog
