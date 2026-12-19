@@ -455,6 +455,7 @@
     <string name="action_check_for_updates">Check for Updates</string>
     <string name="toast_checking_for_updates">Checking for updates…</string>
     <string name="toast_latest_version">Annapurna is up to date (v%1$s)</string>
+    <string name="toast_update_check_failed">Could not check for updates. Please check your connection and try again.</string>
     <string name="update_available_dialog_title">Update Available</string>
     <string name="update_available_dialog_msg">A new version of Annapurna (v%1$s) is available. Would you like to download the latest update now?</string>
     <string name="update_already_latest_msg">You are running the latest release of Annapurna. Tap Open Link to view the release page on GitHub.</string>
