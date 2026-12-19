@@ -43,10 +43,14 @@ import java.util.Random;
 
 public class MainActivity extends BaseActivity {
 
-    private static final int SORT_NEWEST = 0;
-    private static final int SORT_AZ = 1;
-    private static final int SORT_QUICKEST = 2;
-    private static final int SORT_FAVORITES = 3;
+    // Sort modes and category keys live in RecipeFilterHelper.
+    private static final int SORT_NEWEST = RecipeFilterHelper.SORT_NEWEST;
+    private static final int SORT_AZ = RecipeFilterHelper.SORT_AZ;
+    private static final int SORT_QUICKEST = RecipeFilterHelper.SORT_QUICKEST;
+    private static final int SORT_FAVORITES = RecipeFilterHelper.SORT_FAVORITES;
+    // Shortcut ids declared in AnnapurnaApp; reportShortcutUsed needs the same values.
+    private static final String SHORTCUT_ADD_RECIPE = "add_recipe";
+    private static final String SHORTCUT_GROCERY_LIST = "grocery_list";
 
     private ActivityMainBinding binding;
     private RecipeViewModel recipeViewModel;
@@ -58,7 +62,7 @@ public class MainActivity extends BaseActivity {
     private static final String STATE_SEARCH_QUERY = "search_query";
     private static final String STATE_SELECTED_RECIPE_ID = "selected_recipe_id";
 
-    private String selectedCategory = "ALL";
+    private String selectedCategory = RecipeFilterHelper.CATEGORY_ALL;
     private int selectedLabelId = 0;
     private List<RecipeLabelEntity> allLabels = new ArrayList<>();
     private List<RecipeLabelCrossRef> labelCrossRefs = new ArrayList<>();
@@ -166,7 +170,7 @@ public class MainActivity extends BaseActivity {
 
         binding.btnClearFilters.setOnClickListener(v -> {
             binding.etSearch.setText("");
-            selectedCategory = "ALL";
+            selectedCategory = RecipeFilterHelper.CATEGORY_ALL;
             selectedLabelId = 0;
             suppressCategoryAnnouncement = true;
             binding.chipGroupCategories.check(R.id.chipAll);
@@ -196,17 +200,17 @@ public class MainActivity extends BaseActivity {
         binding.btnSortRecipes.setOnClickListener(this::showSortMenu);
 
         binding.fabAddRecipe.setOnClickListener(v -> {
-            ShortcutManagerCompat.reportShortcutUsed(this, "add_recipe");
+            ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_ADD_RECIPE);
             startActivity(new Intent(MainActivity.this, AddRecipeActivity.class));
         });
         binding.btnEmptyAddRecipe.setOnClickListener(v -> {
-            ShortcutManagerCompat.reportShortcutUsed(this, "add_recipe");
+            ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_ADD_RECIPE);
             startActivity(new Intent(MainActivity.this, AddRecipeActivity.class));
         });
         binding.btnSettings
                 .setOnClickListener(v -> startActivity(new Intent(MainActivity.this, SettingsActivity.class)));
         binding.btnGrocery.setOnClickListener(v -> {
-            ShortcutManagerCompat.reportShortcutUsed(this, "grocery_list");
+            ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_GROCERY_LIST);
             startActivity(new Intent(MainActivity.this, GroceryListActivity.class));
         });
         binding.btnMealPlanner
@@ -235,23 +239,23 @@ public class MainActivity extends BaseActivity {
         binding.chipGroupCategories.setOnCheckedStateChangeListener((group, checkedIds) -> {
             int checkedId = checkedIds.isEmpty() ? View.NO_ID : checkedIds.get(0);
             if (checkedId == R.id.chipFavorites) {
-                selectedCategory = "FAVORITES";
+                selectedCategory = RecipeFilterHelper.CATEGORY_FAVORITES;
             } else if (checkedId == R.id.chipQuick) {
-                selectedCategory = "QUICK";
+                selectedCategory = RecipeFilterHelper.CATEGORY_QUICK;
             } else if (checkedId == R.id.chipBreakfast) {
-                selectedCategory = "Breakfast";
+                selectedCategory = RecipeFilterHelper.CATEGORY_BREAKFAST;
             } else if (checkedId == R.id.chipMainCourse) {
-                selectedCategory = "Main Course";
+                selectedCategory = RecipeFilterHelper.CATEGORY_MAIN_COURSE;
             } else if (checkedId == R.id.chipSweets) {
-                selectedCategory = "Sweets";
+                selectedCategory = RecipeFilterHelper.CATEGORY_SWEETS;
             } else if (checkedId == R.id.chipSnacks) {
-                selectedCategory = "Snacks";
+                selectedCategory = RecipeFilterHelper.CATEGORY_SNACKS;
             } else if (checkedId == R.id.chipBeverages) {
-                selectedCategory = "Beverages";
+                selectedCategory = RecipeFilterHelper.CATEGORY_BEVERAGES;
             } else if (checkedId == R.id.chipSideDish) {
-                selectedCategory = "Side Dish";
+                selectedCategory = RecipeFilterHelper.CATEGORY_SIDE_DISH;
             } else {
-                selectedCategory = "ALL";
+                selectedCategory = RecipeFilterHelper.CATEGORY_ALL;
             }
             filterRecipes(
                     binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "",
@@ -319,35 +323,32 @@ public class MainActivity extends BaseActivity {
     private void handleRecipeDeletedWithUndo(int deletedId) {
         if (deletedId <= 0 || recipeViewModel == null)
             return;
-        for (RecipeEntity recipe : fullRecipeList) {
-            if (recipe.getId() == deletedId) {
-                recipeViewModel.deleteRecipeWithMealPlanSnapshot(recipe, affectedMealPlans -> {
-                    if (isFinishing() || isDestroyed()) {
-                        recipeViewModel.cleanupOrphanedMedia();
-                        return;
-                    }
-                    Snackbar.make(
-                            binding.getRoot(),
-                            getString(R.string.toast_recipe_deleted_undo, recipe.getName()),
-                            Snackbar.LENGTH_LONG)
-                            .setAnchorView(binding.fabAddRecipe)
-                            .setAction(R.string.action_undo,
-                                    v -> recipeViewModel.restoreRecipeWithMealPlans(recipe, affectedMealPlans))
-                            .addCallback(new Snackbar.Callback() {
-                                @Override
-                                public void onDismissed(Snackbar transientBottomBar, int event) {
-                                    if (event != DISMISS_EVENT_ACTION && recipeViewModel != null) {
-                                        recipeViewModel.cleanupOrphanedMedia();
-                                    }
-                                }
-                            })
-                            .show();
-                });
+        RecipeEntity recipe = RecipeFilterHelper.findRecipeById(fullRecipeList, deletedId);
+        if (recipe == null)
+            return;
+        recipeViewModel.deleteRecipeWithMealPlanSnapshot(recipe, affectedMealPlans -> {
+            if (isFinishing() || isDestroyed()) {
+                recipeViewModel.cleanupOrphanedMedia();
                 return;
             }
-        }
+            Snackbar.make(
+                    binding.getRoot(),
+                    getString(R.string.toast_recipe_deleted_undo, recipe.getName()),
+                    Snackbar.LENGTH_LONG)
+                    .setAnchorView(binding.fabAddRecipe)
+                    .setAction(R.string.action_undo,
+                            v -> recipeViewModel.restoreRecipeWithMealPlans(recipe, affectedMealPlans))
+                    .addCallback(new Snackbar.Callback() {
+                        @Override
+                        public void onDismissed(Snackbar transientBottomBar, int event) {
+                            if (event != DISMISS_EVENT_ACTION && recipeViewModel != null) {
+                                recipeViewModel.cleanupOrphanedMedia();
+                            }
+                        }
+                    })
+                    .show();
+        });
     }
-
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
@@ -360,21 +361,21 @@ public class MainActivity extends BaseActivity {
 
     private void selectCategoryChip(String category) {
         int chipId;
-        if ("FAVORITES".equals(category)) {
+        if (RecipeFilterHelper.CATEGORY_FAVORITES.equals(category)) {
             chipId = R.id.chipFavorites;
-        } else if ("QUICK".equals(category)) {
+        } else if (RecipeFilterHelper.CATEGORY_QUICK.equals(category)) {
             chipId = R.id.chipQuick;
-        } else if ("Breakfast".equals(category)) {
+        } else if (RecipeFilterHelper.CATEGORY_BREAKFAST.equals(category)) {
             chipId = R.id.chipBreakfast;
-        } else if ("Main Course".equals(category)) {
+        } else if (RecipeFilterHelper.CATEGORY_MAIN_COURSE.equals(category)) {
             chipId = R.id.chipMainCourse;
-        } else if ("Sweets".equals(category)) {
+        } else if (RecipeFilterHelper.CATEGORY_SWEETS.equals(category)) {
             chipId = R.id.chipSweets;
-        } else if ("Snacks".equals(category)) {
+        } else if (RecipeFilterHelper.CATEGORY_SNACKS.equals(category)) {
             chipId = R.id.chipSnacks;
-        } else if ("Beverages".equals(category)) {
+        } else if (RecipeFilterHelper.CATEGORY_BEVERAGES.equals(category)) {
             chipId = R.id.chipBeverages;
-        } else if ("Side Dish".equals(category)) {
+        } else if (RecipeFilterHelper.CATEGORY_SIDE_DISH.equals(category)) {
             chipId = R.id.chipSideDish;
         } else {
             chipId = R.id.chipAll;
@@ -403,11 +404,10 @@ public class MainActivity extends BaseActivity {
         if (!twoPane) {
             return;
         }
-        for (RecipeEntity recipe : fullRecipeList) {
-            if (recipe.getId() == selectedRecipeId) {
-                showDetailPane(recipe);
-                return;
-            }
+        RecipeEntity recipe = RecipeFilterHelper.findRecipeById(fullRecipeList, selectedRecipeId);
+        if (recipe != null) {
+            showDetailPane(recipe);
+            return;
         }
         selectedRecipeId = -1;
         binding.txtDetailPaneName.setText(R.string.detail_pane_placeholder);
@@ -526,26 +526,9 @@ public class MainActivity extends BaseActivity {
     }
 
     private void filterRecipes(String query, boolean announceResults) {
-        String lowerQuery = query.toLowerCase(Locale.getDefault()).trim();
-        List<RecipeEntity> filtered = new ArrayList<>();
-
-        for (RecipeEntity r : fullRecipeList) {
-            boolean matchesCategory = matchesSelectedCategory(r)
-                    && RecipeLabelUtil.recipeHasLabel(r.getId(), selectedLabelId, labelCrossRefs);
-            boolean matchesSearch = lowerQuery.isEmpty() ||
-                    containsIgnoreCase(r.getName(), lowerQuery) ||
-                    containsIgnoreCase(r.getChef(), lowerQuery) ||
-                    containsIgnoreCase(r.getCategory(), lowerQuery) ||
-                    containsIgnoreCase(r.getOccasion(), lowerQuery) ||
-                    containsIgnoreCase(r.getIngredients(), lowerQuery) ||
-                    matchesLabelName(r.getId(), lowerQuery);
-
-            if (matchesCategory && matchesSearch) {
-                filtered.add(r);
-            }
-        }
-
-        sortRecipes(filtered);
+        List<RecipeEntity> filtered = RecipeFilterHelper.filterRecipes(
+                fullRecipeList, query, selectedCategory, selectedLabelId,
+                labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
         filteredRecipeList.clear();
         filteredRecipeList.addAll(filtered);
         recipeAdapter.submitList(filtered);
@@ -558,19 +541,6 @@ public class MainActivity extends BaseActivity {
 
     private String currentSearchQuery() {
         return binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "";
-    }
-
-    private boolean matchesLabelName(int recipeId, String lowerQuery) {
-        if (lowerQuery.isEmpty()) return false;
-        for (RecipeLabelCrossRef ref : labelCrossRefs) {
-            if (ref.getRecipeId() != recipeId) continue;
-            for (RecipeLabelEntity label : allLabels) {
-                if (label.getId() == ref.getLabelId() && containsIgnoreCase(label.getName(), lowerQuery)) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
     private void rebuildLabelChips() {
@@ -671,88 +641,29 @@ public class MainActivity extends BaseActivity {
         openRecipe(picked);
     }
 
-    private void sortRecipes(List<RecipeEntity> list) {
-        if (currentSortMode == SORT_AZ) {
-            list.sort((a, b) -> {
-                String na = a.getName() != null ? a.getName() : "";
-                String nb = b.getName() != null ? b.getName() : "";
-                return na.compareToIgnoreCase(nb);
-            });
-        } else if (currentSortMode == SORT_QUICKEST) {
-            list.sort((a, b) -> {
-                int ta = a.getPrepTimeMinutes() + a.getCookTimeMinutes();
-                int tb = b.getPrepTimeMinutes() + b.getCookTimeMinutes();
-                int scoreA = ta > 0 ? ta : Integer.MAX_VALUE;
-                int scoreB = tb > 0 ? tb : Integer.MAX_VALUE;
-                return Integer.compare(scoreA, scoreB);
-            });
-        } else if (currentSortMode == SORT_FAVORITES) {
-            list.sort((a, b) -> {
-                int favCmp = Boolean.compare(b.isFavorite(), a.isFavorite());
-                return favCmp != 0 ? favCmp : Integer.compare(b.getId(), a.getId());
-            });
-        } else {
-            list.sort((a, b) -> Integer.compare(b.getId(), a.getId()));
-        }
-    }
-
-    private boolean matchesSelectedCategory(RecipeEntity r) {
-        return matchesCategory(r, selectedCategory);
-    }
-
-    static boolean matchesCategory(RecipeEntity r, String category) {
-        if (r == null || category == null)
-            return false;
-        if ("ALL".equals(category))
-            return true;
-        if ("FAVORITES".equals(category))
-            return r.isFavorite();
-        if ("QUICK".equals(category)) {
-            int totalTime = r.getPrepTimeMinutes() + r.getCookTimeMinutes();
-            return totalTime > 0 && totalTime <= 30;
-        }
-        String cat = r.getCategory();
-        if (cat == null)
-            return false;
-        if ("Sweets".equals(category) && "Dessert".equalsIgnoreCase(cat))
-            return true;
-        if ("Beverages".equals(category) && "Beverage".equalsIgnoreCase(cat))
-            return true;
-        return cat.equalsIgnoreCase(category);
-
+    static boolean matchesCategory(RecipeEntity recipe, String category) {
+        return RecipeFilterHelper.matchesCategory(recipe, category);
     }
 
     static int countRecipesForCategory(List<RecipeEntity> recipes, String category) {
-        if (recipes == null || category == null)
-            return 0;
-        int count = 0;
-        for (RecipeEntity r : recipes) {
-            if (matchesCategory(r, category)) {
-                count++;
-            }
-        }
-        return count;
+        return RecipeFilterHelper.countForCategory(recipes, category);
     }
 
     private void updateCategoryChipCounts() {
-        updateCategoryChipLabel(binding.chipAll, "ALL", R.string.cat_all);
-        updateCategoryChipLabel(binding.chipFavorites, "FAVORITES", R.string.cat_favorites);
-        updateCategoryChipLabel(binding.chipQuick, "QUICK", R.string.cat_quick);
-        updateCategoryChipLabel(binding.chipBreakfast, "Breakfast", R.string.cat_breakfast);
-        updateCategoryChipLabel(binding.chipMainCourse, "Main Course", R.string.cat_main_course);
-        updateCategoryChipLabel(binding.chipSweets, "Sweets", R.string.cat_sweets);
-        updateCategoryChipLabel(binding.chipSnacks, "Snacks", R.string.cat_snacks);
-        updateCategoryChipLabel(binding.chipBeverages, "Beverages", R.string.cat_beverages);
-        updateCategoryChipLabel(binding.chipSideDish, "Side Dish", R.string.cat_side_dish);
+        updateCategoryChipLabel(binding.chipAll, RecipeFilterHelper.CATEGORY_ALL, R.string.cat_all);
+        updateCategoryChipLabel(binding.chipFavorites, RecipeFilterHelper.CATEGORY_FAVORITES, R.string.cat_favorites);
+        updateCategoryChipLabel(binding.chipQuick, RecipeFilterHelper.CATEGORY_QUICK, R.string.cat_quick);
+        updateCategoryChipLabel(binding.chipBreakfast, RecipeFilterHelper.CATEGORY_BREAKFAST, R.string.cat_breakfast);
+        updateCategoryChipLabel(binding.chipMainCourse, RecipeFilterHelper.CATEGORY_MAIN_COURSE, R.string.cat_main_course);
+        updateCategoryChipLabel(binding.chipSweets, RecipeFilterHelper.CATEGORY_SWEETS, R.string.cat_sweets);
+        updateCategoryChipLabel(binding.chipSnacks, RecipeFilterHelper.CATEGORY_SNACKS, R.string.cat_snacks);
+        updateCategoryChipLabel(binding.chipBeverages, RecipeFilterHelper.CATEGORY_BEVERAGES, R.string.cat_beverages);
+        updateCategoryChipLabel(binding.chipSideDish, RecipeFilterHelper.CATEGORY_SIDE_DISH, R.string.cat_side_dish);
     }
 
     private void updateCategoryChipLabel(Chip chip, String categoryKey, @StringRes int labelRes) {
         int count = countRecipesForCategory(fullRecipeList, categoryKey);
         chip.setText(getString(R.string.cat_with_count, getString(labelRes), count));
-    }
-
-    private boolean containsIgnoreCase(String value, String lowerQuery) {
-        return value != null && value.toLowerCase(Locale.getDefault()).contains(lowerQuery);
     }
 
     @Override
@@ -791,11 +702,11 @@ public class MainActivity extends BaseActivity {
         String action = intent.getAction();
         if (AnnapurnaApp.ACTION_SHORTCUT_ADD_RECIPE.equals(action)) {
             intent.setAction(null);
-            ShortcutManagerCompat.reportShortcutUsed(this, "add_recipe");
+            ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_ADD_RECIPE);
             startActivity(new Intent(MainActivity.this, AddRecipeActivity.class));
         } else if (AnnapurnaApp.ACTION_SHORTCUT_GROCERY.equals(action)) {
             intent.setAction(null);
-            ShortcutManagerCompat.reportShortcutUsed(this, "grocery_list");
+            ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_GROCERY_LIST);
             startActivity(new Intent(MainActivity.this, GroceryListActivity.class));
         }
     }

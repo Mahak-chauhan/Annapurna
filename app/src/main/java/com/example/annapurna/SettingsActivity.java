@@ -136,28 +136,51 @@ public class SettingsActivity extends BaseActivity {
 
     private void performUpdateCheck() {
         Toast.makeText(this, R.string.toast_checking_for_updates, Toast.LENGTH_SHORT).show();
-        UpdateChecker.checkForUpdates(this, diskExecutor, (hasUpdate, latestVersion, downloadUrl) -> runOnUiThread(() -> {
-            if (isFinishing() || isDestroyed()) return;
-            if (hasUpdate) {
-                String msg = getString(R.string.update_available_format, latestVersion);
-                binding.txtUpdateStatus.setVisibility(android.view.View.VISIBLE);
-                binding.txtUpdateStatus.setText(msg);
-                new MaterialAlertDialogBuilder(this)
-                        .setTitle(R.string.update_available_dialog_title)
-                        .setMessage(getString(R.string.update_available_dialog_msg, latestVersion))
-                        .setPositiveButton(R.string.action_download_update, (dialog, which) -> {
-                            try {
-                                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl)));
-                            } catch (Exception ignored) {
-                            }
-                        })
-                        .setNegativeButton(R.string.action_cancel, null)
-                        .show();
-            } else {
-                binding.txtUpdateStatus.setVisibility(android.view.View.GONE);
-                Toast.makeText(this, getString(R.string.toast_latest_version, BuildConfig.VERSION_NAME), Toast.LENGTH_SHORT).show();
+        UpdateChecker.checkForUpdates(this, diskExecutor, new UpdateChecker.UpdateCheckCallback() {
+            private boolean checkFailed;
+
+            @Override
+            public void onError(String message) {
+                checkFailed = true;
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    binding.txtUpdateStatus.setVisibility(android.view.View.GONE);
+                    Toast.makeText(SettingsActivity.this,
+                            R.string.toast_update_check_failed, Toast.LENGTH_SHORT).show();
+                });
             }
-        }));
+
+            @Override
+            public void onResult(boolean hasUpdate, String latestVersion, String downloadUrl) {
+                // onError already reported the failure; the fallback result
+                // that follows it must not claim the app is up to date.
+                if (checkFailed) return;
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    if (hasUpdate) {
+                        String msg = getString(R.string.update_available_format, latestVersion);
+                        binding.txtUpdateStatus.setVisibility(android.view.View.VISIBLE);
+                        binding.txtUpdateStatus.setText(msg);
+                        new MaterialAlertDialogBuilder(SettingsActivity.this)
+                                .setTitle(R.string.update_available_dialog_title)
+                                .setMessage(getString(R.string.update_available_dialog_msg, latestVersion))
+                                .setPositiveButton(R.string.action_download_update, (dialog, which) -> {
+                                    try {
+                                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl)));
+                                    } catch (Exception ignored) {
+                                    }
+                                })
+                                .setNegativeButton(R.string.action_cancel, null)
+                                .show();
+                    } else {
+                        binding.txtUpdateStatus.setVisibility(android.view.View.GONE);
+                        Toast.makeText(SettingsActivity.this,
+                                getString(R.string.toast_latest_version, BuildConfig.VERSION_NAME),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        });
     }
 
     private static final String KEY_SETTINGS_SCROLL_Y = "settings_last_scroll_y";

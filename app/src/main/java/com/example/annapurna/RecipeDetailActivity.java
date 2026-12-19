@@ -41,7 +41,6 @@ import java.io.File;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -69,12 +68,10 @@ public class RecipeDetailActivity extends BaseActivity {
             "state_timer_countdown_remaining";
     private static final String STATE_TIMER_LAST_TICK_MS = "state_timer_last_tick_ms";
 
-    private static final String[] CANONICAL_DAYS = new String[]{
-            "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
-    };
-    private static final String[] CANONICAL_MEALS = new String[]{
-            "Breakfast", "Lunch", "Snacks", "Dinner"
-    };
+    /** Older extra key some callers still use for the recipe id. */
+    private static final String EXTRA_RECIPE_ID_LEGACY = "EXTRA_RECIPE_ID";
+    private static final String MIME_TEXT_PLAIN = "text/plain";
+    private static final String TTS_STEP_UTTERANCE_PREFIX = "RecipeStep_";
 
     private ActivityRecipeDetailBinding binding;
     private RecipeViewModel recipeViewModel;
@@ -130,7 +127,7 @@ public class RecipeDetailActivity extends BaseActivity {
         if (getIntent() != null) {
             recipeId = getIntent().getIntExtra(EXTRA_RECIPE_ID, -1);
             if (recipeId == -1) {
-                recipeId = getIntent().getIntExtra("EXTRA_RECIPE_ID", -1);
+                recipeId = getIntent().getIntExtra(EXTRA_RECIPE_ID_LEGACY, -1);
             }
         }
 
@@ -233,8 +230,8 @@ public class RecipeDetailActivity extends BaseActivity {
         pendingCookingModeOpen = savedInstanceState.getBoolean(STATE_COOKING_MODE_OPEN, false);
         pendingKeepScreenOn = savedInstanceState.getBoolean(STATE_KEEP_SCREEN_ON, true);
         currentStepIndex = Math.max(0, savedInstanceState.getInt(STATE_STEP_INDEX, 0));
-        servingCount = Math.max(1, Math.min(50, savedInstanceState.getInt(
-                STATE_SERVING_COUNT, RecipeScalerUtil.DEFAULT_BASE_SERVINGS)));
+        servingCount = RecipeDetailHelper.clampServingCount(savedInstanceState.getInt(
+                STATE_SERVING_COUNT, RecipeScalerUtil.DEFAULT_BASE_SERVINGS));
         // Restoring the base servings keeps the recipe observer from overwriting
         // the restored serving count with the recipe's default on first load.
         lastBaseServings = savedInstanceState.getInt(STATE_LAST_BASE_SERVINGS, -1);
@@ -377,7 +374,7 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.btnBack.setOnClickListener(v -> finish());
 
         binding.btnDecreaseServings.setOnClickListener(v -> {
-            if (servingCount > 1) {
+            if (servingCount > RecipeDetailHelper.MIN_SERVINGS) {
                 servingCount--;
                 updateServingDisplay();
             } else {
@@ -387,7 +384,7 @@ public class RecipeDetailActivity extends BaseActivity {
         });
 
         binding.btnIncreaseServings.setOnClickListener(v -> {
-            if (servingCount < 50) {
+            if (servingCount < RecipeDetailHelper.MAX_SERVINGS) {
                 servingCount++;
                 updateServingDisplay();
             } else {
@@ -507,26 +504,8 @@ public class RecipeDetailActivity extends BaseActivity {
 
     private void duplicateCurrentRecipe() {
         if (currentRecipe == null) return;
-        RecipeEntity source = currentRecipe;
-        String copyName = getString(R.string.duplicate_recipe_name_format, source.getName());
-        RecipeEntity copy = new RecipeEntity(copyName, source.getChef(), source.getCategory(), source.getVideoPath());
-        copy.setSecretTip(source.getSecretTip());
-        copy.setOccasion(source.getOccasion());
-        copy.setCookingNotes(source.getCookingNotes());
-        copy.setIngredients(source.getIngredients());
-        copy.setInstructions(source.getInstructions());
-        copy.setCalories(source.getCalories());
-        copy.setProtein(source.getProtein());
-        copy.setCarbs(source.getCarbs());
-        copy.setFats(source.getFats());
-        copy.setPrepTimeMinutes(source.getPrepTimeMinutes());
-        copy.setCookTimeMinutes(source.getCookTimeMinutes());
-        copy.setDifficulty(source.getDifficulty());
-        copy.setServings(source.getServings());
-        copy.setFavorite(false);
-        copy.setVideoSource(source.getVideoSource());
-        copy.setThumbnailUrl(source.getThumbnailUrl());
-        copy.setVideoPlaybackPosition(0L);
+        String copyName = getString(R.string.duplicate_recipe_name_format, currentRecipe.getName());
+        RecipeEntity copy = RecipeDetailHelper.duplicateOf(currentRecipe, copyName);
 
         ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
             AppDatabase database = AppDatabase.getInstance(getApplicationContext());
@@ -661,7 +640,8 @@ public class RecipeDetailActivity extends BaseActivity {
             binding.cookingMode.btnCookingStepTimer.setVisibility(View.GONE);
             return;
         }
-        currentStepIndex = Math.max(0, Math.min(currentStepIndex, instructionSteps.size() - 1));
+        currentStepIndex = RecipeDetailHelper.clampStepIndex(
+                currentStepIndex, instructionSteps.size());
         String activeStep = instructionSteps.get(currentStepIndex);
         binding.cookingMode.txtCookingStepBadge.setText(getString(
                 R.string.tts_step_indicator, currentStepIndex + 1, instructionSteps.size()));
@@ -750,8 +730,8 @@ public class RecipeDetailActivity extends BaseActivity {
                 recipe.getInstructions(), recipe.getCookingNotes()));
         if (!instructionSteps.isEmpty()) {
             // Keep a restored step, clamped if the recipe now has fewer steps.
-            currentStepIndex = Math.max(0,
-                    Math.min(currentStepIndex, instructionSteps.size() - 1));
+            currentStepIndex = RecipeDetailHelper.clampStepIndex(
+                    currentStepIndex, instructionSteps.size());
         }
         binding.layoutTtsStepControls.setVisibility(instructionSteps.size() > 1 ? View.VISIBLE : View.GONE);
         updateStepIndicator();
@@ -762,8 +742,8 @@ public class RecipeDetailActivity extends BaseActivity {
 
     private void updateStepIndicator() {
         if (!instructionSteps.isEmpty()) {
-            currentStepIndex = Math.max(0,
-                    Math.min(currentStepIndex, instructionSteps.size() - 1));
+            currentStepIndex = RecipeDetailHelper.clampStepIndex(
+                    currentStepIndex, instructionSteps.size());
             binding.txtTtsStepIndicator.setText(
                     getString(R.string.tts_step_indicator, currentStepIndex + 1, instructionSteps.size()));
             binding.txtTtsActiveStep.setText(instructionSteps.get(currentStepIndex));
@@ -781,7 +761,7 @@ public class RecipeDetailActivity extends BaseActivity {
                     Toast.LENGTH_SHORT).show();
             return;
         }
-        currentStepIndex = Math.max(0, Math.min(index, instructionSteps.size() - 1));
+        currentStepIndex = RecipeDetailHelper.clampStepIndex(index, instructionSteps.size());
         updateStepIndicator();
         if (binding.cookingMode.layoutCookingOverlay.getVisibility() == View.VISIBLE) {
             renderCookingOverlayStep();
@@ -790,7 +770,8 @@ public class RecipeDetailActivity extends BaseActivity {
                 getString(R.string.tts_step_indicator,
                         currentStepIndex + 1, instructionSteps.size()),
                 instructionSteps.get(currentStepIndex), ttsLocale);
-        textToSpeech.speak(stepText, TextToSpeech.QUEUE_FLUSH, null, "RecipeStep_" + currentStepIndex);
+        textToSpeech.speak(stepText, TextToSpeech.QUEUE_FLUSH, null,
+                TTS_STEP_UTTERANCE_PREFIX + currentStepIndex);
         binding.btnSpeakInstructions.setText(R.string.action_stop_reading);
     }
 
@@ -833,20 +814,13 @@ public class RecipeDetailActivity extends BaseActivity {
     }
 
     private void addIngredientsToGroceryList() {
-        if (currentRecipe == null || currentRecipe.getIngredients() == null || currentRecipe.getIngredients().trim().isEmpty()) {
+        if (currentRecipe == null || !RecipeDetailHelper.hasText(currentRecipe.getIngredients())) {
             Toast.makeText(this, R.string.toast_no_ingredients_to_add, Toast.LENGTH_SHORT).show();
             return;
         }
 
-        String raw = currentRecipe.getIngredients();
-        List<String> parsedLines = RecipeScalerUtil.parseIngredientLines(raw);
-        List<String> candidateNames = new ArrayList<>();
-        int baseServings = getBaseServings();
-
-        for (String clean : parsedLines) {
-            candidateNames.add(RecipeScalerUtil.scaleAndConvertIngredientLine(
-                    clean, baseServings, servingCount, useMetricUnits));
-        }
+        List<String> candidateNames = RecipeDetailHelper.scaledIngredientLines(
+                currentRecipe.getIngredients(), getBaseServings(), servingCount, useMetricUnits);
 
         if (candidateNames.isEmpty()) {
             Toast.makeText(this, R.string.toast_no_valid_ingredients, Toast.LENGTH_SHORT).show();
@@ -856,34 +830,26 @@ public class RecipeDetailActivity extends BaseActivity {
         final String recipeName = currentRecipe.getName();
         ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
             AppDatabase database = AppDatabase.getInstance(getApplicationContext());
-            Set<String> existingKeys = new HashSet<>();
-            for (GroceryItemEntity g : database.groceryDao().getAllGroceryItemsList()) {
-                if (!g.isPurchased() && g.getName() != null) {
-                    existingKeys.add(g.getName().trim().toLowerCase(Locale.ROOT));
-                }
-            }
+            Set<String> existingKeys = RecipeDetailHelper.unpurchasedGroceryKeys(
+                    database.groceryDao().getAllGroceryItemsList());
             List<PantryItemEntity> pantryItems = database.pantryDao().getAllPantryItemsList();
+            List<RecipeDetailHelper.GroceryCandidateState> states =
+                    RecipeDetailHelper.classifyGroceryCandidates(
+                            candidateNames, existingKeys, pantryItems);
 
             CharSequence[] labels = new CharSequence[candidateNames.size()];
             boolean[] checked = new boolean[candidateNames.size()];
             for (int i = 0; i < candidateNames.size(); i++) {
                 String candidate = candidateNames.get(i);
-                boolean onList = existingKeys.contains(candidate.trim().toLowerCase(Locale.ROOT));
-                boolean inPantry = false;
-                for (PantryItemEntity pantryItem : pantryItems) {
-                    if (RecipeScalerUtil.matchesPantryItem(candidate, pantryItem.getName())) {
-                        inPantry = true;
-                        break;
-                    }
-                }
-                if (onList) {
+                RecipeDetailHelper.GroceryCandidateState state = states.get(i);
+                if (state == RecipeDetailHelper.GroceryCandidateState.ON_LIST) {
                     labels[i] = getString(R.string.label_ingredient_on_grocery_format, candidate);
-                } else if (inPantry) {
+                } else if (state == RecipeDetailHelper.GroceryCandidateState.IN_PANTRY) {
                     labels[i] = getString(R.string.label_ingredient_in_pantry_format, candidate);
                 } else {
                     labels[i] = candidate;
                 }
-                checked[i] = !onList && !inPantry;
+                checked[i] = state == RecipeDetailHelper.GroceryCandidateState.NEW;
             }
 
             runOnUiThread(() -> {
@@ -914,29 +880,17 @@ public class RecipeDetailActivity extends BaseActivity {
     private void insertSelectedIngredientsToGrocery(List<String> selectedNames, String recipeName) {
         ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
             AppDatabase database = AppDatabase.getInstance(getApplicationContext());
-            Set<String> existingKeys = new HashSet<>();
-            for (GroceryItemEntity g : database.groceryDao().getAllGroceryItemsList()) {
-                if (!g.isPurchased() && g.getName() != null) {
-                    existingKeys.add(g.getName().trim().toLowerCase(Locale.ROOT));
-                }
+            Set<String> existingKeys = RecipeDetailHelper.unpurchasedGroceryKeys(
+                    database.groceryDao().getAllGroceryItemsList());
+            RecipeDetailHelper.GroceryInsertPlan plan =
+                    RecipeDetailHelper.planGroceryInsert(selectedNames, existingKeys, recipeName);
+
+            if (!plan.itemsToAdd.isEmpty()) {
+                database.groceryDao().insertGroceryItems(plan.itemsToAdd);
             }
 
-            List<GroceryItemEntity> itemsToAdd = new ArrayList<>();
-            int skipped = 0;
-            for (String candidate : selectedNames) {
-                if (existingKeys.add(candidate.trim().toLowerCase(Locale.ROOT))) {
-                    itemsToAdd.add(new GroceryItemEntity(candidate, recipeName));
-                } else {
-                    skipped++;
-                }
-            }
-
-            if (!itemsToAdd.isEmpty()) {
-                database.groceryDao().insertGroceryItems(itemsToAdd);
-            }
-
-            final int added = itemsToAdd.size();
-            final int dupSkipped = skipped;
+            final int added = plan.itemsToAdd.size();
+            final int dupSkipped = plan.skippedDuplicates;
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
                     if (dupSkipped > 0) {
@@ -974,13 +928,13 @@ public class RecipeDetailActivity extends BaseActivity {
                 .setTitle(R.string.dialog_select_day_title)
                 .setSingleChoiceItems(localizedDays, 0, (dialog, which) -> selectedDayIdx[0] = which)
                 .setPositiveButton(R.string.action_next, (dialog, which) -> {
-                    String canonicalDay = CANONICAL_DAYS[selectedDayIdx[0]];
+                    String canonicalDay = RecipeDetailHelper.CANONICAL_DAYS[selectedDayIdx[0]];
                     String displayDay = localizedDays[selectedDayIdx[0]];
                     new MaterialAlertDialogBuilder(this)
                             .setTitle(getString(R.string.dialog_select_meal_type_title, displayDay))
                             .setSingleChoiceItems(localizedMeals, 0, (d2, w2) -> selectedMealIdx[0] = w2)
                             .setPositiveButton(R.string.action_save, (d2, w2) -> {
-                                String canonicalMeal = CANONICAL_MEALS[selectedMealIdx[0]];
+                                String canonicalMeal = MealPlanFormatterUtil.CANONICAL_MEAL_TYPES[selectedMealIdx[0]];
                                 String displayMeal = localizedMeals[selectedMealIdx[0]];
                                 saveMealPlan(canonicalDay, canonicalMeal, displayDay, displayMeal);
                             })
@@ -1066,41 +1020,32 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.txtDetailChef.setText(getString(R.string.label_chef_prefix, recipe.getChef()));
         binding.txtDetailCategory.setText(RecipeAdapter.localizeCategory(this, recipe.getCategory()));
 
-        StringBuilder meta = new StringBuilder();
+        List<String> metaParts = new ArrayList<>();
         if (recipe.getPrepTimeMinutes() > 0) {
-            meta.append(getString(R.string.meta_prep_mins, recipe.getPrepTimeMinutes()));
+            metaParts.add(getString(R.string.meta_prep_mins, recipe.getPrepTimeMinutes()));
         }
         if (recipe.getCookTimeMinutes() > 0) {
-            if (meta.length() > 0) meta.append("  •  ");
-            meta.append(getString(R.string.meta_cook_mins, recipe.getCookTimeMinutes()));
+            metaParts.add(getString(R.string.meta_cook_mins, recipe.getCookTimeMinutes()));
         }
-        if (recipe.getDifficulty() != null && !recipe.getDifficulty().trim().isEmpty()) {
-            if (meta.length() > 0) meta.append("  •  ");
-            meta.append(RecipeAdapter.localizeDifficulty(this, recipe.getDifficulty()));
+        if (RecipeDetailHelper.hasText(recipe.getDifficulty())) {
+            metaParts.add(RecipeAdapter.localizeDifficulty(this, recipe.getDifficulty()));
         }
-        if (recipe.getOccasion() != null && !recipe.getOccasion().trim().isEmpty()) {
-            if (meta.length() > 0) meta.append("  •  ");
-            meta.append(getString(R.string.meta_occasion, recipe.getOccasion().trim()));
+        if (RecipeDetailHelper.hasText(recipe.getOccasion())) {
+            metaParts.add(getString(R.string.meta_occasion, recipe.getOccasion().trim()));
         }
-        if (meta.length() > 0) meta.append("  •  ");
-        meta.append(getString(R.string.meta_servings, recipe.getServings()));
+        metaParts.add(getString(R.string.meta_servings, recipe.getServings()));
 
-        binding.txtDetailMeta.setText(meta.toString());
+        binding.txtDetailMeta.setText(RecipeDetailHelper.joinMetaParts(metaParts));
         binding.txtDetailMeta.setVisibility(View.VISIBLE);
 
-        int totalMins = recipe.getPrepTimeMinutes() + recipe.getCookTimeMinutes();
-        if (totalMins > 0) {
-            binding.txtDetailTime.setText(getString(R.string.meta_cook_mins, totalMins));
-        } else {
-            binding.txtDetailTime.setText(getString(R.string.meta_cook_mins, 15));
-        }
+        binding.txtDetailTime.setText(getString(
+                R.string.meta_cook_mins, RecipeDetailHelper.displayTotalMinutes(recipe)));
 
         binding.txtDetailServings.setText(getResources().getQuantityString(
                 R.plurals.servings_count_plurals, servingCount, servingCount));
 
-        binding.txtDetailDifficulty.setText(RecipeAdapter.localizeDifficulty(this,
-                (recipe.getDifficulty() != null && !recipe.getDifficulty().trim().isEmpty())
-                        ? recipe.getDifficulty() : "Easy"));
+        binding.txtDetailDifficulty.setText(RecipeAdapter.localizeDifficulty(
+                this, RecipeDetailHelper.difficultyOrDefault(recipe)));
 
         binding.btnDetailFavorite.setImageResource(
                 recipe.isFavorite() ? R.drawable.ic_star_filled : R.drawable.ic_star_outline
@@ -1113,7 +1058,7 @@ public class RecipeDetailActivity extends BaseActivity {
         AccessibilityUtils.setStateDescription(binding.btnDetailFavorite, getString(
                 recipe.isFavorite() ? R.string.a11y_favorite : R.string.a11y_not_favorite));
 
-        if (recipe.getSecretTip() != null && !recipe.getSecretTip().trim().isEmpty()) {
+        if (RecipeDetailHelper.hasText(recipe.getSecretTip())) {
             binding.cardSecretTip.setVisibility(View.VISIBLE);
             binding.txtDetailSecretTip.setText(recipe.getSecretTip());
         } else {
@@ -1122,14 +1067,14 @@ public class RecipeDetailActivity extends BaseActivity {
 
         updateServingDisplay();
 
-        if (recipe.getCookingNotes() != null && !recipe.getCookingNotes().trim().isEmpty()) {
+        if (RecipeDetailHelper.hasText(recipe.getCookingNotes())) {
             binding.cardNotes.setVisibility(View.VISIBLE);
             binding.txtDetailNotes.setText(recipe.getCookingNotes());
         } else {
             binding.cardNotes.setVisibility(View.GONE);
         }
 
-        if (recipe.getInstructions() != null && !recipe.getInstructions().trim().isEmpty()) {
+        if (RecipeDetailHelper.hasText(recipe.getInstructions())) {
             binding.txtDetailInstructions.setText(recipe.getInstructions());
         } else {
             binding.txtDetailInstructions.setText(R.string.empty_instructions_placeholder);
@@ -1155,27 +1100,27 @@ public class RecipeDetailActivity extends BaseActivity {
 
     private void populateNutrition(RecipeEntity recipe) {
         int baseServings = recipe.getServings();
-        StringBuilder nutStr = new StringBuilder();
-        if (recipe.getCalories() != null && !recipe.getCalories().trim().isEmpty()) {
+        List<String> parts = new ArrayList<>();
+        if (RecipeDetailHelper.hasText(recipe.getCalories())) {
             String cal = RecipeScalerUtil.scaleNutritionValue(recipe.getCalories(), baseServings, servingCount);
-            nutStr.append(getString(R.string.nut_calories_format, cal)).append("   ");
+            parts.add(getString(R.string.nut_calories_format, cal));
         }
-        if (recipe.getProtein() != null && !recipe.getProtein().trim().isEmpty()) {
+        if (RecipeDetailHelper.hasText(recipe.getProtein())) {
             String prot = RecipeScalerUtil.scaleNutritionValue(recipe.getProtein(), baseServings, servingCount);
-            nutStr.append(getString(R.string.nut_protein_format, prot)).append("   ");
+            parts.add(getString(R.string.nut_protein_format, prot));
         }
-        if (recipe.getCarbs() != null && !recipe.getCarbs().trim().isEmpty()) {
+        if (RecipeDetailHelper.hasText(recipe.getCarbs())) {
             String carbs = RecipeScalerUtil.scaleNutritionValue(recipe.getCarbs(), baseServings, servingCount);
-            nutStr.append(getString(R.string.nut_carbs_format, carbs)).append("   ");
+            parts.add(getString(R.string.nut_carbs_format, carbs));
         }
-        if (recipe.getFats() != null && !recipe.getFats().trim().isEmpty()) {
+        if (RecipeDetailHelper.hasText(recipe.getFats())) {
             String fats = RecipeScalerUtil.scaleNutritionValue(recipe.getFats(), baseServings, servingCount);
-            nutStr.append(getString(R.string.nut_fats_format, fats));
+            parts.add(getString(R.string.nut_fats_format, fats));
         }
 
-        if (nutStr.length() > 0) {
+        if (!parts.isEmpty()) {
             binding.cardNutrition.setVisibility(View.VISIBLE);
-            binding.txtDetailNutrition.setText(nutStr.toString().trim());
+            binding.txtDetailNutrition.setText(RecipeDetailHelper.joinNutritionParts(parts));
         } else {
             binding.cardNutrition.setVisibility(View.GONE);
         }
@@ -1187,7 +1132,7 @@ public class RecipeDetailActivity extends BaseActivity {
         int mainTextColor = ThemeHelper.resolveColorAttr(this, R.attr.kitchenTextMain);
         int secondaryTextColor = ThemeHelper.resolveColorAttr(this, R.attr.kitchenTextSecondary);
 
-        if (rawIngredients == null || rawIngredients.trim().isEmpty()) {
+        if (!RecipeDetailHelper.hasText(rawIngredients)) {
             TextView emptyText = new TextView(this);
             emptyText.setText(R.string.empty_ingredients_placeholder);
             emptyText.setTextColor(secondaryTextColor);
@@ -1236,7 +1181,7 @@ public class RecipeDetailActivity extends BaseActivity {
                     } else if (which == 1) {
                         String md = RecipeScalerUtil.formatRecipeMarkdown(recipe, servingCount, useMetricUnits);
                         Intent shareIntent = new Intent(Intent.ACTION_SEND);
-                        shareIntent.setType("text/plain");
+                        shareIntent.setType(MIME_TEXT_PLAIN);
                         shareIntent.putExtra(Intent.EXTRA_SUBJECT, recipe.getName());
                         shareIntent.putExtra(Intent.EXTRA_TEXT, md);
                         startActivity(Intent.createChooser(shareIntent, getString(R.string.share_recipe_chooser)));
@@ -1279,43 +1224,23 @@ public class RecipeDetailActivity extends BaseActivity {
     }
 
     private void sharePlainTextRecipe(RecipeEntity recipe) {
-        int baseServings = getBaseServings();
-        StringBuilder shareText = new StringBuilder();
-        shareText.append("*").append(recipe.getName()).append("*\n");
-        shareText.append(getString(R.string.label_chef_prefix, recipe.getChef())).append("\n\n");
-
-        if (recipe.getVideoPath() != null && !recipe.getVideoPath().isEmpty()) {
-            shareText.append("Video / Link: ").append(recipe.getVideoPath()).append("\n\n");
-        }
-        List<String> scaledIngredients = RecipeScalerUtil.parseIngredientLines(recipe.getIngredients());
-        if (!scaledIngredients.isEmpty()) {
-            shareText.append("*").append(getString(R.string.label_ingredients_checklist)).append(":*\n");
-            for (String item : scaledIngredients) {
-                shareText.append("- ")
-                        .append(RecipeScalerUtil.scaleAndConvertIngredientLine(item, baseServings, servingCount, useMetricUnits))
-                        .append("\n");
-            }
-            shareText.append("\n");
-        }
-        if (recipe.getInstructions() != null && !recipe.getInstructions().trim().isEmpty()) {
-            shareText.append("*").append(getString(R.string.label_instructions)).append(":*\n")
-                    .append(recipe.getInstructions()).append("\n\n");
-        }
-        if (recipe.getOccasion() != null && !recipe.getOccasion().trim().isEmpty()) {
-            shareText.append(getString(R.string.meta_occasion, recipe.getOccasion().trim())).append("\n\n");
-        }
-        if (recipe.getSecretTip() != null && !recipe.getSecretTip().trim().isEmpty()) {
-            shareText.append(getString(R.string.label_moms_secret_tip)).append(": ").append(recipe.getSecretTip()).append("\n\n");
-        }
-        if (recipe.getCookingNotes() != null && !recipe.getCookingNotes().trim().isEmpty()) {
-            shareText.append(getString(R.string.label_additional_notes)).append(": ").append(recipe.getCookingNotes()).append("\n\n");
-        }
-
-        shareText.append(getString(R.string.share_footer));
+        RecipeDetailHelper.ShareLabels labels = new RecipeDetailHelper.ShareLabels(
+                getString(R.string.label_chef_prefix, recipe.getChef()),
+                getString(R.string.label_ingredients_checklist),
+                getString(R.string.label_instructions),
+                RecipeDetailHelper.hasText(recipe.getOccasion())
+                        ? getString(R.string.meta_occasion, recipe.getOccasion().trim())
+                        : null,
+                getString(R.string.label_moms_secret_tip),
+                getString(R.string.label_additional_notes),
+                getString(R.string.share_footer));
+        String shareText = RecipeDetailHelper.buildPlainTextShare(recipe, labels,
+                RecipeDetailHelper.scaledIngredientLines(
+                        recipe.getIngredients(), getBaseServings(), servingCount, useMetricUnits));
 
         Intent shareIntent = new Intent(Intent.ACTION_SEND);
-        shareIntent.setType("text/plain");
-        shareIntent.putExtra(Intent.EXTRA_TEXT, shareText.toString());
+        shareIntent.setType(MIME_TEXT_PLAIN);
+        shareIntent.putExtra(Intent.EXTRA_TEXT, shareText);
         startActivity(Intent.createChooser(shareIntent, getString(R.string.share_recipe_chooser)));
     }
 
