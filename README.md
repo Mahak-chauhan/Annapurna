@@ -247,6 +247,14 @@ Created and maintained by **Shashank Singh** ([GitHub](https://github.com/Shasha
 
 ---
 
-## License
+## License & Brand Policy
 
-This project is open-source software licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+### License
+
+The Annapurna source code is open-source software licensed under the MIT Licence. See the [LICENSE](LICENSE) file for details.
+
+Promotional materials - including posters, banners, social-preview images, promotional screenshots, demo and promotional videos, and QR codes, wherever they are located in this repository - are not covered by the MIT Licence. Copyright (c) 2026 Shashank Singh and Vishaal S. All rights reserved. They may be shared only in complete, unmodified form, with attribution and a link to this repository; editing, rebranding, separate QR-code reuse and use in forks are not permitted. See [promo/LICENSE](promo/LICENSE).
+
+### Brand Policy
+
+The Annapurna name, logo, app icon and other branding are not licensed under the MIT Licence. Forks and derivatives must use a distinct name and branding, remove or replace the Annapurna logo, app icon, promotional materials and QR codes, and must not be presented as official, endorsed or affiliated releases. Truthful plain-text references to Annapurna, such as "based on Annapurna", are permitted where they do not cause confusion or suggest endorsement. See [TRADEMARKS.md](TRADEMARKS.md).
