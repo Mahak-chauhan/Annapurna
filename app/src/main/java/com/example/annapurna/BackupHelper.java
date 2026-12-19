@@ -318,8 +318,18 @@ public class BackupHelper {
                 if (entryCount > MAX_ZIP_ENTRIES) {
                     throw new IOException("ZIP backup exceeds maximum entry limit");
                 }
+                String entryName = entry.getName() != null ? entry.getName().replace('\\', '/') : "";
+                if (isTraversalOrAbsoluteEntryName(entryName)) {
+                    // On older Android versions (e.g. API 26) the zip
+                    // reader does not throw for such names, and the entry
+                    // would otherwise merely be skipped while the rest of
+                    // the backup restored. Reject the whole backup, as on
+                    // Android 14+, rather than restoring from an archive
+                    // that contains a path traversal or absolute entry.
+                    deleteExtractedFiles(extractedFiles);
+                    return new BackupBundle();
+                }
                 if (!entry.isDirectory()) {
-                    String entryName = entry.getName() != null ? entry.getName().replace('\\', '/') : "";
                     if (ZIP_BACKUP_JSON_ENTRY.equals(entryName)) {
                         jsonContent = readUtf8Bounded(entryStream);
                     } else if (entryName.startsWith(ZIP_PHOTOS_DIR_PREFIX) && canonicalPhotosRoot != null) {
@@ -510,6 +520,30 @@ public class BackupHelper {
                 outUris.put(entryName, toFileUriString(outFile));
             }
         }
+    }
+
+    /**
+     * Whether a normalized ('\' already converted to '/') zip entry name
+     * is absolute or contains a ".." path segment. Such entries reject
+     * the whole backup (see readBackupZipFromStream) on every API level.
+     * A ".." that is only part of a longer file name, and nested paths
+     * such as recipe_photos/sub/photo.jpg, are not traversal and keep
+     * their existing handling (skipped via isSafeSingleFilename).
+     */
+    private static boolean isTraversalOrAbsoluteEntryName(String entryName) {
+        if (entryName == null || entryName.isEmpty()) return false;
+        if (entryName.startsWith("/")) return true;
+        // Windows absolute path, e.g. C:/evil after backslash normalization.
+        if (entryName.length() >= 3
+                && Character.isLetter(entryName.charAt(0))
+                && entryName.charAt(1) == ':'
+                && entryName.charAt(2) == '/') {
+            return true;
+        }
+        for (String segment : entryName.split("/")) {
+            if ("..".equals(segment)) return true;
+        }
+        return false;
     }
 
     static boolean isSafeSingleFilename(String name) {
