@@ -43,11 +43,11 @@
 
 ---
 
-## App Video Demo
+## App Video Walkthrough
 
-[![Watch Annapurna App Demo](docs/social-preview-m3.png)](https://github.com/ShashankS1011/Annapurna/releases/download/v2.12.2/annapurna-demo.mp4)
+![Annapurna App Walkthrough Demo](docs/annapurna-demo.webp)
 
-*Tap the banner above to watch the 30-second Annapurna app video demo ([Download MP4 Video](https://github.com/ShashankS1011/Annapurna/releases/download/v2.12.2/annapurna-demo.mp4)).*
+*30-second Annapurna app video walkthrough created and contributed by **Vishaal S** ([@Butteryjam](https://github.com/Butteryjam)). ([Download HD MP4 Video](https://github.com/ShashankS1011/Annapurna/releases/download/v2.12.2/annapurna-demo.mp4))*
 
 ---
 
