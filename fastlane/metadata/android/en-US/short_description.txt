@@ -1,1 +1,1 @@
-Offline family cookbook, 7-day meal planner, grocery list & cooking assistant.
+Offline-first cookbook, 7-day meal planner, grocery list & cooking help.

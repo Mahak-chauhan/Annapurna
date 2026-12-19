@@ -1,4 +1,4 @@
-Annapurna is a 100% offline-first, zero-tracker family cookbook, 7-day meal planner, grocery and pantry manager, and hands-free kitchen assistant.
+Annapurna is an offline-first, zero-tracker family cookbook, 7-day meal planner, grocery and pantry manager, and hands-free kitchen assistant. The cookbook, planner, and lists work with no connection; the network is used only when you import a link, stream a linked video, check for updates, or download a translation language pack.
 
 Key Features:
 - Family Recipe Vault: Store ingredients, step-by-step instructions, prep and cook times, difficulty, servings, chef credits, occasions, secret family tips, and macros in local Room SQLite storage.
@@ -6,4 +6,4 @@ Key Features:
 - Hands-Free Cooking Assistant: Scale servings on the fly, convert between original kitchen units and metric units (g/ml), run stopwatch or countdown timers with alert chimes, listen step-by-step with Android Text-to-Speech, and keep the screen awake while cooking.
 - 7-Day Meal Planner & Home Screen Widget: Schedule Breakfast, Lunch, Snacks, and Dinner across the week with live daily calorie and macro totals, plus a Spice-themed Android home screen widget.
 - Smart Grocery & Pantry List: Send scaled recipe or weekly meal plan ingredients straight to your shopping list and auto-check staples you already have in your pantry.
-- 5 Spice Themes & Full Backup: Choose Kesar, Tulsi, Mitti, Masala, or Haldi in Light, Dark, or System mode; export/import full JSON backups; available in English, Hindi, and Marathi.
+- 5 Spice Themes & Full Backup: Choose Kesar, Tulsi, Mitti, Masala, or Haldi in Light, Dark, or System mode; export/import full JSON backups; in English, with Hindi and Marathi translations covering most of the interface.
