@@ -1,0 +1,45 @@
+Promotional Materials Licence
+
+Copyright (c) 2026 Shashank Singh and Vishaal S. All rights reserved.
+
+Scope
+
+This licence applies to the Annapurna promotional materials, including
+posters, banners, social-preview images, promotional screenshots, demo and
+promotional videos, and QR codes ("Promotional Materials"), wherever they
+are located in this repository. This includes, for example,
+docs/annapurna-demo.mp4 and docs/social-preview.png.
+
+The Promotional Materials are not licensed under the MIT Licence in the
+LICENSE file at the root of this repository. The MIT Licence applies to the
+source code only and grants no rights in the Promotional Materials or in
+the Annapurna name, logo or other branding. See TRADEMARKS.md.
+
+Permitted sharing
+
+You may share or redistribute the Promotional Materials only in their
+complete and unmodified form, provided that you:
+
+- credit "Annapurna - Shashank Singh and Vishaal S";
+- include a clearly visible link to
+  https://github.com/ShashankS1011/Annapurna;
+- retain all copyright and licence notices; and
+- do not suggest endorsement by, or affiliation with, the copyright holders.
+
+Restrictions
+
+Except for the permitted sharing above, or with prior written permission
+from the copyright holders, you may not:
+
+- edit, crop, adapt, remix, annotate or re-record the Promotional
+  Materials, or extract stills, clips, audio or text from them;
+- rebrand the Promotional Materials, or use them to promote a fork,
+  derivative, renamed version, or any other app, product or service;
+- extract, copy or reuse any QR code separately from the complete,
+  unmodified material in which it appears, alter its destination, or place
+  it on other material;
+- include the Promotional Materials in a fork or derivative distribution;
+  they must be removed from any fork you publish or distribute; or
+- sell, sublicense or claim ownership of the Promotional Materials.
+
+All rights not expressly granted above are reserved.
