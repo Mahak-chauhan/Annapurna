@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   release:
-    name: Build & Publish Release APK
+    name: Build & Publish Release APKs
     runs-on: ubuntu-latest
 
     steps:
@@ -27,7 +27,11 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Configure Release Signing (if secrets provided, else fallback)
+      # Fail closed: a release must be signed with the real release key.
+      # There is deliberately no generated-keystore or default-password
+      # fallback, so a misconfigured secret can never silently publish
+      # APKs signed with a throwaway key that users cannot upgrade from.
+      - name: Configure Release Signing (required secrets)
         id: signing
         env:
           KEYSTORE_B64: ${{ secrets.ANNAPURNA_KEYSTORE_BASE64 }}
@@ -35,26 +39,137 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANNAPURNA_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANNAPURNA_KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 --decode > annapurna-release.jks
-            {
-              echo "storeFile=annapurna-release.jks"
-              echo "storePassword=$KEYSTORE_PASS"
-              echo "keyAlias=$KEY_ALIAS"
-              echo "keyPassword=$KEY_PASS"
-            } > keystore.properties
-          else
-            keytool -genkeypair -v -keystore annapurna-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias annapurna -storepass android -keypass android -dname "CN=Annapurna Release, OU=Release, O=Annapurna, L=City, S=State, C=US"
-            {
-              echo "storeFile=annapurna-release.jks"
-              echo "storePassword=android"
-              echo "keyAlias=annapurna"
-              echo "keyPassword=android"
-            } > keystore.properties
+          set -euo pipefail
+          missing=()
+          [ -n "$KEYSTORE_B64" ] || missing+=("ANNAPURNA_KEYSTORE_BASE64")
+          [ -n "$KEYSTORE_PASS" ] || missing+=("ANNAPURNA_KEYSTORE_PASSWORD")
+          [ -n "$KEY_ALIAS" ] || missing+=("ANNAPURNA_KEY_ALIAS")
+          [ -n "$KEY_PASS" ] || missing+=("ANNAPURNA_KEY_PASSWORD")
+          if [ "${#missing[@]}" -ne 0 ]; then
+            echo "::error::Missing required release signing secret(s): ${missing[*]}"
+            echo "Refusing to build an unsigned or fallback-signed release."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > annapurna-release.jks
+          if [ ! -s annapurna-release.jks ]; then
+            echo "::error::Decoded keystore is empty; check ANNAPURNA_KEYSTORE_BASE64."
+            exit 1
+          fi
+          {
+            echo "storeFile=annapurna-release.jks"
+            echo "storePassword=$KEYSTORE_PASS"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASS"
+          } > keystore.properties
+
+      # Publish only the public certificate fingerprint so users can verify
+      # the signing key. Passwords are passed via the environment and are
+      # never printed.
+      - name: Show Signing Certificate Fingerprint
+        id: fingerprint
+        env:
+          KEYSTORE_PASS: ${{ secrets.ANNAPURNA_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANNAPURNA_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          fingerprint="$(keytool -list -v \
+            -keystore annapurna-release.jks \
+            -alias "$KEY_ALIAS" \
+            -storepass:env KEYSTORE_PASS \
+            | sed -n 's/^[[:space:]]*SHA256:[[:space:]]*//p' \
+            | head -n 1)"
+          if [ -z "$fingerprint" ]; then
+            echo "::error::Could not read SHA-256 fingerprint from the release keystore."
+            exit 1
+          fi
+          echo "Release signing certificate SHA-256 fingerprint: $fingerprint"
+          echo "sha256=$fingerprint" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Release signing certificate"
+            echo ""
+            echo "SHA-256 fingerprint: \`$fingerprint\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run Unit Tests
+        run: ./gradlew testDebugUnitTest
+
+      # lintDebug alone does not gate the release because the app module
+      # sets lint abortOnError = false, so also fail on any Error/Fatal
+      # finding in the generated lint report.
+      - name: Run Lint (gate on errors)
+        run: |
+          set -euo pipefail
+          ./gradlew lintDebug
+          report="app/build/reports/lint-results-debug.xml"
+          if [ ! -f "$report" ]; then
+            echo "::error::Lint report not found at $report; refusing to release unverified."
+            exit 1
+          fi
+          if grep -q 'severity="\(Error\|Fatal\)"' "$report"; then
+            echo "::error::Android Lint reported Error/Fatal issues; see $report"
+            grep -B2 -A2 'severity="\(Error\|Fatal\)"' "$report" || true
+            exit 1
           fi
 
-      - name: Verify Tests, Lint & Release APK
-        run: ./gradlew testDebugUnitTest lintDebug assembleRelease
+      - name: Build Release APKs (per-ABI splits + universal)
+        run: ./gradlew assembleRelease
+
+      - name: Rename APKs and Generate Checksums
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/release/*.apk)
+          if [ "${#apks[@]}" -eq 0 ]; then
+            echo "::error::No release APKs were produced."
+            exit 1
+          fi
+          for apk in "${apks[@]}"; do
+            base="$(basename "$apk")"
+            case "$base" in
+              *universal*)
+                dest="release-assets/Annapurna-${TAG}.apk"
+                ;;
+              *arm64-v8a*)
+                dest="release-assets/Annapurna-${TAG}-arm64-v8a.apk"
+                ;;
+              *armeabi-v7a*)
+                dest="release-assets/Annapurna-${TAG}-armeabi-v7a.apk"
+                ;;
+              *x86_64*)
+                dest="release-assets/Annapurna-${TAG}-x86_64.apk"
+                ;;
+              *x86*)
+                dest="release-assets/Annapurna-${TAG}-x86.apk"
+                ;;
+              *)
+                echo "::error::Unexpected release APK name: $base"
+                exit 1
+                ;;
+            esac
+            cp "$apk" "$dest"
+            echo "Staged $dest"
+          done
+          # Expect the universal APK plus one split per configured ABI.
+          for expected in \
+            "Annapurna-${TAG}.apk" \
+            "Annapurna-${TAG}-arm64-v8a.apk" \
+            "Annapurna-${TAG}-armeabi-v7a.apk" \
+            "Annapurna-${TAG}-x86_64.apk" \
+            "Annapurna-${TAG}-x86.apk"; do
+            if [ ! -s "release-assets/$expected" ]; then
+              echo "::error::Missing expected release APK: $expected"
+              exit 1
+            fi
+          done
+          (
+            cd release-assets
+            sha256sum ./*.apk | sed 's| \./| |' > SHA256SUMS.txt
+            cat SHA256SUMS.txt
+            sha256sum --check SHA256SUMS.txt
+          )
 
       - name: Clean Temporary Keystore Files
         if: always()
@@ -65,4 +180,23 @@ jobs:
         with:
           name: Annapurna ${{ github.ref_name }}
           generate_release_notes: true
-          files: app/build/outputs/apk/release/app-release.apk
+          body: |
+            ## Downloads
+
+            - `Annapurna-${{ github.ref_name }}.apk` - universal APK, works on every supported device.
+            - `Annapurna-${{ github.ref_name }}-arm64-v8a.apk` - smaller split for most modern phones.
+            - `Annapurna-${{ github.ref_name }}-armeabi-v7a.apk` - smaller split for older 32-bit ARM devices.
+            - `Annapurna-${{ github.ref_name }}-x86_64.apk` / `Annapurna-${{ github.ref_name }}-x86.apk` - splits for x86_64 / x86 devices and emulators.
+            - `SHA256SUMS.txt` - SHA-256 checksums for every APK above.
+
+            Verify a download before installing:
+
+            ```bash
+            sha256sum --check SHA256SUMS.txt
+            ```
+
+            Release signing certificate SHA-256 fingerprint:
+            `${{ steps.fingerprint.outputs.sha256 }}`
+          files: |
+            release-assets/*.apk
+            release-assets/SHA256SUMS.txt
