@@ -94,6 +94,9 @@
     <string name="hint_carbs">कार्ब्स (g)</string>
     <string name="hint_fats">फैट्स (g)</string>
     <string name="hint_video_url">YouTube, Instagram या रेसिपी पेज लिंक पेस्ट करें</string>
+    <string name="dialog_clipboard_link_title">रेसिपी लिंक मिला</string>
+    <string name="dialog_clipboard_link_message">आपने यह लिंक कॉपी किया है:\n%1$s\n\nक्या इसका उपयोग करके रेसिपी आयात करें?</string>
+    <string name="action_use_link">लिंक का उपयोग करें</string>
     <string name="action_import_web_recipe">वीडियो / वेब जानकारी आयात करें</string>
     <string name="action_importing_recipe">आयात हो रहा है…</string>
     <string name="action_clear_media">वीडियो हटाएं</string>
@@ -101,6 +104,22 @@
     <string name="media_badge_instagram">Instagram Reel</string>
     <string name="media_badge_local">अपलोड किया गया वीडियो</string>
     <string name="media_badge_web">वेब व्यंजन लिंक</string>
+    <string name="media_badge_tiktok">TikTok वीडियो</string>
+    <string name="media_badge_facebook">Facebook वीडियो</string>
+    <string name="media_badge_x">X पोस्ट</string>
+    <string name="media_badge_pinterest">Pinterest पिन</string>
+    <string name="source_tiktok_detected">स्रोत: TikTok वीडियो मिला</string>
+    <string name="source_facebook_detected">स्रोत: Facebook वीडियो मिला</string>
+    <string name="source_x_detected">स्रोत: X पोस्ट मिला</string>
+    <string name="source_pinterest_detected">स्रोत: Pinterest पिन मिला</string>
+    <string name="toast_tiktok_imported">TikTok वीडियो का विवरण आयात किया गया!</string>
+    <string name="toast_facebook_imported">Facebook वीडियो का विवरण आयात किया गया!</string>
+    <string name="toast_x_imported">X पोस्ट का विवरण आयात किया गया!</string>
+    <string name="toast_pinterest_imported">Pinterest पिन का विवरण आयात किया गया!</string>
+    <string name="action_open_in_tiktok">TikTok में खोलें</string>
+    <string name="action_open_in_facebook">Facebook में खोलें</string>
+    <string name="action_open_in_x">X में खोलें</string>
+    <string name="action_open_in_pinterest">Pinterest में खोलें</string>
     <string name="label_or_divider">— या —</string>
     <string name="action_attach_gallery_video">गैलरी से वीडियो चुनें</string>
     <string name="saving_local_video">वीडियो वॉल्ट में सहेजा जा रहा है…</string>
@@ -129,6 +148,11 @@
     <string name="dialog_discard_message">आपके पास सहेजे न गए बदलाव हैं। क्या आप सहेजे बिना बाहर जाना चाहते हैं?</string>
     <string name="action_discard">छोड़ें</string>
     <string name="action_keep_editing">संपादन जारी रखें</string>
+    <string name="dialog_duplicate_import_title">पहले से सहेजा गया है</string>
+    <string name="dialog_duplicate_import_message">यह लिंक पहले से “%1$s” के रूप में सहेजा गया है। इसे फिर आयात करने से दूसरी प्रति बन जाएगी।</string>
+    <string name="action_import_anyway">फिर भी आयात करें</string>
+    <string name="action_save_anyway">फिर भी सहेजें</string>
+    <string name="action_open_saved_recipe">सहेजी गई रेसिपी खोलें</string>
 
     <!-- Recipe Detail Screen -->
     <string name="label_chef_prefix">शेफ: %1$s</string>
@@ -578,6 +602,7 @@
     <string name="action_check_for_updates">अपडेट की जांच करें</string>
     <string name="toast_checking_for_updates">अपडेट की जांच हो रही है…</string>
     <string name="toast_latest_version">अन्नपूर्णा नवीनतम संस्करण (%1$s) पर है</string>
+    <string name="toast_update_check_failed">अपडेट की जांच नहीं हो सकी। कृपया अपना कनेक्शन जांचकर फिर प्रयास करें।</string>
     <string name="update_available_dialog_title">नया अपडेट उपलब्ध है</string>
     <string name="update_available_dialog_msg">अन्नपूर्णा का नया संस्करण (%1$s) GitHub पर उपलब्ध है।</string>
     <string name="update_already_latest_msg">आप अन्नपूर्णा के नवीनतम संस्करण का उपयोग कर रहे हैं। GitHub पर रिलीज़ देखने के लिए लिंक खोलें पर टैप करें।</string>
@@ -600,4 +625,14 @@
 
     <string name="onboarding_title_4">ग्रॉसरी और पैंट्री</string>
     <string name="onboarding_desc_4">अपनी रेसिपी से स्वचालित खरीदारी सूची बनाएं और पैंट्री सामान की एक्सपायरी तिथियों का ध्यान रखें।</string>
+    <string name="share_target_label">अन्नपूर्णा में रेसिपी आयात करें</string>
+    <string name="toast_shared_no_link">साझा किए गए टेक्स्ट में कोई रेसिपी लिंक नहीं मिला</string>
+    <string name="toast_import_queued_offline">आप ऑफ़लाइन हैं। यह लिंक सहेज लिया गया है और आपके फिर ऑनलाइन होने पर आयात हो जाएगा।</string>
+    <string name="toast_import_queue_resuming">आप फिर ऑनलाइन हैं। आपका सहेजा गया लिंक आयात किया जा रहा है।</string>
+    <string name="title_import_history">आयात इतिहास</string>
+    <string name="toast_import_history_empty">अभी तक कोई आयात की गई रेसिपी नहीं है</string>
+    <string name="title_undo_import">क्या यह आयात पूर्ववत करें?</string>
+    <string name="message_undo_import">इससे आयात की गई रेसिपी \"%1$s\" आपके वॉल्ट से हट जाएगी।</string>
+    <string name="action_undo_import">आयात पूर्ववत करें</string>
+    <string name="toast_import_undone">आयात पूर्ववत कर दिया गया</string>
 </resources>
