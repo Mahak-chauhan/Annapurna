@@ -20,7 +20,7 @@ Annapurna does **not**:
 ---
 
 ## 2. Permissions & Network Access
-- **`INTERNET` & `ACCESS_NETWORK_STATE`:** Used only when you explicitly choose to import a recipe from a web URL or stream a linked YouTube / Instagram / web cooking video. When you connect to an external website or video platform, that third-party service handles the request according to its own privacy policy. If the optional "Translate imported recipes to English" setting is on, a translation language pack may be downloaded over Wi-Fi; the translation itself happens on your device and the imported text is not sent anywhere for translation.
+- **`INTERNET` & `ACCESS_NETWORK_STATE`:** Annapurna is offline-first: the cookbook, planner, lists, and cooking tools need no connection. Network access is used only for actions you explicitly start - importing a recipe from a web URL, streaming a linked YouTube / Instagram / web cooking video, tapping "Check for updates" (which asks the GitHub Releases API for the latest version and, only if you then choose to download, fetches the APK from GitHub), or downloading an on-device translation language pack. When you connect to an external website or video platform, that third-party service handles the request according to its own privacy policy. Translation language packs (for example for translating imported recipes into English or Hindi) may be downloaded over Wi-Fi when first needed; the translation itself happens on your device and the imported text is not sent anywhere for translation.
 - **`POST_NOTIFICATIONS` (Optional):** Used solely on your device to display an alert when a background cooking timer finishes.
 
 ---

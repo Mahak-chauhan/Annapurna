@@ -7,7 +7,7 @@
 [![Platform: Android 7.0+](https://img.shields.io/badge/Platform-Android%207.0%2B-blue?logo=android)](https://www.android.com)
 [![Good First Issues](https://img.shields.io/github/issues/ShashankS1011/Annapurna/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/ShashankS1011/Annapurna/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 
-**Annapurna** is a 100% offline-first, zero-tracker native Android app built to preserve generational family recipes, organize 7-day meal schedules, manage grocery and pantry lists, and assist hands-free cooking in the kitchen. Built with Java 11, Room Persistence Library (Schema v8), MVVM architecture, Material Components, and Jetpack Media3 ExoPlayer.
+**Annapurna** is an offline-first, zero-tracker native Android app built to preserve generational family recipes, organize 7-day meal schedules, manage grocery and pantry lists, and assist hands-free cooking in the kitchen. The cookbook, planner, grocery/pantry lists, and cooking tools all work with no connection at all; the network is used only when you explicitly ask for it - importing a recipe link, streaming a linked video, checking for an app update, or downloading an on-device translation language pack. Built with Java 11, Room Persistence Library (Schema v8), MVVM architecture, Material Components, and Jetpack Media3 ExoPlayer.
 
 ![Annapurna Showcase Banner](docs/social-preview-m3.png)
 
@@ -17,7 +17,7 @@
 
 | Privacy-First & Offline | Hands-Free Kitchen Assistant | Smart Recipe & Meal Hub |
 | :--- | :--- | :--- |
-| Zero ads, zero analytics, zero accounts—everything stays in local Room SQLite with full v3 JSON backup/restore. | Built-in stopwatch/countdown timers, TextToSpeech step-by-step voice guide, screen-awake cooking mode, and live serving/metric scaling. | Auto-import recipes from YouTube, Instagram Reels, or food blogs, play videos inline, plan 7-day macros, and auto-check grocery items from your pantry. |
+| Zero ads, zero analytics, zero accounts—recipes and plans stay in local Room SQLite with full v3 JSON backup/restore, and nothing is uploaded; network access happens only for imports, video streaming, update checks, or translation-pack downloads you start. | Built-in stopwatch/countdown timers, TextToSpeech step-by-step voice guide, screen-awake cooking mode, and live serving/metric scaling. | Auto-import recipes from YouTube, Instagram Reels, or food blogs, play videos inline, plan 7-day macros, and auto-check grocery items from your pantry. |
 
 ---
 
@@ -28,6 +28,33 @@
 
 * **Direct APK:** [Download v2.12.2 APK](https://github.com/ShashankS1011/Annapurna/releases/download/v2.12.2/Annapurna-v2.12.2.apk) | [Latest Release](https://github.com/ShashankS1011/Annapurna/releases/latest) | [All Releases](https://github.com/ShashankS1011/Annapurna/releases)
 * **Auto-Update with [Obtainium](https://obtainium.imranr.dev/):** Tap **Add App** in Obtainium and paste `https://github.com/ShashankS1011/Annapurna` to receive automatic GitHub release updates directly on your phone.
+
+#### Which APK should I download?
+
+Releases publish a universal APK plus smaller per-ABI splits:
+
+| File | Who it is for |
+| :--- | :--- |
+| `Annapurna-<tag>.apk` | Universal build for every supported device. Pick this if you are unsure. |
+| `Annapurna-<tag>-arm64-v8a.apk` | Most modern phones (64-bit ARM). |
+| `Annapurna-<tag>-armeabi-v7a.apk` | Older 32-bit ARM devices. |
+| `Annapurna-<tag>-x86_64.apk` / `Annapurna-<tag>-x86.apk` | x86_64 / x86 devices and emulators. |
+
+The universal APK is large - roughly 68 MB in recent releases - mostly because it bundles native libraries for every ABI, including the ML Kit on-device translation engine. A per-ABI split downloads only your device's libraries and is considerably smaller. Separately, each ML Kit translation language pack is about 30 MB and downloads on demand (over Wi-Fi) the first time a language is needed; translation itself then runs entirely on your device.
+
+#### Verify your download
+
+Every release includes a `SHA256SUMS.txt` with the SHA-256 checksum of each APK, and the release notes list the signing certificate's SHA-256 fingerprint. To verify a download before installing:
+
+```bash
+# Linux / macOS, in the folder containing the APK and SHA256SUMS.txt
+sha256sum --check SHA256SUMS.txt
+```
+
+```powershell
+# Windows PowerShell: compare this hash with the matching line in SHA256SUMS.txt
+Get-FileHash .\Annapurna-<tag>.apk -Algorithm SHA256
+```
 
 ---
 
@@ -133,7 +160,7 @@ graph TD
 ### 6. Themes, Portable ZIP Backup, Starter Vault & Localization
 * **5 Spice Themes + Appearance Modes:** Choose between Kesar (Saffron Orange), Tulsi (Botanical Green), Mitti (Terracotta Brown), Masala (Spiced Crimson), and Haldi (Turmeric Yellow), paired with Light, Dark, or System Default modes in Settings.
 * **Portable ZIP & JSON Backup:** Export and import full backups as portable `.zip` archives (bundling `backup.json` + local `recipe_photos/` and optional `recipe_videos/` with Zip-Slip path validation) or lightweight `.json` files covering recipes, meal plans, grocery items, and pantry staples with recipe ID remapping.
-* **Sample Starter Recipes & Localization:** Load 4 curated family starter recipes with duplicate protection directly from Settings, with full English, Hindi (`values-hi`), and Marathi (`values-mr`) translations, Android 12+ SplashScreen API, Edge-to-Edge insets, dynamic launcher shortcuts, monochrome themed app icon, and 24dp Material vector icons throughout.
+* **Sample Starter Recipes & Localization:** Load 4 curated family starter recipes with duplicate protection directly from Settings, in English, with full English, Hindi (`values-hi`), and Marathi (`values-mr`) translations (string parity enforced in CI), Android 12+ SplashScreen API, Edge-to-Edge insets, dynamic launcher shortcuts, monochrome themed app icon, and 24dp Material vector icons throughout.
 
 ---
 
@@ -144,7 +171,7 @@ graph TD
 | **Language & Tooling** | Java 11, Gradle Kotlin DSL (`build.gradle.kts`) |
 | **Android SDK** | Min SDK 24 (Android 7.0), Compile & Target SDK 37 |
 | **Architecture** | MVVM (`ViewModel`, `Repository`, `LiveData`) + `BaseActivity` |
-| **Database** | Room Persistence Library (`Schema v8` with `Migration(5,6)` through `Migration(7,8)`; destructive fallback from versions 1-4) |
+| **Database** | Room Persistence Library (`Schema v8` with `Migration(5,6)` through `Migration(7,8)`; destructive fallback from versions 1-4; exported schemas v5-v8 in `app/schemas/`) |
 | **Media & Images** | Jetpack Media3 ExoPlayer, Glide 5, Restricted WebView Embeds |
 | **UI & Resources** | Material Components, Core SplashScreen, ViewBinding, 24dp Material Vectors |
 | **Networking & Parsing** | `java.net.HttpURLConnection`, `org.json`, linear-time HTML extraction |
@@ -157,7 +184,7 @@ graph TD
 ```
 Annapurna/
 ├── app/
-│   ├── schemas/com.example.annapurna.AppDatabase/   # Exported Room schemas (v1-v8)
+│   ├── schemas/com.example.annapurna.AppDatabase/   # Exported Room schemas (v5-v8)
 │   └── src/
 │       ├── main/
 │       │   ├── java/com/example/annapurna/
@@ -249,12 +276,6 @@ Created and maintained by **Shashank Singh** ([GitHub](https://github.com/Shasha
 
 ## License & Brand Policy
 
-### License
-
-The Annapurna source code is open-source software licensed under the MIT Licence. See the [LICENSE](LICENSE) file for details.
-
-Promotional materials - including posters, banners, social-preview images, promotional screenshots, demo and promotional videos, and QR codes, wherever they are located in this repository - are not covered by the MIT Licence. Copyright (c) 2026 Shashank Singh and Vishaal S. All rights reserved. They may be shared only in complete, unmodified form, with attribution and a link to this repository; editing, rebranding, separate QR-code reuse and use in forks are not permitted. See [promo/LICENSE](promo/LICENSE).
-
-### Brand Policy
-
-The Annapurna name, logo, app icon and other branding are not licensed under the MIT Licence. Forks and derivatives must use a distinct name and branding, remove or replace the Annapurna logo, app icon, promotional materials and QR codes, and must not be presented as official, endorsed or affiliated releases. Truthful plain-text references to Annapurna, such as "based on Annapurna", are permitted where they do not cause confusion or suggest endorsement. See [TRADEMARKS.md](TRADEMARKS.md).
+- **Source Code:** Licensed under the [MIT License](./LICENSE).
+- **Promotional Media:** The official Annapurna promotional video(s) (including files in `/promo`, `docs/annapurna-demo.mp4`, and on official release channels) are **Copyright © 2026 Shashank Singh and Vishaal S. All Rights Reserved.** They are excluded from the MIT License and may not be altered or reused to promote forks or unofficial builds. See [promo/LICENSE](./promo/LICENSE).
+- **Name & Branding:** The **Annapurna** name and official branding are governed by our [Trademark & Brand Policy](./TRADEMARKS.md). You are free to fork and modify the code under MIT, but modified builds must not use the Annapurna name, logo, or promo materials in a way that implies endorsement or official status.
