@@ -45,7 +45,9 @@
 
 ## App Video Demo
 
-<video src="docs/annapurna-demo.mp4" controls width="100%"></video>
+[![Watch Annapurna App Demo](docs/social-preview-m3.png)](https://github.com/ShashankS1011/Annapurna/releases/download/v2.12.2/annapurna-demo.mp4)
+
+*Tap the banner above to watch the 30-second Annapurna app video demo ([Download MP4 Video](https://github.com/ShashankS1011/Annapurna/releases/download/v2.12.2/annapurna-demo.mp4)).*
 
 ---
 
