@@ -94,6 +94,9 @@
     <string name="hint_carbs">कर्बोदके / कार्ब्स (g)</string>
     <string name="hint_fats">स्निग्ध पदार्थ / फॅट्स (g)</string>
     <string name="hint_video_url">YouTube, Instagram किंवा रेसिपी वेब लिंक पेस्ट करा</string>
+    <string name="dialog_clipboard_link_title">पाककृतीची लिंक सापडली</string>
+    <string name="dialog_clipboard_link_message">तुम्ही ही लिंक कॉपी केली आहे:\n%1$s\n\nतिचा वापर करून पाककृती आयात करायची का?</string>
+    <string name="action_use_link">लिंक वापरा</string>
     <string name="action_import_web_recipe">व्हिडिओ / वेब माहिती आयात करा</string>
     <string name="action_importing_recipe">आयात होत आहे…</string>
     <string name="action_clear_media">व्हिडिओ काढा</string>
@@ -101,6 +104,22 @@
     <string name="media_badge_instagram">Instagram Reel</string>
     <string name="media_badge_local">अपलोड केलेला व्हिडिओ</string>
     <string name="media_badge_web">वेब रेसिपी लिंक</string>
+    <string name="media_badge_tiktok">TikTok व्हिडिओ</string>
+    <string name="media_badge_facebook">Facebook व्हिडिओ</string>
+    <string name="media_badge_x">X पोस्ट</string>
+    <string name="media_badge_pinterest">Pinterest पिन</string>
+    <string name="source_tiktok_detected">स्रोत: TikTok व्हिडिओ आढळला</string>
+    <string name="source_facebook_detected">स्रोत: Facebook व्हिडिओ आढळला</string>
+    <string name="source_x_detected">स्रोत: X पोस्ट आढळली</string>
+    <string name="source_pinterest_detected">स्रोत: Pinterest पिन आढळली</string>
+    <string name="toast_tiktok_imported">TikTok व्हिडिओ तपशील आयात केला!</string>
+    <string name="toast_facebook_imported">Facebook व्हिडिओ तपशील आयात केला!</string>
+    <string name="toast_x_imported">X पोस्ट तपशील आयात केला!</string>
+    <string name="toast_pinterest_imported">Pinterest पिन तपशील आयात केला!</string>
+    <string name="action_open_in_tiktok">TikTok मध्ये उघडा</string>
+    <string name="action_open_in_facebook">Facebook मध्ये उघडा</string>
+    <string name="action_open_in_x">X मध्ये उघडा</string>
+    <string name="action_open_in_pinterest">Pinterest मध्ये उघडा</string>
     <string name="label_or_divider">— किंवा —</string>
     <string name="action_attach_gallery_video">गॅलरीतून व्हिडिओ निवडा</string>
     <string name="saving_local_video">व्हिडिओ संग्रहालयात जतन होत आहे…</string>
@@ -129,6 +148,11 @@
     <string name="dialog_discard_message">तुमच्याकडे जतन न केलेले बदल आहेत. जतन न करता बाहेर पडायचे का?</string>
     <string name="action_discard">रद्द करा</string>
     <string name="action_keep_editing">संपादन सुरू ठेवा</string>
+    <string name="dialog_duplicate_import_title">आधीच जतन केले आहे</string>
+    <string name="dialog_duplicate_import_message">ही लिंक आधीच “%1$s” म्हणून जतन केली आहे. ती पुन्हा आयात केल्यास दुसरी प्रत तयार होईल.</string>
+    <string name="action_import_anyway">तरीही आयात करा</string>
+    <string name="action_save_anyway">तरीही जतन करा</string>
+    <string name="action_open_saved_recipe">जतन केलेली पाककृती उघडा</string>
 
     <!-- Recipe Detail Screen -->
     <string name="label_chef_prefix">शेफ: %1$s</string>
@@ -578,6 +602,7 @@
     <string name="action_check_for_updates">अपडेट तपासा</string>
     <string name="toast_checking_for_updates">अपडेट तपासत आहे…</string>
     <string name="toast_latest_version">अन्नपूर्णा अद्ययावत आवृत्तीवर (%1$s) आहे</string>
+    <string name="toast_update_check_failed">अपडेट तपासता आले नाही. कृपया तुमचे कनेक्शन तपासून पुन्हा प्रयत्न करा.</string>
     <string name="update_available_dialog_title">नवीन अपडेट उपलब्ध आहे</string>
     <string name="update_available_dialog_msg">अन्नपूर्णा ची नवीन आवृत्ती (%1$s) GitHub वर उपलब्ध आहे.</string>
     <string name="update_already_latest_msg">आपण अन्नपूर्णा ची अद्ययावत आवृत्ती वापरत आहात. GitHub वर पाहाण्यासाठी लिंक उघडा वर टॅप करा.</string>
@@ -600,4 +625,14 @@
 
     <string name="onboarding_title_4">ग्रॉसरी आणि पॅन्ट्री</string>
     <string name="onboarding_desc_4">आपल्या पाककृतींमधून आपोआप खरेदी सूची बनवा आणि पॅन्ट्री साहित्याच्या मुदत समाप्ती तारखा तपासा.</string>
+    <string name="share_target_label">अन्नपूर्णामध्ये पाककृती आयात करा</string>
+    <string name="toast_shared_no_link">शेअर केलेल्या मजकुरात पाककृतीची लिंक सापडली नाही</string>
+    <string name="toast_import_queued_offline">तुम्ही ऑफलाइन आहात. ही लिंक जतन केली आहे आणि तुम्ही पुन्हा ऑनलाइन आल्यावर ती आयात होईल.</string>
+    <string name="toast_import_queue_resuming">तुम्ही पुन्हा ऑनलाइन आहात. तुमची जतन केलेली लिंक आयात होत आहे.</string>
+    <string name="title_import_history">आयात इतिहास</string>
+    <string name="toast_import_history_empty">अजून कोणतीही आयात केलेली पाककृती नाही</string>
+    <string name="title_undo_import">आयात पूर्ववत करायची का?</string>
+    <string name="message_undo_import">यामुळे आयात केलेली पाककृती \"%1$s\" तुमच्या संग्रहालयातून हटवली जाईल.</string>
+    <string name="action_undo_import">आयात पूर्ववत करा</string>
+    <string name="toast_import_undone">आयात पूर्ववत केली</string>
 </resources>
