@@ -63,6 +63,11 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             isDebuggable = true
+            // JaCoCo coverage for unit tests; report via
+            // createDebugUnitTestCoverageReport (uploaded as a CI
+            // artifact). No coverage threshold gate yet: establish a
+            // baseline first, then ratchet.
+            enableUnitTestCoverage = true
         }
         release {
             isMinifyEnabled = true
@@ -82,9 +87,20 @@ android {
         buildConfig = true
     }
 
+    // Per-ABI release splits plus a universal APK. The universal APK bundles
+    // native libraries for every ABI (including ML Kit translation), so it is
+    // much larger; the splits let most users download only their ABI.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
+            isUniversalApk = true
+        }
+    }
+
     lint {
-        disable += "MissingTranslation"
-        abortOnError = false
+        abortOnError = true
     }
 
     compileOptions {
