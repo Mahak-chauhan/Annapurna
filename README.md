@@ -46,10 +46,19 @@
 ## App Video Walkthrough
 
 <div align="center">
-  <img src="docs/annapurna-demo.webp" alt="Annapurna App Video Walkthrough" width="380" />
+  <img src="docs/annapurna-demo.webp" alt="Annapurna App Video Walkthrough" width="380" style="border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.3);" />
+  <br />
   <br />
   <sub>30-second Annapurna app video walkthrough created and contributed by <strong>Vishaal S</strong> (<a href="https://github.com/Butteryjam">@Butteryjam</a>). (<a href="https://github.com/ShashankS1011/Annapurna/releases/download/v2.12.2/annapurna-demo.mp4">Download HD MP4 Video</a>)</sub>
 </div>
+
+<br />
+
+> ### 🎬 Video Walkthrough Highlights:
+> - 📱 **Vault & Search**: Instant filtering by category, search queries, and sorting.
+> - 🥘 **Recipe Detail & Scaling**: On-the-fly serving size scaler, metric conversions, and timer bars.
+> - 🗣️ **Hands-Free Cooking**: Step-by-step cooking mode with voice assistant and wake lock.
+> - 📅 **Meal Planner & Grocery**: 7-day schedule, daily macros, and pantry-aware shopping list.
 
 ---
 
