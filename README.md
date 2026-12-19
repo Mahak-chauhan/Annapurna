@@ -43,6 +43,12 @@
 
 ---
 
+## App Video Demo
+
+<video src="docs/annapurna-demo.mp4" controls width="100%"></video>
+
+---
+
 ## Visual Showcase & Spice Themes
 
 Annapurna ships with 5 adaptive Spice Themes (`Kesar`, `Tulsi`, `Mitti`, `Masala`, and `Haldi`) supporting System Default, Light, and Dark appearance modes across activities and the home screen widget.
