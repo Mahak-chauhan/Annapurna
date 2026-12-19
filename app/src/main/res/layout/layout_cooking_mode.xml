@@ -16,7 +16,7 @@
 
         <TextView
             android:id="@+id/txtCookingModeTitle"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-bold"
             android:text="@string/cooking_mode_title"
