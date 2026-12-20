@@ -25,6 +25,10 @@ public class RecipeScalerUtil {
     private static final Pattern LEADING_QUANTITY_PATTERN =
             Pattern.compile("^\\s*(\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d+(?:\\.\\d+)?)(.*)$");
 
+    // Matches a leading signed/unsigned integer or decimal number and optional trailing unit suffix
+    private static final Pattern NUTRITION_VALUE_PATTERN =
+            Pattern.compile("^([+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+))(\\s*.*)$");
+
     private static final class MetricRule {
         final double factor;
         final String targetUnit;
@@ -148,10 +152,19 @@ public class RecipeScalerUtil {
         if (trimmed.isEmpty() || baseServings <= 0 || targetServings <= 0 || baseServings == targetServings) {
             return trimmed;
         }
+        Matcher matcher = NUTRITION_VALUE_PATTERN.matcher(trimmed);
+        if (!matcher.matches()) {
+            return trimmed;
+        }
+        String numericPrefix = matcher.group(1);
+        String suffix = matcher.group(2) != null ? matcher.group(2) : "";
         try {
-            double val = Double.parseDouble(trimmed);
+            double val = Double.parseDouble(numericPrefix);
             double scaled = val * ((double) targetServings / baseServings);
-            return formatQuantity(scaled);
+            if (!Double.isFinite(scaled)) {
+                return trimmed;
+            }
+            return formatQuantity(scaled) + suffix;
         } catch (NumberFormatException e) {
             return trimmed;
         }

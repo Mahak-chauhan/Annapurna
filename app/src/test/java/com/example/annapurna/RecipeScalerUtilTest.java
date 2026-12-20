@@ -63,6 +63,14 @@ public class RecipeScalerUtilTest {
         assertEquals("500", RecipeScalerUtil.scaleNutritionValue("250", 2, 4));
         assertEquals("125", RecipeScalerUtil.scaleNutritionValue("250", 2, 1));
         assertEquals("12.5", RecipeScalerUtil.scaleNutritionValue("25", 2, 1));
+        assertEquals("24g", RecipeScalerUtil.scaleNutritionValue("12g", 2, 4));
+        assertEquals("120 kcal", RecipeScalerUtil.scaleNutritionValue("240 kcal", 2, 1));
+        assertEquals("17 g", RecipeScalerUtil.scaleNutritionValue("8.5 g", 2, 4));
+        assertEquals("17g", RecipeScalerUtil.scaleNutritionValue("8.5g", 2, 4));
+        assertEquals("17 g", RecipeScalerUtil.scaleNutritionValue("  8.5 g  ", 2, 4));
+        assertEquals("Approx 200", RecipeScalerUtil.scaleNutritionValue("Approx 200", 2, 4));
+        assertEquals("", RecipeScalerUtil.scaleNutritionValue("", 2, 4));
+        assertEquals("", RecipeScalerUtil.scaleNutritionValue(null, 2, 4));
         assertEquals("N/A", RecipeScalerUtil.scaleNutritionValue("N/A", 2, 4));
     }
 
