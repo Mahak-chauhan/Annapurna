@@ -81,3 +81,18 @@ Annapurna supports English, Hindi, and Marathi. Every user-visible string must b
 6. **Check all three languages:** Switch the app language to English, Hindi, and Marathi and check the affected screens for missing text, truncation, and layout problems. Then run `./gradlew lintDebug` (and the other verification commands above) to catch missing translations and formatting errors before opening the pull request.
 
 When you open a pull request, use the template in `.github/pull_request_template.md` and tick the translation checklist items that apply to your change.
+
+---
+
+## Automated CI & Quality Checks
+
+Pull requests and pushes to `master` are checked automatically by GitHub Actions:
+
+- **`Android CI / Build & Test` (`.github/workflows/android.yml`):** Enforces `en`/`hi`/`mr` translation parity, runs unit tests with JaCoCo coverage, runs Android Lint, builds debug and release APKs, and executes instrumented UI tests on emulators (API 26 and API 35).
+- **`PR Quality & Hygiene` (`.github/workflows/pr-quality.yml`):** Validates the Gradle wrapper checksum, checks dependency diffs on PRs for vulnerabilities/licenses, verifies that the current Room `@Database` version has a matching exported schema in `app/schemas/`, checks that `CITATION.cff` matches `versionName` in `app/build.gradle.kts`, enforces the emoji-free policy across code/resources/docs/metadata, and blocks committed `.jks`/`.keystore`/`keystore.properties` files.
+- **`Release Verification & Size Check` (`.github/workflows/release-verification.yml`):** Runs a strict zero-error/zero-warning Lint gate on `app/build/reports/lint-results-debug.xml`, builds unsigned release APKs (`./gradlew assembleRelease`), verifies R8 mapping generation, and logs APK sizes.
+- **`CodeQL` (`.github/workflows/codeql.yml`):** Scans Java sources for security issues such as polynomial regular expressions (`java/polynomial-redos`).
+- **`Release Tag & Version Guard` (`.github/workflows/release-tag-guard.yml`) & `Annapurna Release` (`.github/workflows/release.yml`):** Verifies that pushed `v*` tags match `versionName` and `CITATION.cff` and publishes signed ABI-split and universal APKs with `SHA256SUMS.txt`.
+
+If your change modifies any workflow under `.github/workflows/`, keep every `uses:` reference pinned to its full 40-character commit SHA (required by repository Actions policy). Please also review [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) when participating in issues and pull requests.
+
