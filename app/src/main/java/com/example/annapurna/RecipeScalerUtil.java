@@ -77,6 +77,9 @@ public class RecipeScalerUtil {
         METRIC_RULES = Collections.unmodifiableMap(rules);
     }
 
+    private static final Pattern RANGE_SEPARATOR =
+            Pattern.compile("\\s*(?:[-–]|to)\\s*", Pattern.CASE_INSENSITIVE);
+
     public static String scaleIngredientLine(String line, int baseServings, int targetServings) {
         if (line == null) return "";
         String trimmed = line.trim();
@@ -96,8 +99,18 @@ public class RecipeScalerUtil {
             return trimmed;
         }
 
-        double scaled = parsed * ((double) targetServings / baseServings);
-        return formatQuantity(scaled) + remainder;
+        double factor = (double) targetServings / baseServings;
+        Matcher separator = RANGE_SEPARATOR.matcher(remainder);
+        if (separator.lookingAt()) {
+            Matcher end = LEADING_QUANTITY_PATTERN.matcher(remainder.substring(separator.end()));
+            if (end.matches()) {
+                Double upper = parseQuantity(end.group(1));
+                if (upper == null) return trimmed;
+                return formatQuantity(parsed * factor) + separator.group()
+                        + formatQuantity(upper * factor) + end.group(2);
+            }
+        }
+        return formatQuantity(parsed * factor) + remainder;
     }
 
     /**
