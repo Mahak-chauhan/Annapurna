@@ -449,11 +449,16 @@ public class GroceryListActivity extends BaseActivity {
         root.addView(expiryRow);
 
         TextView txtHelp = new TextView(this);
-        txtHelp.setText(getString(R.string.pantry_dialog_hint) + "\n"
-                + getString(R.string.pantry_expiry_dialog_hint));
+        txtHelp.setText(R.string.pantry_dialog_hint);
         txtHelp.setTextSize(12f);
-        txtHelp.setPadding(0, pad / 2, 0, pad / 2);
+        txtHelp.setPadding(0, pad / 2, 0, 0);
         root.addView(txtHelp);
+
+        TextView txtExpiryHelp = new TextView(this);
+        txtExpiryHelp.setText(R.string.pantry_expiry_dialog_hint);
+        txtExpiryHelp.setTextSize(12f);
+        txtExpiryHelp.setPadding(0, 0, 0, pad / 2);
+        root.addView(txtExpiryHelp);
 
         ScrollView scrollView = new ScrollView(this);
         LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(

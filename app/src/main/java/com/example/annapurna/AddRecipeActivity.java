@@ -590,16 +590,15 @@ public class AddRecipeActivity extends BaseActivity {
                 binding.imgVideoPreview.setImageDrawable(null);
             }
         } else if (LinkParserUtil.SOURCE_INSTAGRAM.equals(detectedSource)) {
-            binding.txtDetectedSource.setText(getString(R.string.source_instagram_detected));
-            binding.txtPreviewBadge.setText(R.string.media_badge_instagram);
-            binding.imgPreviewPlayIcon.setVisibility(View.VISIBLE);
-            binding.cardPreviewContainer.setVisibility(View.VISIBLE);
-            if (generatedThumbnailUrl != null && !generatedThumbnailUrl.isEmpty()) {
-                Glide.with(this).load(generatedThumbnailUrl).into(binding.imgVideoPreview);
-            } else {
-                Glide.with(this).clear(binding.imgVideoPreview);
-                binding.imgVideoPreview.setImageDrawable(null);
-            }
+            showExternalLinkPreview(R.string.source_instagram_detected, R.string.media_badge_instagram);
+        } else if (LinkParserUtil.SOURCE_TIKTOK.equals(detectedSource)) {
+            showExternalLinkPreview(R.string.source_tiktok_detected, R.string.media_badge_tiktok);
+        } else if (LinkParserUtil.SOURCE_FACEBOOK.equals(detectedSource)) {
+            showExternalLinkPreview(R.string.source_facebook_detected, R.string.media_badge_facebook);
+        } else if (LinkParserUtil.SOURCE_X.equals(detectedSource)) {
+            showExternalLinkPreview(R.string.source_x_detected, R.string.media_badge_x);
+        } else if (LinkParserUtil.SOURCE_PINTEREST.equals(detectedSource)) {
+            showExternalLinkPreview(R.string.source_pinterest_detected, R.string.media_badge_pinterest);
         } else {
             binding.txtDetectedSource.setText(getString(R.string.source_external_web));
             binding.txtPreviewBadge.setText(R.string.media_badge_web);
@@ -622,6 +621,19 @@ public class AddRecipeActivity extends BaseActivity {
                 }
             };
             autoImportHandler.postDelayed(pendingAutoImportRunnable, 450L);
+        }
+    }
+
+    private void showExternalLinkPreview(int sourceRes, int badgeRes) {
+        binding.txtDetectedSource.setText(getString(sourceRes));
+        binding.txtPreviewBadge.setText(badgeRes);
+        binding.imgPreviewPlayIcon.setVisibility(View.VISIBLE);
+        binding.cardPreviewContainer.setVisibility(View.VISIBLE);
+        if (generatedThumbnailUrl != null && !generatedThumbnailUrl.isEmpty()) {
+            Glide.with(this).load(generatedThumbnailUrl).into(binding.imgVideoPreview);
+        } else {
+            Glide.with(this).clear(binding.imgVideoPreview);
+            binding.imgVideoPreview.setImageDrawable(null);
         }
     }
 
@@ -777,7 +789,7 @@ public class AddRecipeActivity extends BaseActivity {
                                 source,
                                 ThemeHelper.isTranslateImportsEnabled(this),
                                 getString(R.string.import_original_text_header),
-                                LanguageHelper.isHindiSelected(this) ? "hi" : "en");
+                                LanguageHelper.effectiveAppLanguageCode(this));
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     setImportingUi(false);
@@ -855,11 +867,24 @@ public class AddRecipeActivity extends BaseActivity {
                         return;
                     }
 
-                    int toastRes = LinkParserUtil.SOURCE_YOUTUBE.equals(source)
-                            ? R.string.toast_youtube_imported
-                            : (LinkParserUtil.SOURCE_INSTAGRAM.equals(source)
-                                ? R.string.toast_instagram_imported
-                                : (finalParsed.hasRichDetails ? R.string.toast_web_recipe_imported : R.string.toast_web_title_imported));
+                    int toastRes;
+                    if (LinkParserUtil.SOURCE_YOUTUBE.equals(source)) {
+                        toastRes = R.string.toast_youtube_imported;
+                    } else if (LinkParserUtil.SOURCE_INSTAGRAM.equals(source)) {
+                        toastRes = R.string.toast_instagram_imported;
+                    } else if (LinkParserUtil.SOURCE_TIKTOK.equals(source)) {
+                        toastRes = R.string.toast_tiktok_imported;
+                    } else if (LinkParserUtil.SOURCE_FACEBOOK.equals(source)) {
+                        toastRes = R.string.toast_facebook_imported;
+                    } else if (LinkParserUtil.SOURCE_X.equals(source)) {
+                        toastRes = R.string.toast_x_imported;
+                    } else if (LinkParserUtil.SOURCE_PINTEREST.equals(source)) {
+                        toastRes = R.string.toast_pinterest_imported;
+                    } else {
+                        toastRes = finalParsed.hasRichDetails
+                                ? R.string.toast_web_recipe_imported
+                                : R.string.toast_web_title_imported;
+                    }
                     Toast.makeText(this, toastRes, Toast.LENGTH_SHORT).show();
                 });
             } catch (Exception e) {

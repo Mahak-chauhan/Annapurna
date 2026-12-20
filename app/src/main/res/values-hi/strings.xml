@@ -9,8 +9,6 @@
     <!-- Splash & About Screen -->
     <string name="creator_credit">शशांक सिंह द्वारा निर्मित · GitHub पर देखें</string>
     <string name="title_about">अन्नपूर्णा के बारे में</string>
-    <string name="about_capabilities_title">ऐप में क्या खास है</string>
-    <string name="about_capabilities_body">• परिवार की सभी रेसिपीज़ फ़ोन में ऑफ़लाइन सहेजें\n• YouTube, Instagram और फ़ूड ब्लॉग से रेसिपी आयात करें\n• सर्विंग के हिसाब से मात्रा बदलें और कभी भी मीट्रिक इकाइयों में देखें\n• कुकिंग टाइमर, वॉयस गाइड और स्क्रीन चालू रखकर आराम से खाना बनाएं\n• पूरे सप्ताह के खाने की योजना बनाएं और पैंट्री के अनुसार किराना मिलाएं\n• अपनी रेसिपीज़ और फ़ोटो एक ही ZIP फ़ाइल में बैकअप करें\n• लाइट या डार्क मोड के साथ 5 स्पाइस थीम चुनें</string>
     <string name="about_developer_title">इस ऐप के पीछे</string>
     <string name="about_developer_name">शशांक सिंह</string>
     <string name="about_developer_bio">मैंने अन्नपूर्णा इसलिए बनाया क्योंकि परिवार की रेसिपीज़ पुराने चैट संदेशों में गुम होने से बेहतर जगह की हकदार हैं। मैं एक ऐसी जगह चाहता था जहाँ बचपन के स्वाद, सप्ताह भर की प्लानिंग और मम्मी के छोटे रसोई नुस्खे साथ रह सकें।\n\nइस ऐप का ज़्यादातर हिस्सा चाय और देर रात की कोडिंग में बना, साथ में घर फ़ोन करके यह पूछने के बीच कि दाल में एक सीटी लगानी है या तीन।</string>
@@ -94,9 +92,6 @@
     <string name="hint_carbs">कार्ब्स (g)</string>
     <string name="hint_fats">फैट्स (g)</string>
     <string name="hint_video_url">YouTube, Instagram या रेसिपी पेज लिंक पेस्ट करें</string>
-    <string name="dialog_clipboard_link_title">रेसिपी लिंक मिला</string>
-    <string name="dialog_clipboard_link_message">आपने यह लिंक कॉपी किया है:\n%1$s\n\nक्या इसका उपयोग करके रेसिपी आयात करें?</string>
-    <string name="action_use_link">लिंक का उपयोग करें</string>
     <string name="action_import_web_recipe">वीडियो / वेब जानकारी आयात करें</string>
     <string name="action_importing_recipe">आयात हो रहा है…</string>
     <string name="action_clear_media">वीडियो हटाएं</string>
@@ -131,7 +126,7 @@
     <string name="source_youtube_detected">स्रोत: YouTube वीडियो मिला</string>
     <string name="source_instagram_detected">स्रोत: Instagram Reel मिला</string>
     <string name="source_external_web">स्रोत: बाहरी वेब लिंक</string>
-    <string name="error_unsupported_social_link">किसी खास YouTube वीडियो या Instagram पोस्ट/रील का लिंक डालें — चैनल, प्रोफ़ाइल और सर्च लिंक आयात नहीं हो सकते</string>
+    <string name="error_unsupported_social_link">किसी खास YouTube, Instagram, TikTok, Facebook, X या Pinterest पोस्ट का लिंक डालें — चैनल, प्रोफ़ाइल और सर्च लिंक आयात नहीं हो सकते</string>
     <string name="error_recipe_title_required">व्यंजन का नाम आवश्यक है</string>
     <string name="error_chef_required">शेफ / लेखक का नाम आवश्यक है</string>
     <string name="toast_recipe_updated">व्यंजन अपडेट हो गया!</string>
@@ -148,11 +143,6 @@
     <string name="dialog_discard_message">आपके पास सहेजे न गए बदलाव हैं। क्या आप सहेजे बिना बाहर जाना चाहते हैं?</string>
     <string name="action_discard">छोड़ें</string>
     <string name="action_keep_editing">संपादन जारी रखें</string>
-    <string name="dialog_duplicate_import_title">पहले से सहेजा गया है</string>
-    <string name="dialog_duplicate_import_message">यह लिंक पहले से “%1$s” के रूप में सहेजा गया है। इसे फिर आयात करने से दूसरी प्रति बन जाएगी।</string>
-    <string name="action_import_anyway">फिर भी आयात करें</string>
-    <string name="action_save_anyway">फिर भी सहेजें</string>
-    <string name="action_open_saved_recipe">सहेजी गई रेसिपी खोलें</string>
 
     <!-- Recipe Detail Screen -->
     <string name="label_chef_prefix">शेफ: %1$s</string>
@@ -414,7 +404,6 @@
     <string name="toast_grocery_copy_failed">किराना सूची कॉपी नहीं हो सकी</string>
     <string name="desc_clear_purchased">खरीदी गई हटाएं</string>
     <string name="desc_delete_item">वस्तु हटाएं</string>
-    <string name="desc_video_camera">गैलरी वीडियो चुनें</string>
     <string name="desc_video_preview">व्यंजन वीडियो पूर्वावलोकन</string>
     <string name="desc_play_video">व्यंजन वीडियो चलाएं</string>
     <string name="desc_recipe_hero">व्यंजन की तस्वीर</string>
@@ -509,14 +498,20 @@
     <string name="desc_play_recipe_video">%1$s का वीडियो चलाएं</string>
     <string name="desc_decrease_servings">सर्विंग घटाएं</string>
     <string name="desc_increase_servings">सर्विंग बढ़ाएं</string>
-    <string name="desc_timer_preset">%1$d मिनट का टाइमर</string>
+    <plurals name="desc_timer_preset_plurals">
+        <item quantity="one">%1$d मिनट का टाइमर</item>
+        <item quantity="other">%1$d मिनट का टाइमर</item>
+    </plurals>
     <string name="desc_start_timer">कुकिंग टाइमर शुरू करें</string>
     <string name="desc_pause_timer">कुकिंग टाइमर रोकें</string>
     <string name="desc_reset_timer">कुकिंग टाइमर रीसेट करें</string>
     <string name="announce_timer_started">कुकिंग टाइमर शुरू हुआ</string>
     <string name="announce_timer_paused">कुकिंग टाइमर रुका</string>
     <string name="announce_timer_reset">कुकिंग टाइमर रीसेट हुआ</string>
-    <string name="announce_countdown_started">%1$d मिनट का टाइमर शुरू हुआ</string>
+    <plurals name="announce_countdown_started_plurals">
+        <item quantity="one">%1$d मिनट का टाइमर शुरू हुआ</item>
+        <item quantity="other">%1$d मिनट का टाइमर शुरू हुआ</item>
+    </plurals>
     <string name="desc_meal_slot">%1$s, %2$s: %3$s</string>
     <string name="desc_plan_meal_slot">%2$s के लिए %1$s की योजना बनाएं</string>
     <string name="desc_change_meal_slot">%2$s के लिए %1$s बदलें, वर्तमान में %3$s</string>
@@ -577,9 +572,9 @@
     <string name="language_system">सिस्टम की भाषा</string>
     <string name="language_english">English (अंग्रेज़ी)</string>
     <string name="language_hindi">हिंदी</string>
-    <string name="desc_change_language">ऐप की भाषा बदलें</string>
-    <string name="language_button_label">EN</string>
+    <string name="language_marathi">मराठी</string>
     <string name="toast_tts_hindi_voice_missing">इस डिवाइस पर हिंदी आवाज़ उपलब्ध नहीं है। कृपया डिवाइस सेटिंग में हिंदी टेक्स्ट टू स्पीच डेटा इंस्टॉल करें।</string>
+    <string name="toast_tts_marathi_voice_missing">इस डिवाइस पर मराठी आवाज़ उपलब्ध नहीं है। कृपया डिवाइस सेटिंग में मराठी टेक्स्ट टू स्पीच डेटा इंस्टॉल करें।</string>
 
     <string name="greeting_morning">सुप्रभात!</string>
 
@@ -605,34 +600,6 @@
     <string name="toast_update_check_failed">अपडेट की जांच नहीं हो सकी। कृपया अपना कनेक्शन जांचकर फिर प्रयास करें।</string>
     <string name="update_available_dialog_title">नया अपडेट उपलब्ध है</string>
     <string name="update_available_dialog_msg">अन्नपूर्णा का नया संस्करण (%1$s) GitHub पर उपलब्ध है।</string>
-    <string name="update_already_latest_msg">आप अन्नपूर्णा के नवीनतम संस्करण का उपयोग कर रहे हैं। GitHub पर रिलीज़ देखने के लिए लिंक खोलें पर टैप करें।</string>
     <string name="action_download_update">डाउनलोड करें</string>
     <string name="update_available_format">नया अपडेट उपलब्ध है (%1$s)</string>
-
-    <!-- Onboarding Strings -->
-    <string name="action_skip">छोड़ें</string>
-    <string name="action_get_started">शुरू करें</string>
-    <string name="onboarding_tour">ऐप टूर और ऑनबोर्डिंग</string>
-
-    <string name="onboarding_title_1">अन्नपूर्णा में आपका स्वागत है</string>
-    <string name="onboarding_desc_1">आपकी डिजिटल पारिवारिक कुकबुक। पारंपरिक व्यंजन, खास टिप्स और यादें एक सुरक्षित जगह पर सहेजें।</string>
-
-    <string name="onboarding_title_2">स्मार्ट रेसिपी इंपोर्ट</string>
-    <string name="onboarding_desc_2">यूट्यूब या वेब रेसिपी लिंक पेस्ट करें और शीर्षक, फोटो, सामग्री और चरण-दर-चरण निर्देश स्वतः प्राप्त करें।</string>
-
-    <string name="onboarding_title_3">कुकिंग मोड और टाइमर</string>
-    <string name="onboarding_desc_3">वॉइस रीड-अलाउड, इन-बिल्ट टाइमर और सर्विंग साइज स्केलिंग के साथ आसानी से खाना बनाएं।</string>
-
-    <string name="onboarding_title_4">ग्रॉसरी और पैंट्री</string>
-    <string name="onboarding_desc_4">अपनी रेसिपी से स्वचालित खरीदारी सूची बनाएं और पैंट्री सामान की एक्सपायरी तिथियों का ध्यान रखें।</string>
-    <string name="share_target_label">अन्नपूर्णा में रेसिपी आयात करें</string>
-    <string name="toast_shared_no_link">साझा किए गए टेक्स्ट में कोई रेसिपी लिंक नहीं मिला</string>
-    <string name="toast_import_queued_offline">आप ऑफ़लाइन हैं। यह लिंक सहेज लिया गया है और आपके फिर ऑनलाइन होने पर आयात हो जाएगा।</string>
-    <string name="toast_import_queue_resuming">आप फिर ऑनलाइन हैं। आपका सहेजा गया लिंक आयात किया जा रहा है।</string>
-    <string name="title_import_history">आयात इतिहास</string>
-    <string name="toast_import_history_empty">अभी तक कोई आयात की गई रेसिपी नहीं है</string>
-    <string name="title_undo_import">क्या यह आयात पूर्ववत करें?</string>
-    <string name="message_undo_import">इससे आयात की गई रेसिपी \"%1$s\" आपके वॉल्ट से हट जाएगी।</string>
-    <string name="action_undo_import">आयात पूर्ववत करें</string>
-    <string name="toast_import_undone">आयात पूर्ववत कर दिया गया</string>
 </resources>

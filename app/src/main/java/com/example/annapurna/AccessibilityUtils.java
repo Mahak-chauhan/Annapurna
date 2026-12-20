@@ -48,6 +48,7 @@ public final class AccessibilityUtils {
      * Moves both input and accessibility focus to a view, for example when
      * Cooking Mode opens or closes and the previously focused view is hidden.
      */
+    @android.annotation.SuppressLint("AccessibilityFocus")
     public static void requestAccessibilityFocus(View view) {
         if (view == null) {
             return;

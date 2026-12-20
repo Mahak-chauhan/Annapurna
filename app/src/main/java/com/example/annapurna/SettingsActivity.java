@@ -258,6 +258,7 @@ public class SettingsActivity extends BaseActivity {
     private final RadioGroup.OnCheckedChangeListener languageChangeListener = (group, checkedId) -> {
         String selected = LanguageHelper.LANGUAGE_SYSTEM;
         if (checkedId == R.id.rbLanguageHindi) selected = LanguageHelper.LANGUAGE_HINDI;
+        else if (checkedId == R.id.rbLanguageMarathi) selected = LanguageHelper.LANGUAGE_MARATHI;
         else if (checkedId == R.id.rbLanguageEnglish) selected = LanguageHelper.LANGUAGE_ENGLISH;
         if (!selected.equals(LanguageHelper.getSavedLanguage(this))) {
             saveCurrentScrollPosition();
@@ -285,6 +286,7 @@ public class SettingsActivity extends BaseActivity {
         String savedLanguage = LanguageHelper.getSavedLanguage(this);
         int activeId = R.id.rbLanguageSystem;
         if (LanguageHelper.LANGUAGE_HINDI.equals(savedLanguage)) activeId = R.id.rbLanguageHindi;
+        else if (LanguageHelper.LANGUAGE_MARATHI.equals(savedLanguage)) activeId = R.id.rbLanguageMarathi;
         else if (LanguageHelper.LANGUAGE_ENGLISH.equals(savedLanguage)) activeId = R.id.rbLanguageEnglish;
         setRadioCheckedNoAnim(binding.rgLanguage, activeId);
         binding.rgLanguage.setOnCheckedChangeListener(languageChangeListener);
@@ -327,7 +329,8 @@ public class SettingsActivity extends BaseActivity {
         diskExecutor.execute(() -> {
             AppDatabase db = AppDatabase.getInstance(getApplicationContext());
             List<RecipeEntity> existing = db.recipeDao().getAllRecipesList();
-            List<RecipeEntity> starters = SampleRecipeSeeder.createStarterRecipes(LanguageHelper.isHindiSelected(this));
+            List<RecipeEntity> starters = SampleRecipeSeeder.createStarterRecipes(
+                    LanguageHelper.effectiveAppLanguageCode(this));
             List<RecipeEntity> unique = BackupHelper.deduplicateNewRecipes(existing, starters);
 
             for (RecipeEntity recipe : unique) {

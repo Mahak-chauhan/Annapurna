@@ -388,7 +388,8 @@ public class CookingTimerController {
         scheduleBackgroundAlert(now);
         renderTimerText();
         AccessibilityUtils.announce(visibleTimerView(),
-                appContext.getString(R.string.announce_countdown_started, minutes));
+                appContext.getResources().getQuantityString(
+                        R.plurals.announce_countdown_started_plurals, minutes, minutes));
         timerHandler.postDelayed(timerRunnable, 1000L);
     }
 

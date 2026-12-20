@@ -313,6 +313,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@id/layoutLabelFilters"
+        android:baselineAligned="false"
         android:orientation="horizontal">
 
         <FrameLayout
@@ -405,7 +406,7 @@
 
         </FrameLayout>
 
-        <LinearLayout
+        <RelativeLayout
             android:id="@+id/layoutRecipeDetailPane"
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -414,7 +415,6 @@
             android:layout_marginBottom="96dp"
             android:layout_weight="1"
             android:background="?attr/kitchenSurface"
-            android:orientation="vertical"
             android:padding="20dp"
             android:visibility="gone">
 
@@ -422,6 +422,7 @@
                 android:id="@+id/txtDetailPaneName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_alignParentTop="true"
                 android:fontFamily="sans-serif-bold"
                 android:text="@string/detail_pane_placeholder"
                 android:textColor="?attr/kitchenTextMain"
@@ -431,16 +432,31 @@
                 android:id="@+id/txtDetailPaneMeta"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_below="@id/txtDetailPaneName"
                 android:layout_marginTop="6dp"
                 android:fontFamily="sans-serif"
                 android:textColor="?attr/kitchenTextSecondary"
                 android:textSize="13sp" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOpenFullRecipe"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignParentBottom="true"
+                android:layout_marginTop="14dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/action_open_full_recipe"
+                android:visibility="gone"
+                app:cornerRadius="14dp" />
+
             <ScrollView
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_marginTop="14dp"
-                android:layout_weight="1">
+                android:layout_height="match_parent"
+                android:layout_above="@id/btnOpenFullRecipe"
+                android:layout_below="@id/txtDetailPaneMeta"
+                android:layout_alignWithParentIfMissing="true"
+                android:layout_marginTop="14dp">
 
                 <TextView
                     android:id="@+id/txtDetailPaneIngredients"
@@ -451,18 +467,7 @@
                     android:textColor="?attr/kitchenTextMain"
                     android:textSize="14sp" />
             </ScrollView>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnOpenFullRecipe"
-                style="@style/Widget.Material3.Button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/action_open_full_recipe"
-                android:visibility="gone"
-                app:cornerRadius="14dp" />
-        </LinearLayout>
+        </RelativeLayout>
     </LinearLayout>
 
     <!-- Material 3 Extended FAB -->

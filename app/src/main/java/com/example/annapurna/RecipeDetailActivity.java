@@ -348,9 +348,12 @@ public class RecipeDetailActivity extends BaseActivity {
         AccessibilityUtils.setHeading(binding.cookingMode.txtCookingModeTitle);
         AccessibilityUtils.setPaneTitle(
                 binding.cookingMode.layoutCookingOverlay, getString(R.string.cooking_mode_title));
-        binding.btnTimer5m.setContentDescription(getString(R.string.desc_timer_preset, 5));
-        binding.btnTimer10m.setContentDescription(getString(R.string.desc_timer_preset, 10));
-        binding.btnTimer15m.setContentDescription(getString(R.string.desc_timer_preset, 15));
+        binding.btnTimer5m.setContentDescription(
+                getResources().getQuantityString(R.plurals.desc_timer_preset_plurals, 5, 5));
+        binding.btnTimer10m.setContentDescription(
+                getResources().getQuantityString(R.plurals.desc_timer_preset_plurals, 10, 10));
+        binding.btnTimer15m.setContentDescription(
+                getResources().getQuantityString(R.plurals.desc_timer_preset_plurals, 15, 15));
         updateServingDisplay();
         mediaController.setupWebView();
         initTextToSpeech();
@@ -690,11 +693,15 @@ public class RecipeDetailActivity extends BaseActivity {
                     }
                 }
                 isTtsReady = TtsLanguageHelper.isLanguageUsable(langResult);
-                if (isTtsReady && ttsUsedFallbackLanguage
-                        && TtsLanguageHelper.LANGUAGE_HINDI.equals(
-                                TtsLanguageHelper.getSelectedLanguage(this))) {
-                    Toast.makeText(this, R.string.toast_tts_hindi_voice_missing,
-                            Toast.LENGTH_LONG).show();
+                String selectedLang = TtsLanguageHelper.getSelectedLanguage(this);
+                if (isTtsReady && ttsUsedFallbackLanguage) {
+                    if (TtsLanguageHelper.LANGUAGE_HINDI.equals(selectedLang)) {
+                        Toast.makeText(this, R.string.toast_tts_hindi_voice_missing,
+                                Toast.LENGTH_LONG).show();
+                    } else if (TtsLanguageHelper.LANGUAGE_MARATHI.equals(selectedLang)) {
+                        Toast.makeText(this, R.string.toast_tts_marathi_voice_missing,
+                                Toast.LENGTH_LONG).show();
+                    }
                 }
                 textToSpeech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override public void onStart(String utteranceId) {}
@@ -1038,15 +1045,6 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.txtDetailMeta.setText(RecipeDetailHelper.joinMetaParts(metaParts));
         binding.txtDetailMeta.setVisibility(View.VISIBLE);
 
-        binding.txtDetailTime.setText(getString(
-                R.string.meta_cook_mins, RecipeDetailHelper.displayTotalMinutes(recipe)));
-
-        binding.txtDetailServings.setText(getResources().getQuantityString(
-                R.plurals.servings_count_plurals, servingCount, servingCount));
-
-        binding.txtDetailDifficulty.setText(RecipeAdapter.localizeDifficulty(
-                this, RecipeDetailHelper.difficultyOrDefault(recipe)));
-
         binding.btnDetailFavorite.setImageResource(
                 recipe.isFavorite() ? R.drawable.ic_star_filled : R.drawable.ic_star_outline
         );
@@ -1086,13 +1084,7 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.btnOpenExternal.setVisibility(isWebUrl ? View.VISIBLE : View.GONE);
         if (isWebUrl) {
             String src = LinkParserUtil.detectSource(vp);
-            if (LinkParserUtil.SOURCE_YOUTUBE.equals(src)) {
-                binding.btnOpenExternal.setText(R.string.action_open_in_youtube);
-            } else if (LinkParserUtil.SOURCE_INSTAGRAM.equals(src)) {
-                binding.btnOpenExternal.setText(R.string.action_open_in_instagram);
-            } else {
-                binding.btnOpenExternal.setText(R.string.action_open_link);
-            }
+            binding.btnOpenExternal.setText(RecipeMediaController.openActionResForSource(src));
         }
 
         mediaController.handleVideoPlayback(recipe);

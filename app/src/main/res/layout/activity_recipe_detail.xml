@@ -3,7 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    tools:ignore="TooManyViews">
 
     <!-- Top Navigation Bar -->
     <RelativeLayout
@@ -160,31 +161,19 @@
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="8dp">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="@null"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_videocam"
-                        app:tint="?attr/kitchenAccent" />
-
                     <TextView
                         android:id="@+id/txtMediaSourceLabel"
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="8dp"
-                        android:layout_weight="1"
+                        android:layout_marginBottom="4dp"
+                        android:drawablePadding="8dp"
+                        android:gravity="center_vertical"
                         android:textColor="?attr/kitchenTextMain"
                         android:textSize="13sp"
                         android:textStyle="bold"
+                        app:drawableStartCompat="@drawable/ic_videocam"
+                        app:drawableTint="?attr/kitchenAccent"
                         tools:text="YouTube Video" />
-                    </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -247,6 +236,7 @@
                         android:id="@+id/txtDetailTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_alignParentStart="true"
                         android:layout_marginEnd="10dp"
                         android:layout_toStartOf="@id/txtDetailCategory"
                         android:fontFamily="sans-serif-bold"
@@ -267,6 +257,7 @@
                         android:id="@+id/txtDetailCategory"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
                         android:background="@drawable/bg_pill"
                         android:backgroundTint="?attr/kitchenPrimaryContainer"
                         android:fontFamily="sans-serif-medium"
@@ -286,25 +277,6 @@
                     android:fontFamily="sans-serif-medium"
                     android:textColor="?attr/kitchenAccent"
                     android:textSize="13sp"
-                    android:visibility="gone" />
-
-                <!-- Hidden detail fields kept for code compatibility; the v2.8.0 look uses txtDetailMeta -->
-                <TextView
-                    android:id="@+id/txtDetailTime"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/txtDetailServings"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/txtDetailDifficulty"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
                     android:visibility="gone" />
 
                 <!-- Mom's Secret Tip Card -->
@@ -612,25 +584,20 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- Ingredients Checklist -->
-                <LinearLayout
+                <TextView
+                    android:id="@+id/lblIngredients"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="22dp"
-                    android:orientation="vertical">
+                    android:fontFamily="sans-serif-bold"
+                    android:text="@string/label_ingredients_checklist"
+                    android:textColor="?attr/kitchenTextMain"
+                    android:textSize="18sp" />
 
-                    <TextView
-                        android:id="@+id/lblIngredients"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-bold"
-                        android:text="@string/label_ingredients_checklist"
-                        android:textColor="?attr/kitchenTextMain"
-                        android:textSize="18sp" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCopyIngredients"
@@ -668,7 +635,6 @@
                         android:textSize="11sp"
                         app:backgroundTint="?attr/kitchenPrimaryContainer"
                         app:cornerRadius="10dp" />
-                    </LinearLayout>
                 </LinearLayout>
 
                 <LinearLayout
@@ -679,25 +645,20 @@
                     android:orientation="vertical" />
 
                 <!-- Step-by-Step Instructions -->
-                <LinearLayout
+                <TextView
+                    android:id="@+id/lblInstructions"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
-                    android:orientation="vertical">
+                    android:fontFamily="sans-serif-bold"
+                    android:text="@string/label_instructions"
+                    android:textColor="?attr/kitchenTextMain"
+                    android:textSize="18sp" />
 
-                    <TextView
-                        android:id="@+id/lblInstructions"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-bold"
-                        android:text="@string/label_instructions"
-                        android:textColor="?attr/kitchenTextMain"
-                        android:textSize="18sp" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCookingMode"
@@ -729,7 +690,6 @@
                         android:text="@string/action_read_aloud"
                         android:textColor="?attr/kitchenAccent"
                         android:textSize="12sp" />
-                    </LinearLayout>
                 </LinearLayout>
 
                 <!-- Step-by-Step TTS Controls -->
@@ -753,7 +713,6 @@
                         android:layout_width="wrap_content"
                         android:layout_weight="1"
                         android:layout_height="36dp"
-                        android:layout_alignParentStart="true"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:text="@string/action_prev_step"
@@ -776,7 +735,6 @@
                         android:layout_width="wrap_content"
                         android:layout_weight="1"
                         android:layout_height="36dp"
-                        android:layout_alignParentEnd="true"
                         android:insetTop="0dp"
                         android:insetBottom="0dp"
                         android:text="@string/action_next_step"

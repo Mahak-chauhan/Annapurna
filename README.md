@@ -93,30 +93,30 @@ Annapurna ships with 5 adaptive Spice Themes (`Kesar`, `Tulsi`, `Mitti`, `Masala
 
 ```mermaid
 graph TD
-    subgraph UI ["1. Presentation Layer (Activities, Widget & Material Vectors)"]
-        A["MainActivity - Vault, Search & Sorting"]
+    subgraph UI ["1. Presentation Layer (Activities, Widget & Adaptive Layout)"]
+        A["MainActivity & AdaptiveLayout - Vault, Search, Labels & Two-Pane"]
         B["RecipeDetailActivity - Scaling, Timers, TTS & Media"]
         C["MealPlannerActivity - 7-Day Schedule & Macros"]
-        D["GroceryListActivity - Checklist & Pantry Staples"]
-        E["TodayMealWidgetProvider - Home Screen Widget"]
+        D["GroceryListActivity - Checklist, Grouping & Pantry Expiry"]
+        E["SettingsActivity & TodayMealWidgetProvider - Themes, Language & Widget"]
     end
 
     subgraph Logic ["2. Domain & Utility Layer (MVVM)"]
         F["RecipeViewModel & RecipeRepository"]
-        G["RecipeScalerUtil - Fractions, Nutrition & Share Formatter"]
-        H["WebRecipeParserUtil - Linear-Time JSON-LD & OpenGraph"]
+        G["RecipeScalerUtil, RecipeFilterHelper & RecipeDetailHelper"]
+        H["WebRecipeParserUtil, LinkParserUtil & ImportTranslationUtil"]
         I["BackupHelper - Portable v3 ZIP + Photos & JSON Backup"]
     end
 
     subgraph Storage ["3. Offline Persistence Layer"]
         J[("Room SQLite Database v8")]
-        K["Recipes, Meal Plans, Grocery Items & Pantry"]
+        K["Recipes, Labels, Meal Plans, Grocery Items & Pantry"]
     end
 
     subgraph Media ["4. Media & Platform Layer"]
         L["Jetpack Media3 ExoPlayer & RecipeMediaController"]
-        M["YouTube & Instagram Embed WebView + Share Target"]
-        N["CookingTimerController, TimerAlertReceiver, TTS & Shortcuts"]
+        M["YouTube/Instagram Embed WebView & TikTok/Facebook/X/Pinterest Links"]
+        N["CookingTimer, PantryExpiry & BackupReminder Receivers, TTS & Shortcuts"]
     end
 
     UI --> Logic
@@ -130,15 +130,17 @@ graph TD
 
 ### 1. Recipe Vault, Search, Sorting & Safe Undo
 * **Structured Family Vault:** Store ingredients, step-by-step instructions, prep/cook times, base servings, difficulty, chef credits, special occasions, secret family tips, and nutritional macros.
-* **Smart Search & Filters:** Filter by category (`All`, `Favorites`, `Quick (<30m)`, `Breakfast`, `Main Course`, `Sweets`, `Snacks`, `Beverages`, `Side Dish`, `General`) and search across recipe names, chefs, ingredients, and occasions.
+* **Smart Search, Filters & Custom Labels:** Filter by category (`All`, `Favorites`, `Quick (<30m)`, `Breakfast`, `Main Course`, `Sweets`, `Snacks`, `Beverages`, `Side Dish`, `General`), filter or organize by custom user labels (`Manage Labels`), and search across recipe names, chefs, ingredients, labels, and occasions (`RecipeFilterHelper`).
+* **Responsive Two-Pane Adaptive Layout:** Automatically switches to a side-by-side list-and-detail layout on tablets and large screens (`AdaptiveLayout`) while preserving compact navigation on phones.
 * **Persistent Sorting, Surprise Me & One-Tap Duplicate:** Sort recipes by Newest First, Name (A-Z), Quickest First, or Favorites First, roll a random pick with **Surprise Me**, or duplicate any recipe into an editable copy right from the detail screen.
 * **Undo Protection & Media Cleanup:** Deleting a recipe offers an Undo Snackbar that restores both the recipe and its scheduled meal plan slots, while permanently removing orphaned local photos/videos once deletion is finalized.
 * **Unsaved Changes Guard:** Prevents accidental data loss when backing out of recipe edits.
 
-### 2. Local Recipe Photos, YouTube, Instagram & Web Recipe Import
+### 2. Local Recipe Photos, Social Media & Web Recipe Import
 * **Local Recipe Photo Picker:** Attach custom gallery photos (`Attach Recipe Photo`) copied safely into app vault storage alongside or without a video link.
-* **Automatic Video & Web Recipe Importer:** Pasting or sharing a YouTube, Instagram, or recipe page link automatically extracts the recipe title, creator/channel author name, cover thumbnail, prep/cook times, servings, structured ingredients, steps, and notes using linear-time parsing (`WebRecipeParserUtil`).
-* **Interactive Video Player & Vault Video Storage:** Uploaded gallery videos are copied safely into app storage so permissions never expire, display a cover thumbnail and tap-to-play overlay in Recipe Detail, and offer inline Media3 ExoPlayer (`Play Here`) with timestamp resume alongside `Open Player` and recipe card play indicators. YouTube and Instagram Reels feature inline `WebView` playback plus one-tap external app launch.
+* **Automatic Video & Web Recipe Importer:** Pasting or sharing links from **YouTube, Instagram, TikTok, Facebook, X, Pinterest**, or recipe web pages automatically extracts the recipe title, creator/channel author name, cover thumbnail, prep/cook times, servings, structured ingredients, steps, and notes using linear-time parsing (`WebRecipeParserUtil` & `LinkParserUtil`).
+* **Optional On-Device Recipe Translation:** Automatically translates imported titles, ingredients, and steps into your selected app language (English, Hindi, or Marathi) using on-device ML Kit (`ImportTranslationUtil` & `MlKitMetadataTranslator`), while preserving the original text in recipe notes.
+* **Interactive Video Player & Vault Video Storage:** Uploaded gallery videos are copied safely into app storage so permissions never expire, display a cover thumbnail and tap-to-play overlay in Recipe Detail, and offer inline Media3 ExoPlayer (`Play Here`) with timestamp resume alongside `Open Player` and recipe card play indicators. YouTube and Instagram Reels feature inline `WebView` playback plus one-tap external app launch for all supported platforms.
 
 ### 3. Hands-Free Cooking Assistant
 * **Full-Screen Step-by-Step Cooking Mode:** Distraction-free step reader with Previous/Next step navigation, TextToSpeech (`Read Step`), wake-lock toggle, synced timer bar with automatic step-duration quick-start detection, and an **Ingredients** quick-view bottom sheet showing scaled & converted checklists without leaving the step view.
@@ -152,15 +154,16 @@ graph TD
 * **Searchable Planner & Quick Controls:** Search recipes directly inside slot pickers, duplicate a full day's meals with **Copy Day**, swipe/clear planned slots with Undo Snackbar recovery, clear the entire week with confirmation, or share either a single day or the weekly plan.
 * **Spice-Themed Actionable Widget:** AppWidget (`TodayMealWidgetProvider`) showing today's planned meals on the Android home screen, automatically styled to match your active Spice Theme and opening planned recipes directly on tap.
 
-### 5. Smart Grocery List & Pantry Matching
+### 5. Smart Grocery List, Grouping & Pantry Expiry Alerts
 * **Pantry-Aware Ingredient Import & Swipe-to-Remove:** Pick and send only missing recipe ingredients (pantry staples are pre-deselected automatically) or import the entire weekly meal plan without duplicating unpurchased entries, and swipe items left or right to remove with instant Undo Snackbar recovery.
-* **Word-Boundary Pantry Matching:** Maintain your kitchen pantry staples and check off matching grocery items automatically using whole-word regex boundaries.
+* **Word-Boundary Pantry Matching & Aisle Grouping:** Maintain your kitchen pantry staples with optional expiry dates (`PantryExpiryUtil`), check off matching grocery items automatically using whole-word regex boundaries, and group shopping items cleanly (`GroceryGroupingHelper`).
+* **Pantry Expiry Notifications:** Schedule daily reminders when pantry items expire within 3 days (`PantryExpiryNotifier`, `PantryExpiryReceiver`, `PantryExpiryBootReceiver`).
 * **Progress Tracking & Sharing:** Live shopping progress bar, strikethrough completion state, clear-purchased/clear-all actions, and one-tap sharing of unpurchased items.
 
 ### 6. Themes, Portable ZIP Backup, Starter Vault & Localization
 * **5 Spice Themes + Appearance Modes:** Choose between Kesar (Saffron Orange), Tulsi (Botanical Green), Mitti (Terracotta Brown), Masala (Spiced Crimson), and Haldi (Turmeric Yellow), paired with Light, Dark, or System Default modes in Settings.
-* **Portable ZIP & JSON Backup:** Export and import full backups as portable `.zip` archives (bundling `backup.json` + local `recipe_photos/` and optional `recipe_videos/` with Zip-Slip path validation) or lightweight `.json` files covering recipes, meal plans, grocery items, and pantry staples with recipe ID remapping.
-* **Sample Starter Recipes & Localization:** Load 4 curated family starter recipes with duplicate protection directly from Settings, in English, with full English, Hindi (`values-hi`), and Marathi (`values-mr`) translations (string parity enforced in CI), Android 12+ SplashScreen API, Edge-to-Edge insets, dynamic launcher shortcuts, monochrome themed app icon, and 24dp Material vector icons throughout.
+* **Portable ZIP & JSON Backup with Reminders:** Export and import full backups as portable `.zip` archives (bundling `backup.json` + local `recipe_photos/` and optional `recipe_videos/` with Zip-Slip path validation) or lightweight `.json` files covering recipes, labels, meal plans, grocery items, and pantry staples with recipe ID remapping, plus configurable periodic backup reminders (`BackupReminderHelper`).
+* **Localized Starter Recipes & Multilingual Support:** Load 4 curated family starter recipes with duplicate protection directly from Settings in your active app language, with full **English**, **Hindi** (`values-hi`), and **Marathi** (`values-mr`) UI & TTS support (`LanguageHelper`, `TtsLanguageHelper`, string parity enforced), Android 12+ SplashScreen API, Edge-to-Edge insets, dynamic launcher shortcuts, monochrome themed app icon, accessibility helpers (`AccessibilityUtils`), and 24dp Material vector icons throughout.
 
 ---
 
@@ -172,10 +175,10 @@ graph TD
 | **Android SDK** | Min SDK 24 (Android 7.0), Compile & Target SDK 37 |
 | **Architecture** | MVVM (`ViewModel`, `Repository`, `LiveData`) + `BaseActivity` |
 | **Database** | Room Persistence Library (`Schema v8` with `Migration(5,6)` through `Migration(7,8)`; destructive fallback from versions 1-4; exported schemas v5-v8 in `app/schemas/`) |
-| **Media & Images** | Jetpack Media3 ExoPlayer, Glide 5, Restricted WebView Embeds |
-| **UI & Resources** | Material Components, Core SplashScreen, ViewBinding, 24dp Material Vectors |
+| **Media & Translation** | Jetpack Media3 ExoPlayer, Glide 5, Restricted WebView Embeds, ML Kit On-Device Translation |
+| **UI & Resources** | Material Components, Core SplashScreen, ViewBinding, Adaptive Two-Pane Layout, 24dp Material Vectors |
 | **Networking & Parsing** | `java.net.HttpURLConnection`, `org.json`, linear-time HTML extraction |
-| **Quality & Security** | JUnit 4 unit tests, AndroidX Espresso/Room instrumentation tests, Android Lint (0 issues), CodeQL |
+| **Quality & Security** | JUnit 4 + Robolectric unit tests, AndroidX Espresso/Room instrumentation tests, Android Lint (0 issues), CodeQL |
 
 ---
 
@@ -188,42 +191,66 @@ Annapurna/
 │   └── src/
 │       ├── main/
 │       │   ├── java/com/example/annapurna/
-│       │   │   ├── AddRecipeImportHelper.java      # Web URL fetch & metadata merge helper
+│       │   │   ├── AboutActivity.java              # App story, attribution & MIT license view
+│       │   │   ├── AccessibilityUtils.java         # TalkBack announcements & focus helpers
+│       │   │   ├── AdaptiveLayout.java             # Responsive two-pane tablet/phone helper
+│       │   │   ├── AddRecipeActivity.java          # Create/edit recipes & multi-platform link UI
+│       │   │   ├── AddRecipeImportHelper.java      # Web URL fetch, translation & metadata merge
 │       │   │   ├── AnnapurnaApp.java               # App init, shortcuts & shared executor
 │       │   │   ├── AppDatabase.java                # Room database v8 & migrations
 │       │   │   ├── BackupHelper.java               # v3 portable ZIP (+photos/videos) & JSON backup
-│       │   │   ├── BaseActivity.java               # Dynamic Spice & appearance theming
+│       │   │   ├── BackupReminderHelper.java       # Periodic backup reminder scheduler & state
+│       │   │   ├── BackupReminderReceiver.java     # Notification receiver for backup reminders
+│       │   │   ├── BaseActivity.java               # Dynamic Spice, language & appearance theming
 │       │   │   ├── CookingTimerController.java     # Stopwatch, countdown & step-duration detector
-│       │   │   ├── GroceryListActivity.java        # Shopping list, swipe undo, pantry & sharing
+│       │   │   ├── GreetingUtils.java              # Time-of-day chef greeting helper
+│       │   │   ├── GroceryDao.java / GroceryItemEntity.java / GroceryGroupingHelper.java
+│       │   │   ├── GroceryListActivity.java        # Shopping list, swipe undo, pantry & expiry UI
+│       │   │   ├── ImportHistoryStore.java / ImportQueueStore.java
+│       │   │   ├── ImportTranslationUtil.java / MlKitMetadataTranslator.java
+│       │   │   ├── LanguageHelper.java / TtsLanguageHelper.java  # EN/HI/MR locale & TTS routing
+│       │   │   ├── LinkParserUtil.java             # YouTube, Instagram, TikTok, Facebook, X & Pinterest URL parser
 │       │   │   ├── LocalMediaStorageHelper.java    # Safe size-bounded private photo/video copier
 │       │   │   ├── MainActivity.java               # Recipe vault, filters, search, sort & surprise
-│       │   │   ├── MealPlanFormatterUtil.java      # Pure-Java day/weekly meal plan formatters
+│       │   │   ├── MealPlanDao.java / MealPlanEntity.java / MealPlanFormatterUtil.java
 │       │   │   ├── MealPlannerActivity.java        # 7-day planner, searchable picker, Copy Day & macros
 │       │   │   ├── MediaStorageCleanupUtil.java    # Orphaned local photo/video cleanup
-│       │   │   ├── RecipeAdapter.java              # DiffUtil RecyclerView adapter
-│       │   │   ├── RecipeDetailActivity.java       # Scaling, cooking mode, duplicate, TTS & exports
+│       │   │   ├── PantryDao.java / PantryItemEntity.java / PantryExpiryUtil.java
+│       │   │   ├── PantryExpiryNotifier.java / PantryExpiryReceiver.java / PantryExpiryBootReceiver.java
+│       │   │   ├── RecipeAdapter.java / RecipeDao.java / RecipeEntity.java
+│       │   │   ├── RecipeDetailActivity.java / RecipeDetailHelper.java
+│       │   │   ├── RecipeFilterHelper.java         # Search, category & label filtering helper
+│       │   │   ├── RecipeLabelDao.java / RecipeLabelEntity.java / RecipeLabelCrossRef.java / RecipeLabelUtil.java
 │       │   │   ├── RecipeMediaController.java      # ExoPlayer, WebView embeds & fullscreen controller
+│       │   │   ├── RecipeRepository.java / RecipeViewModel.java
 │       │   │   ├── RecipeScalerUtil.java           # Scaling, metric conversion, Markdown/HTML & pantry helpers
-│       │   │   ├── SampleRecipeSeeder.java         # Curated family starter recipes seeder
-│       │   │   ├── SettingsActivity.java           # Appearance, themes, ZIP/JSON backup & bulk delete
-│       │   │   ├── ThemeHelper.java                # Preference keys & theme resolution
+│       │   │   ├── RemoteThumbnailSaver.java       # Cached remote thumbnail downloader
+│       │   │   ├── SampleRecipeSeeder.java         # EN/HI/MR curated family starter recipes seeder
+│       │   │   ├── SettingsActivity.java           # Appearance, themes, language, backup & updates
+│       │   │   ├── ThemeHelper.java                # Preference keys & Spice theme resolution
 │       │   │   ├── TimerAlertReceiver.java         # Background countdown notification alert receiver
 │       │   │   ├── TodayMealWidgetProvider.java    # Spice-themed home screen widget
+│       │   │   ├── UpdateChecker.java              # GitHub release update check & Asset selection
 │       │   │   └── WebRecipeParserUtil.java        # Schema.org JSON-LD & OpenGraph parser
 │       │   └── res/
 │       │       ├── drawable/                       # Material 24dp vectors & adaptive assets
-│       │       ├── layout/                         # Screen & widget XML layouts
-│       │       ├── values/                         # English strings, colors & themes
+│       │       ├── layout/                         # Screen, two-pane & widget XML layouts
+│       │       ├── values/                         # English strings, plurals, colors & themes
 │       │       ├── values-hi/                      # Hindi translations & plurals
 │       │       └── values-mr/                      # Marathi translations & plurals
-│       ├── test/                                   # Local JVM unit tests
+│       ├── test/                                   # Local JVM & Robolectric unit tests
 │       └── androidTest/                            # Instrumented Room, Backup, WebParser & Espresso UI tests
-├── docs/                                           # Social preview banner & theme palette visuals
+├── docs/                                           # Demo media, banners, theme palette & technical notes
 ├── .github/
 │   ├── ISSUE_TEMPLATE/                             # Bug report & feature request forms
-│   ├── PULL_REQUEST_TEMPLATE.md                    # PR verification checklist
+│   ├── pull_request_template.md                    # PR verification checklist
+│   ├── CODEOWNERS & dependabot.yml
 │   └── workflows/                                  # Android CI, release APK & CodeQL workflows
+├── CITATION.cff                                    # Citation metadata
 ├── CONTRIBUTING.md                                 # Contributor setup & style guide
+├── PRIVACY_POLICY.md                               # On-device privacy policy
+├── SECURITY.md                                     # Vulnerability disclosure policy
+├── TRADEMARKS.md                                   # Brand & trademark guidelines
 └── README.md
 ```
 

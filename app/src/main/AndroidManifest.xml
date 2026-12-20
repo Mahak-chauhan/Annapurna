@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Network permissions for streaming YouTube / Instagram videos and importing recipe URLs -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -20,11 +21,11 @@
         android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Annapurna">
+        android:theme="@style/Theme.Annapurna"
+        tools:targetApi="33">
 
         <!-- Main Dashboard Activity (Launcher with Android 12+ SplashScreen) -->
         <activity
-            android:label="@string/app_name"
             android:name=".MainActivity"
             android:exported="true"
             android:theme="@style/Theme.Annapurna.Starting"

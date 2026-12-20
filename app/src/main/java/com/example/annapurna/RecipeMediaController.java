@@ -408,9 +408,9 @@ public class RecipeMediaController {
             showHeroThumbnailOrHide(thumbUrl);
 
             binding.cardMediaBar.setVisibility(View.VISIBLE);
-            binding.txtMediaSourceLabel.setText(R.string.media_badge_web);
+            binding.txtMediaSourceLabel.setText(mediaBadgeResForSource(source));
             binding.btnMediaPlayToggle.setVisibility(View.GONE);
-            binding.btnMediaOpenApp.setText(R.string.action_open_link);
+            binding.btnMediaOpenApp.setText(openActionResForSource(source));
             binding.btnMediaOpenApp.setVisibility(View.VISIBLE);
         } else {
             isLocalVideoMode = true;
@@ -513,5 +513,25 @@ public class RecipeMediaController {
             Log.e(TAG, "Error launching local video: " + e.getMessage());
             Toast.makeText(activity, R.string.toast_local_video_load_error, Toast.LENGTH_SHORT).show();
         }
+    }
+
+    static int mediaBadgeResForSource(String source) {
+        if (LinkParserUtil.SOURCE_YOUTUBE.equalsIgnoreCase(source)) return R.string.media_badge_youtube;
+        if (LinkParserUtil.SOURCE_INSTAGRAM.equalsIgnoreCase(source)) return R.string.media_badge_instagram;
+        if (LinkParserUtil.SOURCE_TIKTOK.equalsIgnoreCase(source)) return R.string.media_badge_tiktok;
+        if (LinkParserUtil.SOURCE_FACEBOOK.equalsIgnoreCase(source)) return R.string.media_badge_facebook;
+        if (LinkParserUtil.SOURCE_X.equalsIgnoreCase(source)) return R.string.media_badge_x;
+        if (LinkParserUtil.SOURCE_PINTEREST.equalsIgnoreCase(source)) return R.string.media_badge_pinterest;
+        return R.string.media_badge_web;
+    }
+
+    static int openActionResForSource(String source) {
+        if (LinkParserUtil.SOURCE_YOUTUBE.equalsIgnoreCase(source)) return R.string.action_open_in_youtube;
+        if (LinkParserUtil.SOURCE_INSTAGRAM.equalsIgnoreCase(source)) return R.string.action_open_in_instagram;
+        if (LinkParserUtil.SOURCE_TIKTOK.equalsIgnoreCase(source)) return R.string.action_open_in_tiktok;
+        if (LinkParserUtil.SOURCE_FACEBOOK.equalsIgnoreCase(source)) return R.string.action_open_in_facebook;
+        if (LinkParserUtil.SOURCE_X.equalsIgnoreCase(source)) return R.string.action_open_in_x;
+        if (LinkParserUtil.SOURCE_PINTEREST.equalsIgnoreCase(source)) return R.string.action_open_in_pinterest;
+        return R.string.action_open_link;
     }
 }

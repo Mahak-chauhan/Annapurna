@@ -68,13 +68,34 @@ public class SampleRecipeSeederTest {
     }
 
     @Test
-    public void hindiStartersAreInHindi() {
+    public void hindiStartersAreInHindiWithCanonicalKeys() {
         List<RecipeEntity> recipes = SampleRecipeSeeder.createStarterRecipes(true);
         assertEquals(4, recipes.size());
-        for (RecipeEntity recipe : recipes) {
+        String[] expectedCategories = {"Main Course", "Beverages", "Breakfast", "Sweets"};
+        String[] expectedDifficulties = {"Easy", "Easy", "Easy", "Medium"};
+        for (int i = 0; i < recipes.size(); i++) {
+            RecipeEntity recipe = recipes.get(i);
             assertTrue(recipe.getName().matches(".*[\u0900-\u097F].*"));
             assertTrue(recipe.getIngredients().matches("(?s).*[\u0900-\u097F].*"));
             assertTrue(recipe.getInstructions().matches("(?s).*[\u0900-\u097F].*"));
+            assertEquals(expectedCategories[i], recipe.getCategory());
+            assertEquals(expectedDifficulties[i], recipe.getDifficulty());
+        }
+    }
+
+    @Test
+    public void marathiStartersAreInMarathiWithCanonicalKeys() {
+        List<RecipeEntity> recipes = SampleRecipeSeeder.createStarterRecipes("mr");
+        assertEquals(4, recipes.size());
+        String[] expectedCategories = {"Main Course", "Beverages", "Breakfast", "Sweets"};
+        String[] expectedDifficulties = {"Easy", "Easy", "Easy", "Medium"};
+        for (int i = 0; i < recipes.size(); i++) {
+            RecipeEntity recipe = recipes.get(i);
+            assertTrue(recipe.getName().matches(".*[\u0900-\u097F].*"));
+            assertTrue(recipe.getIngredients().matches("(?s).*[\u0900-\u097F].*"));
+            assertTrue(recipe.getInstructions().matches("(?s).*[\u0900-\u097F].*"));
+            assertEquals(expectedCategories[i], recipe.getCategory());
+            assertEquals(expectedDifficulties[i], recipe.getDifficulty());
         }
     }
 }

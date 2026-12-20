@@ -97,6 +97,16 @@
                     android:textColor="?attr/kitchenTextMain"
                     android:textSize="15sp" />
 
+                <RadioButton
+                    android:id="@+id/rbLanguageMarathi"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingVertical="6dp"
+                    android:text="@string/language_marathi"
+                    android:textColor="?attr/kitchenTextMain"
+                    android:textSize="15sp" />
+
             </RadioGroup>
         </com.google.android.material.card.MaterialCardView>
 

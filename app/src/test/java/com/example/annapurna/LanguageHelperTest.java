@@ -48,6 +48,18 @@ public class LanguageHelperTest {
     }
 
     @Test
+    public void marathiSelectionPersistsAndLocalizesStrings() {
+        LanguageHelper.saveAndApplyLanguage(context, LanguageHelper.LANGUAGE_MARATHI);
+        assertEquals(LanguageHelper.LANGUAGE_MARATHI,
+                LanguageHelper.getSavedLanguage(context));
+        assertEquals("mr", LanguageHelper.effectiveLocale(context).getLanguage());
+        assertTrue(LanguageHelper.isMarathiSelected(context));
+        assertEquals("mr", LanguageHelper.effectiveAppLanguageCode(context));
+        Context marathi = LanguageHelper.localizedContext(context);
+        assertEquals("भाषा", marathi.getString(R.string.settings_language_header));
+    }
+
+    @Test
     public void englishSelectionLocalizesStrings() {
         LanguageHelper.saveAndApplyLanguage(context, LanguageHelper.LANGUAGE_ENGLISH);
         Context english = LanguageHelper.localizedContext(context);
