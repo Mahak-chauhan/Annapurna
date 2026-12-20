@@ -206,8 +206,10 @@ Annapurna/
 │   ├── pull_request_template.md                    # PR verification checklist
 │   ├── CODEOWNERS & dependabot.yml
 │   └── workflows/                                  # Android CI, PR quality, release, tag guard & CodeQL workflows
+├── .gitattributes                                  # Consistent LF/CRLF line endings across OSes
 ├── CITATION.cff                                    # Citation metadata
-├── CONTRIBUTING.md                                 # Contributor setup & style guide
+├── CODE_OF_CONDUCT.md                              # Contributor Covenant code of conduct
+├── CONTRIBUTING.md                                 # Contributor setup, CI checks & style guide
 ├── PRIVACY_POLICY.md                               # On-device privacy policy
 ├── SECURITY.md                                     # Vulnerability disclosure policy
 ├── TRADEMARKS.md                                   # Brand & trademark guidelines

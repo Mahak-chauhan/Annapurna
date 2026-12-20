@@ -51,6 +51,7 @@ Add before-and-after screenshots or a short screen recording for UI changes. Wri
 
 ## Checklist
 
-- [ ] I have read and followed [CONTRIBUTING.md](../CONTRIBUTING.md).
+- [ ] I have read and followed [CONTRIBUTING.md](../CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md).
 - [ ] No hardcoded emojis or legacy `@android:drawable/` assets were introduced.
+- [ ] Schema exports (`app/schemas/`), version metadata (`CITATION.cff`), and SHA-pinned workflow refs (`.github/workflows/`) were updated if touched.
 - [ ] Documentation was updated where the change affects behaviour, setup, or usage.
