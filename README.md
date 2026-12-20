@@ -140,21 +140,6 @@ graph TD
 
 ---
 
-## Technical Specifications
-
-| Component | Specification / Library |
-| :--- | :--- |
-| **Language & Tooling** | Java 11, Gradle Kotlin DSL (`build.gradle.kts`) |
-| **Android SDK** | Min SDK 24 (Android 7.0), Compile & Target SDK 37 |
-| **Architecture** | MVVM (`ViewModel`, `Repository`, `LiveData`) + `BaseActivity` |
-| **Database** | Room Persistence Library (`Schema v8` with `Migration(5,6)` through `Migration(7,8)`; destructive fallback from versions 1-4; exported schemas v5-v8 in `app/schemas/`) |
-| **Media & Translation** | Jetpack Media3 ExoPlayer, Glide 5, Restricted WebView Embeds, ML Kit On-Device Translation |
-| **UI & Resources** | Material Components, Core SplashScreen, ViewBinding, Adaptive Two-Pane Layout, 24dp Material Vectors |
-| **Networking & Parsing** | `java.net.HttpURLConnection`, `org.json`, linear-time HTML extraction |
-| **Quality & Security** | JUnit 4 + Robolectric unit tests, AndroidX Espresso/Room instrumentation tests, Android Lint (0 issues), CodeQL |
-
----
-
 ## Project Structure
 
 ```
