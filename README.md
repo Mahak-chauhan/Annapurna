@@ -29,33 +29,6 @@
 * **Direct APK:** [Download v2.12.2 APK](https://github.com/ShashankS1011/Annapurna/releases/download/v2.12.2/Annapurna-v2.12.2.apk) | [Latest Release](https://github.com/ShashankS1011/Annapurna/releases/latest) | [All Releases](https://github.com/ShashankS1011/Annapurna/releases)
 * **Auto-Update with [Obtainium](https://obtainium.imranr.dev/):** Tap **Add App** in Obtainium and paste `https://github.com/ShashankS1011/Annapurna` to receive automatic GitHub release updates directly on your phone.
 
-#### Which APK should I download?
-
-Releases publish a universal APK plus smaller per-ABI splits:
-
-| File | Who it is for |
-| :--- | :--- |
-| `Annapurna-<tag>.apk` | Universal build for every supported device. Pick this if you are unsure. |
-| `Annapurna-<tag>-arm64-v8a.apk` | Most modern phones (64-bit ARM). |
-| `Annapurna-<tag>-armeabi-v7a.apk` | Older 32-bit ARM devices. |
-| `Annapurna-<tag>-x86_64.apk` / `Annapurna-<tag>-x86.apk` | x86_64 / x86 devices and emulators. |
-
-The universal APK is large - roughly 68 MB in recent releases - mostly because it bundles native libraries for every ABI, including the ML Kit on-device translation engine. A per-ABI split downloads only your device's libraries and is considerably smaller. Separately, each ML Kit translation language pack is about 30 MB and downloads on demand (over Wi-Fi) the first time a language is needed; translation itself then runs entirely on your device.
-
-#### Verify your download
-
-Every release includes a `SHA256SUMS.txt` with the SHA-256 checksum of each APK, and the release notes list the signing certificate's SHA-256 fingerprint. To verify a download before installing:
-
-```bash
-# Linux / macOS, in the folder containing the APK and SHA256SUMS.txt
-sha256sum --check SHA256SUMS.txt
-```
-
-```powershell
-# Windows PowerShell: compare this hash with the matching line in SHA256SUMS.txt
-Get-FileHash .\Annapurna-<tag>.apk -Algorithm SHA256
-```
-
 ---
 
 ## Screenshots
