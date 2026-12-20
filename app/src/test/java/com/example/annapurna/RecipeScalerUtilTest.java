@@ -49,6 +49,21 @@ public class RecipeScalerUtilTest {
     }
 
     @Test
+    public void testScaleUnicodeVulgarFractions() {
+        assertEquals("1 cup sugar", RecipeScalerUtil.scaleIngredientLine("½ cup sugar", 2, 4));
+        assertEquals("1 tsp Salt", RecipeScalerUtil.scaleIngredientLine("½ tsp Salt", 2, 4));
+        assertEquals("3 cups Water", RecipeScalerUtil.scaleIngredientLine("1 ½ cups Water", 2, 4));
+        assertEquals("3 cups Water", RecipeScalerUtil.scaleIngredientLine("1½ cups Water", 2, 4));
+    }
+
+    @Test
+    public void testConvertUnicodeVulgarFractionsToMetric() {
+        assertEquals("120 ml Milk", RecipeScalerUtil.convertIngredientLineToMetric("½ cup Milk"));
+        assertEquals("360 ml Broth", RecipeScalerUtil.convertIngredientLineToMetric("1½ cups Broth"));
+        assertEquals("180 ml Cream", RecipeScalerUtil.convertIngredientLineToMetric("¾ cup Cream"));
+    }
+
+    @Test
     public void testNonNumericIngredientRemainsUnchanged() {
         assertEquals("Salt to taste", RecipeScalerUtil.scaleIngredientLine("Salt to taste", 2, 6));
         assertEquals("", RecipeScalerUtil.scaleIngredientLine("   ", 2, 6));

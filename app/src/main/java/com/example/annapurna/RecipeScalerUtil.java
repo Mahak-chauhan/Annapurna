@@ -21,9 +21,18 @@ public class RecipeScalerUtil {
 
     public static final int DEFAULT_BASE_SERVINGS = 2;
 
-    // Matches leading mixed fraction ("1 1/2"), simple fraction ("1/2"), or decimal/integer ("2", "1.5")
-    private static final Pattern LEADING_QUANTITY_PATTERN =
-            Pattern.compile("^\\s*(\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d+(?:\\.\\d+)?)(.*)$");
+    // Unicode vulgar fractions and their ASCII equivalents, index-aligned.
+    private static final String VULGAR_FRACTION_CHARS =
+            "¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞";
+    private static final String[] VULGAR_FRACTION_ASCII = {
+            "1/4", "1/2", "3/4", "1/7", "1/9", "1/10", "1/3", "2/3", "1/5", "2/5",
+            "3/5", "4/5", "1/6", "5/6", "1/8", "3/8", "5/8", "7/8"
+    };
+
+    // Matches leading mixed fraction ("1 1/2", "1 ½"), simple fraction ("1/2", "½"), or decimal/integer ("2", "1.5")
+    private static final Pattern LEADING_QUANTITY_PATTERN = Pattern.compile(
+            "^\\s*(\\d+\\s*[" + VULGAR_FRACTION_CHARS + "]|\\d+\\s+\\d+/\\d+|\\d+/\\d+"
+                    + "|[" + VULGAR_FRACTION_CHARS + "]|\\d+(?:\\.\\d+)?)(.*)$");
 
     // Matches a leading signed/unsigned integer or decimal number and optional trailing unit suffix
     private static final Pattern NUTRITION_VALUE_PATTERN =
@@ -185,7 +194,7 @@ public class RecipeScalerUtil {
 
     static Double parseQuantity(String token) {
         if (token == null) return null;
-        String clean = token.trim().replaceAll("\\s+", " ");
+        String clean = expandVulgarFractions(token).trim().replaceAll("\\s+", " ");
         try {
             if (clean.contains(" ") && clean.contains("/")) {
                 String[] parts = clean.split(" ");
@@ -205,6 +214,16 @@ public class RecipeScalerUtil {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /** Replaces Unicode vulgar fractions with spaced ASCII fractions, e.g. "1½" becomes "1 1/2". */
+    static String expandVulgarFractions(String token) {
+        String out = token;
+        for (int i = 0; i < VULGAR_FRACTION_CHARS.length(); i++) {
+            String ch = String.valueOf(VULGAR_FRACTION_CHARS.charAt(i));
+            out = out.replace(ch, " " + VULGAR_FRACTION_ASCII[i] + " ");
+        }
+        return out;
     }
 
     static String formatQuantity(double value) {
