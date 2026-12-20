@@ -16,6 +16,24 @@ import static org.junit.Assert.assertTrue;
 public class RecipeScalerUtilTest {
 
     @Test
+    public void testScaleIngredientRangesPreservesSeparatorAndSpacing() {
+        assertEquals("4-6 cloves garlic", RecipeScalerUtil.scaleIngredientLine("2-3 cloves garlic", 2, 4));
+        assertEquals("1 to 2 cup milk", RecipeScalerUtil.scaleIngredientLine("1/2 to 1 cup milk", 2, 4));
+        assertEquals("3 –  4.5 cups flour",
+                RecipeScalerUtil.scaleIngredientLine("1 1/2 –  2 1/4 cups flour", 2, 4));
+        assertEquals("0.75-1.25kg rice", RecipeScalerUtil.scaleIngredientLine("1.5-2.5kg rice", 4, 2));
+    }
+
+    @Test
+    public void testScaleOnlyTheLeadingQuantityOrRange() {
+        assertEquals("4 sun-dried tomatoes", RecipeScalerUtil.scaleIngredientLine("2 sun-dried tomatoes", 2, 4));
+        assertEquals("4-inch ginger", RecipeScalerUtil.scaleIngredientLine("2-inch ginger", 2, 4));
+        assertEquals("4 tomatoes, cut into 2-3 pieces",
+                RecipeScalerUtil.scaleIngredientLine("2 tomatoes, cut into 2-3 pieces", 2, 4));
+        assertEquals("1-1/0 cups milk", RecipeScalerUtil.scaleIngredientLine("1-1/0 cups milk", 2, 4));
+    }
+
+    @Test
     public void testScaleIntegerAndDecimalIngredients() {
         assertEquals("4 cups Rice", RecipeScalerUtil.scaleIngredientLine("2 cups Rice", 2, 4));
         assertEquals("1 cup Rice", RecipeScalerUtil.scaleIngredientLine("2 cups Rice".replace("cups", "cup"), 2, 1));
