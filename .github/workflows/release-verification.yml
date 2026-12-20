@@ -1,0 +1,102 @@
+name: Release Verification & Size Check
+
+on:
+  push:
+    branches: [ "main", "master" ]
+    paths:
+      - 'app/build.gradle.kts'
+      - 'app/proguard-rules.pro'
+      - 'app/src/main/AndroidManifest.xml'
+      - 'gradle/libs.versions.toml'
+      - '.github/workflows/release-verification.yml'
+  pull_request:
+    branches: [ "main", "master" ]
+    paths:
+      - 'app/build.gradle.kts'
+      - 'app/proguard-rules.pro'
+      - 'app/src/main/AndroidManifest.xml'
+      - 'gradle/libs.versions.toml'
+      - '.github/workflows/release-verification.yml'
+  schedule:
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify-release-build:
+    name: Strict Lint, R8 & Release APK Verification
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run Strict Android Lint (0 Errors & 0 Warnings)
+        run: |
+          set -euo pipefail
+          ./gradlew lintDebug
+          report="app/build/reports/lint-results-debug.xml"
+          if [ ! -f "$report" ]; then
+            echo "::error::Lint report missing at $report"
+            exit 1
+          fi
+          if grep -qE 'severity="(Error|Fatal|Warning)"' "$report"; then
+            echo "::error::Android Lint reported errors or warnings; baseline requires 0 issues"
+            grep -B1 -A2 -E 'severity="(Error|Fatal|Warning)"' "$report" || true
+            exit 1
+          fi
+
+      - name: Build Unsigned Release APKs (ABI Splits & Universal)
+        run: ./gradlew assembleRelease
+
+      - name: Verify ProGuard Mapping & Summarize Release APK Sizes
+        run: |
+          set -euo pipefail
+          if [ ! -s app/build/outputs/mapping/release/mapping.txt ]; then
+            echo "::error::Expected R8/ProGuard mapping.txt was not generated."
+            exit 1
+          fi
+          {
+            echo "### Release Build Size Summary"
+            echo ""
+            echo "| APK Artifact | Size (MB) |"
+            echo "| :--- | ---: |"
+            count=0
+            for f in app/build/outputs/apk/release/*.apk; do
+              [ -f "$f" ] || continue
+              count=$((count + 1))
+              size_mb=$(awk "BEGIN {printf \"%.2f\", $(wc -c < "$f") / (1024 * 1024)}")
+              echo "| \`$(basename "$f")\` | ${size_mb} MB |"
+            done
+            if [ "$count" -lt 5 ]; then
+              echo "::error::Expected 5 release APKs (universal + 4 ABI splits), found $count"
+              exit 1
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Release Verification Reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-verification-reports
+          path: |
+            app/build/reports/lint-results-debug.*
+            app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: ignore
+          retention-days: 7

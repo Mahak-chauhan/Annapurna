@@ -1,0 +1,120 @@
+name: PR Quality & Hygiene
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  wrapper-and-dependencies:
+    name: Gradle Wrapper & Dependency Review
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Validate Gradle Wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Review Dependency Changes
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  repo-hygiene:
+    name: Schema, Version & Hygiene Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Verify Room Schema, Version Sync, Emoji Policy & Tracked Secrets
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import re
+          import subprocess
+          import sys
+
+          failed = False
+
+          # 1. Verify Room @Database version has a matching exported schema JSON.
+          app_db = pathlib.Path(
+              "app/src/main/java/com/example/annapurna/AppDatabase.java"
+          ).read_text(encoding="utf-8")
+          db_match = re.search(r"@Database\([^)]*version\s*=\s*(\d+)", app_db, re.S)
+          if not db_match:
+              print("::error::Could not determine Room @Database version in AppDatabase.java")
+              failed = True
+          else:
+              db_version = int(db_match.group(1))
+              schema_file = pathlib.Path(
+                  f"app/schemas/com.example.annapurna.AppDatabase/{db_version}.json"
+              )
+              if not schema_file.is_file():
+                  print(f"::error::Missing exported Room schema file: {schema_file}")
+                  failed = True
+              else:
+                  schema = json.loads(schema_file.read_text(encoding="utf-8"))
+                  if schema.get("database", {}).get("version") != db_version:
+                      print(f"::error::{schema_file} internal version does not match {db_version}")
+                      failed = True
+                  else:
+                      print(f"Room schema verified: v{db_version}")
+
+          # 2. Verify CITATION.cff version matches app/build.gradle.kts versionName.
+          gradle_text = pathlib.Path("app/build.gradle.kts").read_text(encoding="utf-8")
+          version_match = re.search(r'versionName\s*=\s*"([^"]+)"', gradle_text)
+          citation_text = pathlib.Path("CITATION.cff").read_text(encoding="utf-8")
+          citation_match = re.search(r'^version:\s*"([^"]+)"', citation_text, re.M)
+          if not version_match or not citation_match:
+              print("::error::Unable to parse versionName or CITATION.cff version")
+              failed = True
+          elif version_match.group(1) != citation_match.group(1):
+              print(
+                  f"::error::CITATION.cff version ({citation_match.group(1)}) does not match "
+                  f"app/build.gradle.kts versionName ({version_match.group(1)})"
+              )
+              failed = True
+          else:
+              print(f"Version sync verified: {version_match.group(1)}")
+
+          # 3. Enforce emoji-free UI strings, layouts, and README.
+          emoji_re = re.compile(r"[\U0001F300-\U0001FAFF]")
+          targets = (
+              list(pathlib.Path("app/src/main/res").glob("values*/strings.xml"))
+              + list(pathlib.Path("app/src/main/res/layout").glob("*.xml"))
+              + [pathlib.Path("README.md")]
+          )
+          for target in targets:
+              matches = emoji_re.findall(target.read_text(encoding="utf-8"))
+              if matches:
+                  print(f"::error::Disallowed emoji characters found in {target}: {matches}")
+                  failed = True
+
+          # 4. Ensure no signing keystores or keystore.properties are committed.
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          forbidden = [
+              path for path in tracked
+              if path.endswith((".jks", ".keystore")) or pathlib.Path(path).name == "keystore.properties"
+          ]
+          if forbidden:
+              print(f"::error::Sensitive keystore files must never be committed: {forbidden}")
+              failed = True
+
+          sys.exit(1 if failed else 0)
+          PY

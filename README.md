@@ -203,7 +203,7 @@ Annapurna/
 │   ├── ISSUE_TEMPLATE/                             # Bug report & feature request forms
 │   ├── pull_request_template.md                    # PR verification checklist
 │   ├── CODEOWNERS & dependabot.yml
-│   └── workflows/                                  # Android CI, release APK & CodeQL workflows
+│   └── workflows/                                  # Android CI, PR quality, release, tag guard & CodeQL workflows
 ├── CITATION.cff                                    # Citation metadata
 ├── CONTRIBUTING.md                                 # Contributor setup & style guide
 ├── PRIVACY_POLICY.md                               # On-device privacy policy

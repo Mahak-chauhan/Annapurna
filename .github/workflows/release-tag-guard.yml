@@ -1,0 +1,71 @@
+name: Release Tag & Version Guard
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to verify (e.g. v2.12.2)"
+        required: true
+        default: "v2.12.2"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-tag-version:
+    name: Verify Tag Matches app/build.gradle.kts & CITATION.cff
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Check Tag Against versionName and CITATION.cff
+        env:
+          INPUT_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import re
+          import sys
+
+          raw_tag = os.environ["INPUT_TAG"].strip()
+          tag_version = raw_tag[1:] if raw_tag.startswith("v") else raw_tag
+
+          gradle_text = pathlib.Path("app/build.gradle.kts").read_text(encoding="utf-8")
+          gradle_match = re.search(r'versionName\s*=\s*"([^"]+)"', gradle_text)
+          code_match = re.search(r'versionCode\s*=\s*(\d+)', gradle_text)
+          citation_text = pathlib.Path("CITATION.cff").read_text(encoding="utf-8")
+          citation_match = re.search(r'^version:\s*"([^"]+)"', citation_text, re.M)
+
+          failed = False
+          if not gradle_match or not code_match:
+              print("::error::Could not read versionName/versionCode from app/build.gradle.kts")
+              failed = True
+          else:
+              version_name = gradle_match.group(1)
+              version_code = code_match.group(1)
+              print(f"Tag: {raw_tag} -> {tag_version} | versionName={version_name} | versionCode={version_code}")
+              if version_name != tag_version:
+                  print(
+                      f"::error::Release tag {raw_tag} does not match app/build.gradle.kts "
+                      f"versionName '{version_name}'."
+                  )
+                  failed = True
+
+          if not citation_match:
+              print("::error::Could not read version from CITATION.cff")
+              failed = True
+          elif citation_match.group(1) != tag_version:
+              print(
+                  f"::error::Release tag {raw_tag} does not match CITATION.cff "
+                  f"version '{citation_match.group(1)}'."
+              )
+              failed = True
+
+          sys.exit(1 if failed else 0)
+          PY
